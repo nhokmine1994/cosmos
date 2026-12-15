@@ -1,0 +1,6 @@
+export { CATALOG, getCatalogObject } from './catalog'
+export { CatalogMarkers } from './components/CatalogMarkers'
+export { KIND_LAYER } from './kindLayer'
+export { registerLabelElement } from './labelRegistry'
+export { focusObject, selectObject, toggleBookmark } from './objectActions'
+export { createSearchIndex, normalizeText, popularObjects, type SearchResult } from './search'

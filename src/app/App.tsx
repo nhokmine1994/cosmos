@@ -5,6 +5,7 @@ import { SceneCanvas } from '@/engine/SceneCanvas'
 import { useMemo } from 'react'
 import { DEFAULT_GALAXY, Galaxy, STAR_COUNT_BY_QUALITY } from '@/features/galaxy'
 import { useAppStore } from '@/stores/useAppStore'
+import { SceneOverlays } from './SceneOverlays'
 import { UiLayer } from './UiLayer'
 
 /** Không cho camera bay xa quá ~4 lần bán kính thiên hà. */
@@ -18,6 +19,8 @@ const GALAXY_BOUNDS = {
 export default function App() {
   const quality = useAppStore((s) => s.settings.quality)
   const adaptiveQuality = useAppStore((s) => s.settings.adaptiveQuality)
+  const showStars = useAppStore((s) => s.settings.layers.stars)
+  const showNebulae = useAppStore((s) => s.settings.layers.nebulae)
   // Số sao theo mức chất lượng (mức thấp nhất vẫn ≥ 200k).
   const galaxy = useMemo(
     () => ({ ...DEFAULT_GALAXY, starCount: STAR_COUNT_BY_QUALITY[quality] }),
@@ -31,7 +34,8 @@ export default function App() {
   return (
     <>
       <SceneCanvas>
-        <Galaxy config={galaxy} />
+        <Galaxy config={galaxy} showStars={showStars} showNebulae={showNebulae} />
+        <SceneOverlays />
         <CameraRig bounds={GALAXY_BOUNDS} maxDistance={MAX_CAMERA_DISTANCE} />
         <RenderPipeline bloom={bloom} />
         <AdaptiveQuality enabled={adaptiveQuality} baseScale={preset.resolutionScale} />

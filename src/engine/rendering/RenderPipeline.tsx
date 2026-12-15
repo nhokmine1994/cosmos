@@ -3,7 +3,7 @@ import { useEffect, useMemo } from 'react'
 import { Vector2 } from 'three'
 import { BloomEffect, type BloomSettings } from './bloom/BloomEffect'
 import { setFrameRenderer } from './frameRenderer'
-import { pipelineLayers, type PipelineLayer } from './pipeline'
+import { pipelineLayers, pipelineOverlayPasses, type PipelineLayer } from './pipeline'
 
 interface RenderPipelineProps {
   /** null = không bloom: cảnh vẽ thẳng ra màn hình, không thêm pass nào. */
@@ -13,7 +13,8 @@ interface RenderPipelineProps {
 const _size = new Vector2()
 
 /**
- * Sở hữu việc vẽ một frame: lớp riêng (prepare) → cảnh chính → ghép lớp riêng → bloom (nếu bật).
+ * Sở hữu việc vẽ một frame: lớp riêng (prepare) → cảnh chính → ghép lớp riêng → bloom (nếu bật)
+ * → lớp vẽ đè (OverlayLayer).
  * Đăng ký với frameRenderer để công cụ đo vẽ đúng những gì người dùng thấy.
  */
 export function RenderPipeline({ bloom }: RenderPipelineProps) {
@@ -49,12 +50,14 @@ export function RenderPipeline({ bloom }: RenderPipelineProps) {
         if (effect && !merged && layer.overlay) merged = layer
         else layer.composite(state)
       }
-      gl.autoClear = autoClear
 
       if (effect) {
         effect.setOverlay(merged?.overlay ?? null)
         effect.render(gl)
       }
+      // Lớp vẽ đè (marker, vòng chọn) cuối cùng, thẳng ra màn hình.
+      for (const pass of pipelineOverlayPasses()) pass(state)
+      gl.autoClear = autoClear
     },
     [effect],
   )

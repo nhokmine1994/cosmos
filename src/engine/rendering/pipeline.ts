@@ -27,3 +27,20 @@ export function registerPipelineLayer(layer: PipelineLayer): () => void {
 export function pipelineLayers(): ReadonlySet<PipelineLayer> {
   return layers
 }
+
+/**
+ * Lượt vẽ đè cuối frame (sau bloom), vẽ thẳng ra màn hình: marker, vòng chọn… — luôn sắc nét,
+ * không bị bụi che hay bloom làm nhoè.
+ */
+export type OverlayPass = (state: RootState) => void
+
+const overlayPasses = new Set<OverlayPass>()
+
+export function registerOverlayPass(pass: OverlayPass): () => void {
+  overlayPasses.add(pass)
+  return () => overlayPasses.delete(pass)
+}
+
+export function pipelineOverlayPasses(): ReadonlySet<OverlayPass> {
+  return overlayPasses
+}

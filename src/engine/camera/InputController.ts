@@ -48,6 +48,8 @@ export class InputController {
   private element: HTMLElement | null = null
   /** Gọi khi một lần bấm không vượt ngưỡng kéo (dành cho chọn đối tượng sau này). */
   onClick: ((x: number, y: number, button: number) => void) | null = null
+  /** Con trỏ di chuyển trên canvas khi không bấm (null = rời canvas / bắt đầu kéo). */
+  onHover: ((point: { x: number; y: number } | null) => void) | null = null
 
   attach(element: HTMLElement) {
     this.element = element
@@ -58,6 +60,7 @@ export class InputController {
     element.addEventListener('pointermove', this.handlePointerMove)
     element.addEventListener('pointerup', this.handlePointerUp)
     element.addEventListener('pointercancel', this.handlePointerUp)
+    element.addEventListener('pointerleave', this.handlePointerLeave)
     element.addEventListener('wheel', this.handleWheel, { passive: false })
     element.addEventListener('contextmenu', this.preventContextMenu)
   }
@@ -72,6 +75,7 @@ export class InputController {
       el.removeEventListener('pointermove', this.handlePointerMove)
       el.removeEventListener('pointerup', this.handlePointerUp)
       el.removeEventListener('pointercancel', this.handlePointerUp)
+      el.removeEventListener('pointerleave', this.handlePointerLeave)
       el.removeEventListener('wheel', this.handleWheel)
       el.removeEventListener('contextmenu', this.preventContextMenu)
     }
@@ -136,11 +140,17 @@ export class InputController {
 
   private handlePointerMove = (e: PointerEvent) => {
     const d = this.drag
-    if (!d || d.id !== e.pointerId) return
+    if (!d) {
+      if (e.pointerType === 'mouse' || e.pointerType === 'pen')
+        this.onHover?.({ x: e.clientX, y: e.clientY })
+      return
+    }
+    if (d.id !== e.pointerId) return
     if (!d.dragging) {
       if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < DRAG_THRESHOLD_PX) return
       // Vượt ngưỡng: bắt đầu kéo từ vị trí hiện tại (không cộng dồn 5 px đầu → không giật).
       d.dragging = true
+      this.onHover?.(null)
       d.lastX = e.clientX
       d.lastY = e.clientY
       return
@@ -166,6 +176,10 @@ export class InputController {
       this.element.releasePointerCapture(e.pointerId)
     if (!d.dragging && e.type === 'pointerup') this.onClick?.(e.clientX, e.clientY, d.button)
     this.drag = null
+  }
+
+  private handlePointerLeave = () => {
+    if (!this.drag) this.onHover?.(null)
   }
 
   private handleWheel = (e: WheelEvent) => {

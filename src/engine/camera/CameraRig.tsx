@@ -10,6 +10,7 @@ import { OVERVIEW_POSE, splashPose, type CameraPose } from './cinematicPoses'
 import { FreeCameraModel, type ViewInfo } from './FreeCameraModel'
 import { InputController, type FrameInput } from './InputController'
 import { OrbitCameraModel } from './OrbitCameraModel'
+import { emitPointerClick, emitPointerHover } from './pointerBus'
 import { registerCameraRig } from './rigApi'
 
 /** dt tối đa mỗi frame: tab bị treo/giật không làm camera nhảy xa. */
@@ -52,12 +53,18 @@ interface CameraRigProps {
 export function CameraRig({ bounds, maxDistance }: CameraRigProps) {
   const camera = useThree((s) => s.camera)
   const domElement = useThree((s) => s.gl.domElement)
-  const input = useMemo(() => new InputController(), [])
+  const input = useMemo(() => {
+    const c = new InputController()
+    c.onClick = emitPointerClick
+    c.onHover = emitPointerHover
+    return c
+  }, [])
   const free = useMemo(() => new FreeCameraModel(bounds, maxDistance), [bounds, maxDistance])
   const orbit = useMemo(
     () =>
       new OrbitCameraModel({
-        minRadius: 2,
+        // Đủ nhỏ để quay quanh một ngôi sao sau khi Focus (0,02 đv = 2 năm ánh sáng).
+        minRadius: 0.02,
         maxDistance,
         maxTargetDistance: bounds.radius,
       }),
@@ -107,6 +114,10 @@ export function CameraRig({ bounds, maxDistance }: CameraRigProps) {
         if (f) applyPose(camera, f.to)
         finishFlight()
       },
+      getPose: () => ({
+        position: camera.position.toArray(),
+        target: currentTarget(camera, orbitCenter.current),
+      }),
     })
     finishFlightRef.current = finishFlight
     return () => registerCameraRig(null)

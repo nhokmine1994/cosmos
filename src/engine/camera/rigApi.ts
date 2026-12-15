@@ -9,6 +9,8 @@ export interface CameraRigApi {
   flyTo: (pose: CameraPose, seconds: number) => void
   /** Kết thúc chuyến bay đang chạy ngay lập tức, tại tư thế đích. */
   skipFlight: () => void
+  /** Tư thế hiện tại (vị trí camera và điểm nhìn ước lượng). */
+  getPose: () => CameraPose
 }
 
 let current: CameraRigApi | null = null

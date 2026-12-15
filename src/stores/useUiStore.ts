@@ -22,7 +22,7 @@ export interface Toast {
 let nextToastId = 1
 
 /** Bảng nổi đang mở (mỗi lúc một bảng). */
-export type PanelId = 'settings'
+export type PanelId = 'settings' | 'layers' | 'search'
 
 interface UiState {
   phase: ScreenPhase

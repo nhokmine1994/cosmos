@@ -34,7 +34,7 @@ export function AppSearch() {
         items: lookup(history),
         action: { label: 'Xoá lịch sử', onClick: clearHistory },
       },
-      { title: 'Đã đánh dấu', items: lookup(bookmarks) },
+      { title: 'Yêu thích', items: lookup(bookmarks) },
       { title: 'Phổ biến', items: lookup(POPULAR) },
     ]
   }, [query, history, bookmarks, clearHistory])

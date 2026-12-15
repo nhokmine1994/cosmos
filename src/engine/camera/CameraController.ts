@@ -10,7 +10,7 @@ import { FreeCameraModel, type ViewInfo } from './FreeCameraModel'
 import { InputController, type FrameInput } from './InputController'
 import { OrbitCameraModel, type OrbitLimits } from './OrbitCameraModel'
 import { emitPointerClick, emitPointerHover } from './pointerBus'
-import type { CameraRigApi } from './rigApi'
+import type { CameraRigApi, CameraView } from './rigApi'
 import {
   getSystemNavigator,
   SYSTEM_ENTER_UNITS,
@@ -94,9 +94,8 @@ export class CameraController {
   private readonly anchorPos = new Vector3()
   /** Bán kính hiển thị của neo ở frame trước: đổi thang kích thước → co giãn khoảng cách camera theo. */
   private anchorRadius = 0
-  private pendingBody: string | null = null
-  /** Khoảng cách nhìn ép cho chuyến bay tới thiên thể (null = theo thiên thể). */
-  private pendingDistance: number | null = null
+  /** Việc cần làm ngay khi đã vào hệ (bay tới thiên thể / góc nhìn đã lưu). */
+  private pendingSystem: (() => void) | null = null
   private pendingGalaxy: { pose: CameraPose; seconds: number } | null = null
   /** Bán kính Orbit đích mang sang sau khi đổi thang (giữ quán tính zoom). */
   private carriedRadius: number | null = null
@@ -144,27 +143,117 @@ export class CameraController {
       },
       getPose: () => this.galaxyPose(),
       focusSystemBody: (id, distanceAu) => {
+        this.pendingGalaxy = null
         if (this.scaleMode === 'system') {
           this.startBodyFlight(id, distanceAu)
           return
         }
-        this.pendingBody = id
-        this.pendingDistance = distanceAu ?? null
-        const from = this.galaxyPose()
-        _dir.subVectors(this.camera.position, this.origin)
-        const dist = _dir.length()
-        if (dist < 1e-9) _dir.set(0, 0.45, 0.89)
-        _dir.normalize()
-        const to: CameraPose = {
-          position: _v.copy(this.origin).addScaledVector(_dir, SUN_APPROACH_UNITS).toArray(),
-          target: this.origin.toArray(),
-        }
-        useAppStore.getState().setCameraMode('orbit')
-        this.flight = new CameraFlight(from, to, this.flightTime(dist, SUN_APPROACH_UNITS))
-        this.orbitCenter.copy(this.origin)
+        this.pendingSystem = () => this.startBodyFlight(id, distanceAu)
+        this.approachSun()
       },
       scale: () => this.scaleMode,
+      getView: () => this.getView(),
+      setView: (view, seconds = 0) => this.setView(view, seconds),
     }
+  }
+
+  /** Bay từ thiên hà tới sát Mặt Trời (theo hướng hiện tại); tới ngưỡng thì vào hệ. */
+  private approachSun(seconds?: number) {
+    const from = this.galaxyPose()
+    _dir.subVectors(this.camera.position, this.origin)
+    const dist = _dir.length()
+    if (dist < 1e-9) _dir.set(0, 0.45, 0.89)
+    _dir.normalize()
+    const to: CameraPose = {
+      position: _v.copy(this.origin).addScaledVector(_dir, SUN_APPROACH_UNITS).toArray(),
+      target: this.origin.toArray(),
+    }
+    useAppStore.getState().setCameraMode('orbit')
+    this.flight = new CameraFlight(from, to, seconds ?? this.flightTime(dist, SUN_APPROACH_UNITS))
+    this.orbitCenter.copy(this.origin)
+  }
+
+  private getView(): CameraView {
+    if (this.scaleMode === 'system') {
+      const f = this.sysFlight
+      if (f && !this.pendingGalaxy) {
+        return {
+          scale: 'system',
+          anchor: this.anchor,
+          position: [...f.to.position],
+          target: [...f.to.target],
+        }
+      }
+      return {
+        scale: 'system',
+        anchor: this.anchor,
+        position: _v.subVectors(this.sysCam.position, this.anchorPos).toArray(),
+        target: _w.subVectors(this.sysOrbit.target, this.anchorPos).toArray(),
+      }
+    }
+    const mode = useAppStore.getState().cameraMode
+    const pose = this.flight ? this.flight.to : this.galaxyPose()
+    return {
+      scale: 'galaxy',
+      mode,
+      position: [...pose.position],
+      target: mode === 'orbit' && !this.flight ? this.orbitCenter.toArray() : [...pose.target],
+    }
+  }
+
+  private setView(view: CameraView, seconds: number) {
+    this.pendingSystem = null
+    this.pendingGalaxy = null
+    if (view.scale === 'galaxy') {
+      useAppStore.getState().setCameraMode(view.mode)
+      const pose: CameraPose = { position: view.position, target: view.target }
+      if (this.scaleMode === 'system') {
+        if (seconds > 0) {
+          this.pendingGalaxy = { pose, seconds }
+          this.startSystemFlight('sun', SYSTEM_LEAVE_AU, Math.min(2, seconds))
+          return
+        }
+        this.exitSystem()
+      }
+      this.orbitCenter.set(...view.target)
+      if (seconds > 0) {
+        this.flight = new CameraFlight(this.galaxyPose(), pose, seconds)
+        return
+      }
+      this.flight = null
+      this.activeMode = null
+      applyPose(this.camera, pose)
+      return
+    }
+    const go = () => {
+      const anchorPos = new Vector3()
+      if (!getSystemNavigator()?.bodyPosition(view.anchor, anchorPos)) return
+      this.beginSystemFlight(
+        view.anchor,
+        anchorPos,
+        { position: view.position, target: view.target },
+        seconds,
+      )
+    }
+    if (this.scaleMode === 'system') {
+      go()
+      return
+    }
+    if (seconds > 0) {
+      this.pendingSystem = go
+      this.approachSun(Math.min(seconds, 3))
+      return
+    }
+    // Tức thì: đặt camera thiên hà sát Mặt Trời, vào hệ, rồi tới góc nhìn.
+    this.flight = null
+    this.camera.position
+      .copy(this.origin)
+      .add(_v.set(0, 0.45, 0.89).multiplyScalar(SUN_APPROACH_UNITS))
+    this.camera.lookAt(this.origin)
+    this.activeMode = null
+    if (!getSystemNavigator()) return
+    this.enterSystem()
+    go()
   }
 
   update(state: RootState, delta: number) {
@@ -208,7 +297,7 @@ export class CameraController {
     if (f) {
       if (hasUserInput(frame)) {
         // Người dùng cầm lái giữa chừng: dừng tại chỗ, model nhận camera hiện tại.
-        this.pendingBody = null
+        this.pendingSystem = null
         this.finishFlight()
       } else {
         applyPose(camera, f.step(dt))
@@ -246,9 +335,10 @@ export class CameraController {
   }
 
   private finishSystemFlight() {
-    if (!this.sysFlight) return
+    const f = this.sysFlight
+    if (!f) return
     this.sysFlight = null
-    this.sysOrbit.syncFrom(this.sysCam, this.anchorPos)
+    this.sysOrbit.syncFrom(this.sysCam, _w.set(...f.to.target).add(this.anchorPos))
   }
 
   private flightTime(from: number, to: number, max?: number): number {
@@ -349,7 +439,7 @@ export class CameraController {
     const f = this.sysFlight
     if (f) {
       if (hasUserInput(frame)) {
-        this.pendingBody = null
+        this.pendingSystem = null
         this.pendingGalaxy = null
         this.finishSystemFlight()
       } else {
@@ -375,11 +465,10 @@ export class CameraController {
         this.sysOrbit.update(frame, dt, view)
         this.sysOrbit.applyTo(this.sysCam)
       }
-      if (this.pendingBody) {
-        const id = this.pendingBody
-        this.pendingBody = null
-        this.startBodyFlight(id, this.pendingDistance ?? undefined)
-        this.pendingDistance = null
+      if (this.pendingSystem) {
+        const next = this.pendingSystem
+        this.pendingSystem = null
+        next()
       } else if (this.sysCam.position.length() > SYSTEM_EXIT_AU) {
         this.exitSystem()
         return
@@ -401,7 +490,10 @@ export class CameraController {
       _dir.addScaledVector(_w.copy(body).negate().normalize(), 2.2).normalize()
     }
     const d = distanceAu ?? nav.focusDistance(id)
-    this.beginSystemFlight(id, body, _dir.multiplyScalar(d).toArray(), d)
+    this.beginSystemFlight(id, body, {
+      position: _dir.multiplyScalar(d).toArray(),
+      target: [0, 0, 0],
+    })
   }
 
   /** Bay ra xa Mặt Trời theo hướng hiện tại (rời hệ). */
@@ -409,16 +501,16 @@ export class CameraController {
     _dir.copy(this.sysCam.position)
     if (_dir.lengthSq() < 1e-20) _dir.set(0, 0.45, 0.89)
     _dir.normalize().multiplyScalar(distance)
-    this.beginSystemFlight(anchor, new Vector3(), _dir.toArray(), distance, seconds)
+    this.beginSystemFlight(
+      anchor,
+      new Vector3(),
+      { position: _dir.toArray(), target: [0, 0, 0] },
+      seconds,
+    )
   }
 
-  private beginSystemFlight(
-    anchor: string,
-    anchorPos: Vector3,
-    offset: CameraPose['position'],
-    distance: number,
-    seconds?: number,
-  ) {
+  /** Bay trong hệ tới tư thế `to` (tương đối neo). Không có `seconds` → theo quãng đường. */
+  private beginSystemFlight(anchor: string, anchorPos: Vector3, to: CameraPose, seconds?: number) {
     const from: CameraPose = {
       position: _v.subVectors(this.sysCam.position, anchorPos).toArray(),
       target: _w.subVectors(this.sysOrbit.target, anchorPos).toArray(),
@@ -427,11 +519,8 @@ export class CameraController {
     this.anchor = anchor
     this.anchorRadius = 0
     this.anchorPos.copy(anchorPos)
-    this.sysFlight = new CameraFlight(
-      from,
-      { position: offset, target: [0, 0, 0] },
-      seconds ?? this.flightTime(startDistance, distance),
-    )
+    const distance = Math.hypot(...to.position.map((v, k) => v - to.target[k]))
+    this.sysFlight = new CameraFlight(from, to, seconds ?? this.flightTime(startDistance, distance))
   }
 
   private writeViewpoint() {

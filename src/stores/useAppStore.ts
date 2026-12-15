@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
+import { idbStorage } from '@/services/idbStorage'
 import type {
   AppSettings,
   CameraMode,
@@ -45,7 +46,7 @@ interface AppState {
   resetLayers: () => void
 }
 
-/** Store toàn cục. Chỉ `settings` được lưu vào localStorage. */
+/** Store toàn cục. Chỉ `settings` được lưu (IndexedDB). */
 export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
@@ -72,8 +73,10 @@ export const useAppStore = create<AppState>()(
     {
       name: 'cosmos-app',
       version: 2,
-      storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ settings: s.settings }),
+      storage: createJSONStorage(() => idbStorage),
+      // Tốc độ thời gian thuộc về phiên (lưu cùng thời điểm mô phỏng, hỏi trước khi khôi phục),
+      // không tự áp dụng khi mở lại.
+      partialize: (s) => ({ settings: { ...s.settings, timeScale: DEFAULT_SETTINGS.timeScale } }),
       migrate: migrateSettings,
       // Gộp với mặc định để cài đặt mới thêm sau này luôn có giá trị.
       merge: (persisted, current) => {
@@ -83,6 +86,7 @@ export const useAppStore = create<AppState>()(
           settings: {
             ...DEFAULT_SETTINGS,
             ...saved,
+            timeScale: DEFAULT_SETTINGS.timeScale,
             layers: { ...DEFAULT_LAYERS, ...saved?.layers },
           },
         }

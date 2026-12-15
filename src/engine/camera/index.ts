@@ -1,6 +1,6 @@
 export { CameraRig } from './CameraRig'
 export type { GalaxyBounds } from './cameraConfig'
-export { getCameraRig } from './rigApi'
+export { getCameraRig, type CameraView } from './rigApi'
 export { OVERVIEW_POSE, type CameraPose } from './cinematicPoses'
 export { registerPointerHandlers, type PointerHandlers } from './pointerBus'
 export {

@@ -5,6 +5,7 @@ import { getCameraRig } from '@/engine/camera'
 import { SplashScreen } from '@/components/overlays/SplashScreen'
 import { ToastStack } from '@/components/overlays/ToastStack'
 import { ObjectLabels } from '@/components/overlays/ObjectLabels'
+import { startSessionPersistence } from '@/features/persistence'
 import { BODIES, systemLabels } from '@/features/solar-system'
 import { CATALOG, registerLabelElement } from '@/features/objects'
 import { useEffect } from 'react'
@@ -17,6 +18,8 @@ import { useObjectShortcuts } from '@/hooks/useObjectShortcuts'
 import { AppContextMenu } from './AppContextMenu'
 import { AppInspector } from './AppInspector'
 import { AppLayersPanel } from './AppLayersPanel'
+import { AppLibraryPanel } from './AppLibraryPanel'
+import { AppRestorePrompt } from './AppRestorePrompt'
 import { AppSearch } from './AppSearch'
 import { AppSettingsPanel } from './AppSettingsPanel'
 import { AppTimeline } from './AppTimeline'
@@ -44,6 +47,9 @@ export function UiLayer() {
   useObjectShortcuts()
   const dismissToastKey = useUiStore((s) => s.dismissToastKey)
 
+  // Đọc phiên trước + autosave (IndexedDB) suốt vòng đời app.
+  useEffect(() => startSessionPersistence(), [])
+
   // Fullscreen vào được muộn (sau hạn chờ): bỏ thông báo "đang chạy ở chế độ cửa sổ".
   useEffect(() => {
     if (fullscreen) dismissToastKey(FULLSCREEN_TOAST_KEY)
@@ -60,6 +66,8 @@ export function UiLayer() {
           {openPanel === 'settings' && <AppSettingsPanel />}
           {openPanel === 'layers' && <AppLayersPanel />}
           {openPanel === 'search' && <AppSearch />}
+          {openPanel === 'library' && <AppLibraryPanel />}
+          <AppRestorePrompt />
           <AppInspector />
           <AppContextMenu />
           {inSystem && <AppTimeline />}

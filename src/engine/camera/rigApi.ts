@@ -2,6 +2,17 @@ import type { Vector3Tuple } from 'three'
 import type { CameraPose } from './cinematicPoses'
 
 /** API điều khiển camera từ ngoài (UI, dev tools, sau này: "bay tới đối tượng"). */
+type Vec3 = [number, number, number]
+
+/**
+ * Góc nhìn lưu được (autosave, góc nhìn đã đặt tên, xuất JSON):
+ * - galaxy: đơn vị cảnh thiên hà; `mode` Orbit/Free;
+ * - system: AU, tương đối với thiên thể neo (`anchor`) → khôi phục đúng dù thời gian khác.
+ */
+export type CameraView =
+  | { scale: 'galaxy'; mode: 'orbit' | 'free'; position: Vec3; target: Vec3 }
+  | { scale: 'system'; anchor: string; position: Vec3; target: Vec3 }
+
 export interface CameraRigApi {
   /** Đặt tức thì vị trí camera và điểm nhìn (không quán tính). */
   setPose: (position: Vector3Tuple, target?: Vector3Tuple) => void
@@ -18,6 +29,10 @@ export interface CameraRigApi {
   focusSystemBody: (id: string, distanceAu?: number) => void
   /** Thang đo hiện tại. */
   scale: () => 'galaxy' | 'system'
+  /** Góc nhìn hiện tại (đang bay thì là điểm đến). */
+  getView: () => CameraView
+  /** Đặt góc nhìn: `seconds` 0 = tức thì, > 0 = bay (tự vào/ra Hệ Mặt Trời khi cần). */
+  setView: (view: CameraView, seconds?: number) => void
 }
 
 let current: CameraRigApi | null = null

@@ -22,6 +22,7 @@ const _up = new Vector3(0, 1, 0)
 const _camUp = new Vector3()
 const _wish = new Vector3()
 const _step = new Vector3()
+const _projected = new Vector3()
 const _euler = new Euler(0, 0, 0, 'YXZ')
 
 /**
@@ -96,12 +97,19 @@ export class FreeCameraModel {
     this.position.addScaledVector(_wish, dt).add(_step)
     this.velocity.lerp(_wish, f)
 
-    // Con lăn: cộng vào quãng đường chờ theo hướng nhìn, bước tỉ lệ khoảng cách tới thiên hà.
-    if (input.wheel !== 0) {
-      const d = distanceToGalaxy(this.position, this.bounds)
+    // Con lăn: mỗi nấc đi một tỉ lệ khoảng cách tới thiên hà, tính từ vị trí SẼ TỚI
+    // (vị trí + quãng đường đang chờ) và xử lý lần lượt từng nấc. Nhờ vậy lăn nhanh hay FPS thấp
+    // (nhiều nấc dồn vào một frame) vẫn hội tụ dần về mặt đĩa thay vì lao xuyên qua nó.
+    let notches = -input.wheel / 100
+    while (Math.abs(notches) > 1e-6) {
+      const n = Math.max(-1, Math.min(1, notches))
+      _projected.copy(this.position).add(this.pendingMove)
+      const d = distanceToGalaxy(_projected, this.bounds)
       const step = Math.max(cfg.wheelMinStep, d * cfg.wheelStepFraction) * boost
-      this.pendingMove.addScaledVector(_forward, (-input.wheel / 100) * step)
+      this.pendingMove.addScaledVector(_forward, n * step)
+      notches -= n
     }
+
     // Kéo chuột phải: pan trong mặt phẳng màn hình. Quy đổi px → đv tại khoảng cách tham chiếu
     // (khoảng cách tới thiên hà) để cảm giác như đang "nắm kéo" cảnh.
     if (input.panX !== 0 || input.panY !== 0) {

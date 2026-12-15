@@ -1,0 +1,84 @@
+import type { RootState } from '@react-three/fiber'
+
+interface GpuStats {
+  frames: number
+  medianMs: number
+  p95Ms: number
+  maxMs: number
+  canvas: [number, number]
+}
+
+interface DevHandle {
+  get: () => RootState
+  /** Đặt camera và nhìn về một điểm (chỉ dùng để chụp/đo). */
+  view: (pos: [number, number, number], target?: [number, number, number]) => void
+  /** Đo thời gian GPU thực của mỗi frame bằng EXT_disjoint_timer_query_webgl2. */
+  measureGpu: (frames?: number) => Promise<GpuStats | string>
+}
+
+declare global {
+  interface Window {
+    /** Chỉ có ở dev: truy cập renderer/camera/scene từ console để debug và đo đạc. */
+    __cosmos?: DevHandle
+  }
+}
+
+/**
+ * Đo GPU bằng timer query bao quanh toàn bộ một frame (từ lần clear này tới lần clear sau).
+ * Không phụ thuộc vsync hay việc tab bị bóp rAF khi chạy nền, nên so sánh được giữa các lần đo.
+ */
+async function measureGpu(gl: WebGL2RenderingContext, frames = 30): Promise<GpuStats | string> {
+  const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2')
+  if (!ext) return 'EXT_disjoint_timer_query_webgl2 không khả dụng'
+  const results: number[] = []
+  const pending: WebGLQuery[] = []
+  let active: WebGLQuery | null = null
+  const original = gl.clear.bind(gl)
+  gl.clear = (mask: number) => {
+    if (active) {
+      gl.endQuery(ext.TIME_ELAPSED_EXT)
+      pending.push(active)
+    }
+    active = gl.createQuery()
+    gl.beginQuery(ext.TIME_ELAPSED_EXT, active)
+    original(mask)
+  }
+  const start = performance.now()
+  while (results.length < frames && performance.now() - start < 30_000) {
+    await new Promise((r) => setTimeout(r, 50))
+    for (let i = pending.length - 1; i >= 0; i--) {
+      const q = pending[i]
+      if (gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) {
+        if (!gl.getParameter(ext.GPU_DISJOINT_EXT))
+          results.push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6)
+        gl.deleteQuery(q)
+        pending.splice(i, 1)
+      }
+    }
+  }
+  gl.clear = original
+  if (active) gl.endQuery(ext.TIME_ELAPSED_EXT)
+  results.sort((a, b) => a - b)
+  const at = (p: number) =>
+    +results[Math.min(results.length - 1, Math.floor(results.length * p))].toFixed(2)
+  return {
+    frames: results.length,
+    medianMs: at(0.5),
+    p95Ms: at(0.95),
+    maxMs: at(1),
+    canvas: [gl.drawingBufferWidth, gl.drawingBufferHeight],
+  }
+}
+
+export function exposeDevHandle(state: RootState) {
+  if (!import.meta.env.DEV) return
+  window.__cosmos = {
+    get: () => state.get(),
+    view: (pos, target = [0, 0, 0]) => {
+      const { camera } = state.get()
+      camera.position.set(...pos)
+      camera.lookAt(...target)
+    },
+    measureGpu: (frames) => measureGpu(state.gl.getContext() as WebGL2RenderingContext, frames),
+  }
+}

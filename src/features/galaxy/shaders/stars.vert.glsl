@@ -17,16 +17,15 @@ varying float vAlpha;
 void main() {
   vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
   float dist = max(-mvPosition.z, 1e-3);
-  float px = aSize * uBaseSize * uSizeScale / dist;
+  // "Thông lượng" ~ diện tích ảnh theo phép chiếu phối cảnh (∝ 1/d²), đơn vị px².
+  float ref = aSize * uBaseSize * uSizeScale / dist;
+  float flux = ref * ref;
+  float minArea = uMinSize * uMinSize;
 
-  // Bảo toàn năng lượng: điểm nhỏ hơn uMinSize được vẽ đúng uMinSize nhưng mờ đi
-  // theo tỉ lệ diện tích → không nhấp nháy khi zoom, không mất sao đột ngột.
-  float alpha = uBrightness;
-  if (px < uMinSize) {
-    float k = px / uMinSize;
-    alpha *= k * k;
-    px = uMinSize;
-  }
+  // Sao xa (flux nhỏ): giữ kích thước uMinSize, giảm độ sáng theo flux → không nhấp nháy khi zoom.
+  // Sao gần: kích thước chỉ tăng theo căn bậc bốn của flux để không thành "bông tuyết" to.
+  float alpha = uBrightness * min(flux / minArea, 1.0);
+  float px = uMinSize * pow(max(flux / minArea, 1.0), 0.25);
   px = min(px, uMaxSize);
   // Mờ dần khi camera đi xuyên qua sao để tránh một đốm sáng chiếm màn hình.
   alpha *= smoothstep(0.05, 0.6, dist);

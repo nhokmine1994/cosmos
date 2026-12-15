@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { DEFAULT_GALAXY, generateStars, type GalaxyConfig } from '../generation'
+import { GalaxyCore } from './GalaxyCore'
 import { GalaxyStars } from './GalaxyStars'
 
 interface GalaxyProps {
@@ -11,6 +12,7 @@ export function Galaxy({ config = DEFAULT_GALAXY }: GalaxyProps) {
   const stars = useMemo(() => generateStars(config), [config])
   return (
     <group name="galaxy">
+      <GalaxyCore bulgeRadius={config.bulgeRadius} flatten={config.bulgeFlatten} />
       <GalaxyStars field={stars} radius={config.radius} />
     </group>
   )

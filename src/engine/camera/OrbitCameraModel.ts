@@ -1,5 +1,5 @@
 import { Quaternion, Spherical, Vector3, type Camera } from 'three'
-import { CAMERA_CONFIG } from './cameraConfig'
+import { CAMERA_CONFIG, DAMPING } from './cameraConfig'
 import { damp, dampFactor } from './damping'
 import type { ViewInfo } from './FreeCameraModel'
 import type { FrameInput } from './InputController'
@@ -8,16 +8,11 @@ const MIN_PHI = 0.02
 const MAX_PHI = Math.PI - 0.02
 const clampPhi = (p: number) => Math.max(MIN_PHI, Math.min(MAX_PHI, p))
 
-const ANGLE_LAMBDA = 10
-const RADIUS_LAMBDA = 8
-const TARGET_LAMBDA = 6
 /** Hệ số zoom theo pixel con lăn: radius *= exp(wheel · k). */
 const WHEEL_ZOOM = 0.0012
 /** Tốc độ phím trong Orbit: xoay (rad/s), zoom (log-radius/s). */
 const KEY_ROTATE = 1.1
 const KEY_ZOOM = 1.3
-/** Tốc độ quay hướng nhìn về tâm khi vừa chuyển sang Orbit. */
-const REFOCUS_LAMBDA = 4
 
 const _offset = new Vector3()
 const _forward = new Vector3()
@@ -103,15 +98,16 @@ export class OrbitCameraModel {
       this.radiusGoal = this.clampRadius(this.radiusGoal)
     }
 
-    this.theta = damp(this.theta, this.thetaGoal, ANGLE_LAMBDA, dt)
-    this.phi = damp(this.phi, this.phiGoal, ANGLE_LAMBDA, dt)
+    const rs = view.responsiveness
+    this.theta = damp(this.theta, this.thetaGoal, DAMPING.orbitAngle * rs, dt)
+    this.phi = damp(this.phi, this.phiGoal, DAMPING.orbitAngle * rs, dt)
     // Zoom làm mượt trong không gian log → tốc độ cảm nhận đều ở mọi khoảng cách.
     this.radius = Math.exp(
-      damp(Math.log(this.radius), Math.log(this.radiusGoal), RADIUS_LAMBDA, dt),
+      damp(Math.log(this.radius), Math.log(this.radiusGoal), DAMPING.orbitRadius * rs, dt),
     )
-    this.target.lerp(this.targetGoal, dampFactor(TARGET_LAMBDA, dt))
+    this.target.lerp(this.targetGoal, dampFactor(DAMPING.orbitTarget * rs, dt))
     if (this.refocus < 1) {
-      this.refocus = damp(this.refocus, 1, REFOCUS_LAMBDA, dt)
+      this.refocus = damp(this.refocus, 1, DAMPING.refocus * rs, dt)
       if (this.refocus > 0.999) this.refocus = 1
     }
   }

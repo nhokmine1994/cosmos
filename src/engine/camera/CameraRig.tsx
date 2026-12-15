@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { useAppStore } from '@/stores/useAppStore'
 import type { CameraMode } from '@/types/app'
-import type { GalaxyBounds } from './cameraConfig'
+import { REDUCED_MOTION_RESPONSIVENESS, type GalaxyBounds } from './cameraConfig'
 import { FreeCameraModel, type ViewInfo } from './FreeCameraModel'
 import { InputController } from './InputController'
 import { OrbitCameraModel } from './OrbitCameraModel'
@@ -72,6 +72,7 @@ export function CameraRig({ bounds, maxDistance }: CameraRigProps) {
     const view: ViewInfo = {
       fovRad: ((camera instanceof PerspectiveCamera ? camera.fov : 60) * Math.PI) / 180,
       heightPx: state.size.height,
+      responsiveness: store.settings.reducedMotion ? REDUCED_MOTION_RESPONSIVENESS : 1,
     }
     const model = mode === 'orbit' ? orbit : free
     model.update(frame, dt, view)

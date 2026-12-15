@@ -16,6 +16,30 @@ export const CAMERA_CONFIG = {
   panMinDistance: 12,
 } as const
 
+/**
+ * Hằng số damping λ (1/s) cho các chuyển động có quán tính: sau 1/λ giây còn ~37% quãng đường.
+ * λ nhỏ = trôi lâu hơn. Nhân với `responsiveness` (vd. khi bật reducedMotion) để bớt quán tính.
+ */
+export const DAMPING = {
+  /** Free: vận tốc bay tiến tới vận tốc mong muốn (tăng/giảm tốc khi nhấn/nhả phím). */
+  velocity: 5,
+  /** Free: hướng nhìn đuổi theo hướng mục tiêu khi kéo chuột. */
+  rotation: 14,
+  /** Free: con lăn / pan được "tiêu" dần. */
+  pendingMove: 7,
+  /** Orbit: góc quay. */
+  orbitAngle: 10,
+  /** Orbit: bán kính (làm mượt trong không gian log). */
+  orbitRadius: 8,
+  /** Orbit: điểm nhìn khi pan / về tâm. */
+  orbitTarget: 6,
+  /** Orbit: quay hướng nhìn về tâm sau khi chuyển từ Free. */
+  refocus: 4,
+} as const
+
+/** Hệ số nhân λ khi người dùng bật giảm chuyển động. */
+export const REDUCED_MOTION_RESPONSIVENESS = 3
+
 /** Ranh giới thiên hà để tính tốc độ theo khoảng cách. */
 export interface GalaxyBounds {
   /** Bán kính đĩa. */

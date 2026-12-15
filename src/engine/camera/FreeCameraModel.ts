@@ -1,6 +1,6 @@
 import { Euler, Quaternion, Vector3, type Camera } from 'three'
 import { distanceToGalaxy } from './bounds'
-import { CAMERA_CONFIG, type GalaxyBounds } from './cameraConfig'
+import { CAMERA_CONFIG, DAMPING, type GalaxyBounds } from './cameraConfig'
 import { dampFactor } from './damping'
 import type { FrameInput } from './InputController'
 
@@ -10,14 +10,11 @@ const clampPitch = (p: number) => Math.max(-MAX_PITCH, Math.min(MAX_PITCH, p))
 /** Thông tin khung nhìn cần để quy đổi pixel → đơn vị cảnh. */
 export interface ViewInfo {
   fovRad: number
+  /** Nhân vào mọi λ damping (1 = mặc định, >1 = ít quán tính hơn). */
+  responsiveness: number
   /** Chiều cao viewport theo CSS px (cùng hệ với delta chuột). */
   heightPx: number
 }
-
-/** Tốc độ phản hồi (1/s) của các chuyển động có quán tính. */
-const VELOCITY_LAMBDA = 5
-const ROTATION_LAMBDA = 14
-const PENDING_MOVE_LAMBDA = 7
 
 const _forward = new Vector3()
 const _right = new Vector3()
@@ -88,8 +85,13 @@ export class FreeCameraModel {
     if (k.has('KeyE')) _wish.add(_up)
     if (k.has('KeyQ')) _wish.sub(_up)
     if (_wish.lengthSq() > 0) _wish.normalize().multiplyScalar(speed)
-    this.velocity.lerp(_wish, dampFactor(VELOCITY_LAMBDA, dt))
-    this.position.addScaledVector(this.velocity, dt)
+    // Tích phân chính xác của v(t) = wish + (v0 − wish)·e^(−λt) trên [0, dt]:
+    // quãng đường không phụ thuộc FPS (Euler thường lệch vài % giữa 30 và 144 FPS).
+    const lambda = DAMPING.velocity * view.responsiveness
+    const f = dampFactor(lambda, dt)
+    _step.subVectors(this.velocity, _wish).multiplyScalar(f / lambda)
+    this.position.addScaledVector(_wish, dt).add(_step)
+    this.velocity.lerp(_wish, f)
 
     // Con lăn: cộng vào quãng đường chờ theo hướng nhìn, bước tỉ lệ khoảng cách tới thiên hà.
     if (input.wheel !== 0) {
@@ -107,12 +109,14 @@ export class FreeCameraModel {
       this.pendingMove.addScaledVector(_camUp, input.panY * unitsPerPx)
     }
 
-    _step.copy(this.pendingMove).multiplyScalar(dampFactor(PENDING_MOVE_LAMBDA, dt))
+    _step
+      .copy(this.pendingMove)
+      .multiplyScalar(dampFactor(DAMPING.pendingMove * view.responsiveness, dt))
     this.position.add(_step)
     this.pendingMove.sub(_step)
 
     // Hướng nhìn tiến dần về hướng mục tiêu.
-    const r = dampFactor(ROTATION_LAMBDA, dt)
+    const r = dampFactor(DAMPING.rotation * view.responsiveness, dt)
     this.yaw += (this.targetYaw - this.yaw) * r
     this.pitch += (this.targetPitch - this.pitch) * r
   }

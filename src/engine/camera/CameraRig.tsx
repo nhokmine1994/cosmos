@@ -1,9 +1,11 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
-import { PerspectiveCamera, Vector3 } from 'three'
+import { PerspectiveCamera, Vector3, type Camera } from 'three'
 import { useAppStore } from '@/stores/useAppStore'
+import { useUiStore } from '@/stores/useUiStore'
 import type { CameraMode } from '@/types/app'
 import { REDUCED_MOTION_RESPONSIVENESS, type GalaxyBounds } from './cameraConfig'
+import { splashPose, type CameraPose } from './cinematicPoses'
 import { FreeCameraModel, type ViewInfo } from './FreeCameraModel'
 import { InputController } from './InputController'
 import { OrbitCameraModel } from './OrbitCameraModel'
@@ -12,6 +14,12 @@ import { registerCameraRig } from './rigApi'
 /** dt tối đa mỗi frame: tab bị treo/giật không làm camera nhảy xa. */
 const MAX_DT = 0.1
 const CENTER = new Vector3(0, 0, 0)
+const _target = new Vector3()
+
+function applyPose(camera: Camera, pose: CameraPose) {
+  camera.position.set(...pose.position)
+  camera.lookAt(_target.set(...pose.target))
+}
 
 interface CameraRigProps {
   bounds: GalaxyBounds
@@ -38,6 +46,8 @@ export function CameraRig({ bounds, maxDistance }: CameraRigProps) {
     [bounds, maxDistance],
   )
   const activeMode = useRef<CameraMode | null>(null)
+  /** Thời gian đã trôi trên màn hình chào (camera nền). */
+  const splashTime = useRef(0)
 
   useEffect(() => {
     input.attach(domElement)
@@ -59,6 +69,13 @@ export function CameraRig({ bounds, maxDistance }: CameraRigProps) {
   useFrame((state, delta) => {
     const dt = Math.min(delta, MAX_DT)
     const frame = input.consume()
+    if (useUiStore.getState().phase === 'splash') {
+      // Màn hình chào: bỏ qua input, camera tự trôi. Model sẽ đồng bộ lại khi người dùng vào.
+      splashTime.current += dt
+      applyPose(camera, splashPose(splashTime.current))
+      activeMode.current = null
+      return
+    }
     const store = useAppStore.getState()
     if (frame.pressed.has('KeyC')) store.toggleCameraMode()
 

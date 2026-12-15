@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import type { AppSettings, SelectedObject, ViewMode } from '@/types/app'
+import type { AppSettings, CameraMode, SelectedObject, ViewMode } from '@/types/app'
 
 export const DEFAULT_SETTINGS: AppSettings = {
   quality: 'high',
@@ -13,11 +13,14 @@ export const DEFAULT_SETTINGS: AppSettings = {
 
 interface AppState {
   viewMode: ViewMode
+  cameraMode: CameraMode
   selected: SelectedObject | null
   hovered: SelectedObject | null
   settings: AppSettings
 
   setViewMode: (mode: ViewMode) => void
+  setCameraMode: (mode: CameraMode) => void
+  toggleCameraMode: () => void
   select: (object: SelectedObject | null) => void
   setHovered: (object: SelectedObject | null) => void
   updateSettings: (patch: Partial<AppSettings>) => void
@@ -29,11 +32,15 @@ export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
       viewMode: 'galaxy',
+      cameraMode: 'orbit',
       selected: null,
       hovered: null,
       settings: DEFAULT_SETTINGS,
 
       setViewMode: (viewMode) => set({ viewMode, selected: null, hovered: null }),
+      setCameraMode: (cameraMode) => set({ cameraMode }),
+      toggleCameraMode: () =>
+        set((s) => ({ cameraMode: s.cameraMode === 'orbit' ? 'free' : 'orbit' })),
       select: (selected) => set({ selected }),
       setHovered: (hovered) => set({ hovered }),
       updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),

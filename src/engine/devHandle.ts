@@ -14,6 +14,15 @@ interface DevHandle {
   view: (pos: [number, number, number], target?: [number, number, number]) => void
   /** Đo thời gian GPU thực của mỗi frame bằng EXT_disjoint_timer_query_webgl2. */
   measureGpu: (frames?: number) => Promise<GpuStats | string>
+  /**
+   * Render liên tiếp `renders` frame (GPU luôn bận nên chạy ở xung thật) rồi đồng bộ bằng readPixels,
+   * lặp `rounds` vòng, trả về ms trung bình mỗi frame (CPU + GPU) của vòng tốt nhất. Đáng tin hơn
+   * measureGpu khi tab bị bóp rAF.
+   */
+  benchmark: (
+    renders?: number,
+    rounds?: number,
+  ) => Promise<{ msPerFrame: number; fpsGpuBound: number } | string>
 }
 
 declare global {
@@ -70,6 +79,24 @@ async function measureGpu(gl: WebGL2RenderingContext, frames = 30): Promise<GpuS
   }
 }
 
+async function benchmark(state: RootState, renders = 60, rounds = 4) {
+  const { gl: renderer, scene, camera } = state
+  const gl = renderer.getContext()
+  const pixel = new Uint8Array(4)
+  // readPixels buộc CPU chờ GPU xong mọi lệnh trước đó → đo được thời gian thực của cả lô.
+  const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
+  let best = Infinity
+  for (let r = 0; r < rounds; r++) {
+    sync()
+    const t0 = performance.now()
+    for (let i = 0; i < renders; i++) renderer.render(scene, camera)
+    sync()
+    best = Math.min(best, (performance.now() - t0) / renders)
+    await new Promise((res) => setTimeout(res, 0))
+  }
+  return { msPerFrame: +best.toFixed(3), fpsGpuBound: Math.round(1000 / best) }
+}
+
 export function exposeDevHandle(state: RootState) {
   if (!import.meta.env.DEV) return
   window.__cosmos = {
@@ -79,6 +106,7 @@ export function exposeDevHandle(state: RootState) {
       camera.position.set(...pos)
       camera.lookAt(...target)
     },
+    benchmark: (renders, rounds) => benchmark(state.get(), renders, rounds),
     measureGpu: (frames) => measureGpu(state.gl.getContext() as WebGL2RenderingContext, frames),
   }
 }

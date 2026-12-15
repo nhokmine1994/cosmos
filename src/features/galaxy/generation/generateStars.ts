@@ -14,9 +14,9 @@ export interface StarField {
   sizes: Float32Array
 }
 
-type Vec3 = [number, number, number]
+export type Vec3 = [number, number, number]
 
-function sampleBulge(rng: Rng, cfg: GalaxyConfig, out: Vec3) {
+export function sampleBulge(rng: Rng, cfg: GalaxyConfig, out: Vec3) {
   // Phân phối chuẩn 3D, bán kính được nén mũ để lõi đặc ở giữa.
   const s = cfg.bulgeRadius * 0.45
   out[0] = gaussian(rng) * s
@@ -26,7 +26,7 @@ function sampleBulge(rng: Rng, cfg: GalaxyConfig, out: Vec3) {
   out[0] *= 1.35
 }
 
-function sampleArm(rng: Rng, cfg: GalaxyConfig, out: Vec3) {
+export function sampleArm(rng: Rng, cfg: GalaxyConfig, out: Vec3) {
   const r = cfg.bulgeRadius * 0.5 + exponential(rng, cfg.scaleLength, cfg.radius)
   const arm = Math.floor(rng() * cfg.armCount)
   // Nhánh rộng dần ra ngoài; độ lệch lấy theo phân bố chuẩn để mép nhánh mờ dần.
@@ -38,7 +38,7 @@ function sampleArm(rng: Rng, cfg: GalaxyConfig, out: Vec3) {
   out[1] = gaussian(rng) * diskHalfThickness(r, cfg) * 0.8
 }
 
-function sampleDisk(rng: Rng, cfg: GalaxyConfig, out: Vec3) {
+export function sampleDisk(rng: Rng, cfg: GalaxyConfig, out: Vec3) {
   const r = exponential(rng, cfg.scaleLength * 1.1, cfg.radius * 1.05)
   const theta = rng() * Math.PI * 2
   out[0] = Math.cos(theta) * r

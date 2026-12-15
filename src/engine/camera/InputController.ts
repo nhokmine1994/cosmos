@@ -127,7 +127,11 @@ export class InputController {
       lastY: e.clientY,
       dragging: false,
     }
-    this.element?.setPointerCapture(e.pointerId)
+    try {
+      this.element?.setPointerCapture(e.pointerId)
+    } catch {
+      // Con trỏ không còn hoạt động (vd. sự kiện tổng hợp): vẫn xử lý kéo bình thường.
+    }
   }
 
   private handlePointerMove = (e: PointerEvent) => {

@@ -1,8 +1,8 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
-import { Vector3 } from 'three'
+import { PerspectiveCamera, Vector3 } from 'three'
 import type { GalaxyBounds } from './cameraConfig'
-import { FreeCameraModel } from './FreeCameraModel'
+import { FreeCameraModel, type ViewInfo } from './FreeCameraModel'
 import { InputController } from './InputController'
 import { registerCameraRig } from './rigApi'
 
@@ -37,9 +37,13 @@ export function CameraRig({ bounds }: CameraRigProps) {
     return () => registerCameraRig(null)
   }, [camera, free])
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const dt = Math.min(delta, MAX_DT)
-    free.update(input.consume(), dt)
+    const view: ViewInfo = {
+      fovRad: ((camera instanceof PerspectiveCamera ? camera.fov : 60) * Math.PI) / 180,
+      heightPx: state.size.height,
+    }
+    free.update(input.consume(), dt, view)
     free.applyTo(camera)
   })
 

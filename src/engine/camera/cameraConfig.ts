@@ -12,6 +12,8 @@ export const CAMERA_CONFIG = {
   wheelMinStep: 1.5,
   /** Độ nhạy xoay (rad / px). */
   rotateSpeed: 0.0032,
+  /** Khoảng cách tham chiếu tối thiểu khi quy đổi pan px → đv (ở trong đĩa). */
+  panMinDistance: 12,
 } as const
 
 /** Ranh giới thiên hà để tính tốc độ theo khoảng cách. */

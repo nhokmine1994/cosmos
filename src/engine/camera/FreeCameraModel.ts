@@ -5,6 +5,14 @@ import { dampFactor } from './damping'
 import type { FrameInput } from './InputController'
 
 const MAX_PITCH = Math.PI / 2 - 0.01
+const clampPitch = (p: number) => Math.max(-MAX_PITCH, Math.min(MAX_PITCH, p))
+
+/** Thông tin khung nhìn cần để quy đổi pixel → đơn vị cảnh. */
+export interface ViewInfo {
+  fovRad: number
+  /** Chiều cao viewport theo CSS px (cùng hệ với delta chuột). */
+  heightPx: number
+}
 
 /** Tốc độ phản hồi (1/s) của các chuyển động có quán tính. */
 const VELOCITY_LAMBDA = 5
@@ -14,6 +22,7 @@ const PENDING_MOVE_LAMBDA = 7
 const _forward = new Vector3()
 const _right = new Vector3()
 const _up = new Vector3(0, 1, 0)
+const _camUp = new Vector3()
 const _wish = new Vector3()
 const _step = new Vector3()
 const _euler = new Euler(0, 0, 0, 'YXZ')
@@ -44,7 +53,7 @@ export class FreeCameraModel {
     this.position.copy(camera.position)
     _euler.setFromQuaternion(camera.quaternion, 'YXZ')
     this.yaw = this.targetYaw = _euler.y
-    this.pitch = this.targetPitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, _euler.x))
+    this.pitch = this.targetPitch = clampPitch(_euler.x)
     this.velocity.set(0, 0, 0)
     this.pendingMove.set(0, 0, 0)
   }
@@ -55,11 +64,15 @@ export class FreeCameraModel {
     return Math.max(CAMERA_CONFIG.minSpeed, d * CAMERA_CONFIG.speedPerDistance)
   }
 
-  update(input: FrameInput, dt: number) {
+  update(input: FrameInput, dt: number, view: ViewInfo) {
     const cfg = CAMERA_CONFIG
     const k = input.keys
     const boost = k.has('ShiftLeft') || k.has('ShiftRight') ? cfg.boostFactor : 1
     const speed = this.referenceSpeed() * boost
+
+    // Kéo chuột trái: xoay hướng nhìn mục tiêu (hướng thật đuổi theo có quán tính).
+    this.targetYaw -= input.rotateX * cfg.rotateSpeed
+    this.targetPitch = clampPitch(this.targetPitch - input.rotateY * cfg.rotateSpeed)
 
     // Hướng nhìn hiện tại.
     this.orientation(_q)
@@ -84,6 +97,16 @@ export class FreeCameraModel {
       const step = Math.max(cfg.wheelMinStep, d * cfg.wheelStepFraction) * boost
       this.pendingMove.addScaledVector(_forward, (-input.wheel / 100) * step)
     }
+    // Kéo chuột phải: pan trong mặt phẳng màn hình. Quy đổi px → đv tại khoảng cách tham chiếu
+    // (khoảng cách tới thiên hà) để cảm giác như đang "nắm kéo" cảnh.
+    if (input.panX !== 0 || input.panY !== 0) {
+      const ref = Math.max(distanceToGalaxy(this.position, this.bounds), cfg.panMinDistance)
+      const unitsPerPx = (2 * Math.tan(view.fovRad / 2) * ref) / view.heightPx
+      _camUp.set(0, 1, 0).applyQuaternion(_q)
+      this.pendingMove.addScaledVector(_right, -input.panX * unitsPerPx)
+      this.pendingMove.addScaledVector(_camUp, input.panY * unitsPerPx)
+    }
+
     _step.copy(this.pendingMove).multiplyScalar(dampFactor(PENDING_MOVE_LAMBDA, dt))
     this.position.add(_step)
     this.pendingMove.sub(_step)

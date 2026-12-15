@@ -14,11 +14,24 @@ export interface SelectedObject {
 
 export type QualityLevel = 'low' | 'medium' | 'high'
 
+/** Lớp hiển thị bật/tắt được (spec §5.4). */
+export interface LayerVisibility {
+  /** Sao: trường sao thiên hà, sao nền và sao trong danh mục. */
+  stars: boolean
+  nebulae: boolean
+  blackHoles: boolean
+  labels: boolean
+  /** Lưới toạ độ trên mặt phẳng thiên hà. */
+  grid: boolean
+  /** Quỹ đạo (từ Phase 4). */
+  orbits: boolean
+}
+
+export type LayerId = keyof LayerVisibility
+
 export interface AppSettings {
   quality: QualityLevel
-  showLabels: boolean
-  showOrbits: boolean
-  showGrid: boolean
+  layers: LayerVisibility
   /** Hệ số tốc độ mô phỏng thời gian (1 = thời gian thực). */
   timeScale: number
   reducedMotion: boolean

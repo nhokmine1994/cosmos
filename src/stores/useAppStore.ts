@@ -1,12 +1,26 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import type { AppSettings, CameraMode, SelectedObject, ViewMode } from '@/types/app'
+import type {
+  AppSettings,
+  CameraMode,
+  LayerId,
+  LayerVisibility,
+  SelectedObject,
+  ViewMode,
+} from '@/types/app'
+
+export const DEFAULT_LAYERS: LayerVisibility = {
+  stars: true,
+  nebulae: true,
+  blackHoles: true,
+  labels: true,
+  grid: false,
+  orbits: true,
+}
 
 export const DEFAULT_SETTINGS: AppSettings = {
   quality: 'high',
-  showLabels: true,
-  showOrbits: true,
-  showGrid: false,
+  layers: DEFAULT_LAYERS,
   timeScale: 1,
   reducedMotion: false,
   adaptiveQuality: true,
@@ -26,6 +40,8 @@ interface AppState {
   setHovered: (object: SelectedObject | null) => void
   updateSettings: (patch: Partial<AppSettings>) => void
   resetSettings: () => void
+  setLayer: (layer: LayerId, visible: boolean) => void
+  resetLayers: () => void
 }
 
 /** Store toàn cục. Chỉ `settings` được lưu vào localStorage. */
@@ -46,20 +62,49 @@ export const useAppStore = create<AppState>()(
       setHovered: (hovered) => set({ hovered }),
       updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
       resetSettings: () => set({ settings: DEFAULT_SETTINGS }),
+      setLayer: (layer, visible) =>
+        set((s) => ({
+          settings: { ...s.settings, layers: { ...s.settings.layers, [layer]: visible } },
+        })),
+      resetLayers: () => set((s) => ({ settings: { ...s.settings, layers: DEFAULT_LAYERS } })),
     }),
     {
       name: 'cosmos-app',
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({ settings: s.settings }),
+      migrate: migrateSettings,
       // Gộp với mặc định để cài đặt mới thêm sau này luôn có giá trị.
-      merge: (persisted, current) => ({
-        ...current,
-        settings: {
-          ...DEFAULT_SETTINGS,
-          ...(persisted as Partial<Pick<AppState, 'settings'>> | undefined)?.settings,
-        },
-      }),
+      merge: (persisted, current) => {
+        const saved = (persisted as Partial<Pick<AppState, 'settings'>> | undefined)?.settings
+        return {
+          ...current,
+          settings: {
+            ...DEFAULT_SETTINGS,
+            ...saved,
+            layers: { ...DEFAULT_LAYERS, ...saved?.layers },
+          },
+        }
+      },
     },
   ),
 )
+
+/** v1 → v2: showLabels/showOrbits/showGrid → layers. */
+export function migrateSettings(persisted: unknown, version: number) {
+  const state = (persisted ?? {}) as { settings?: Record<string, unknown> }
+  if (version < 2 && state.settings) {
+    const { showLabels, showOrbits, showGrid, ...rest } = state.settings
+    state.settings = {
+      ...rest,
+      layers: {
+        ...DEFAULT_LAYERS,
+        labels: showLabels ?? DEFAULT_LAYERS.labels,
+        orbits: showOrbits ?? DEFAULT_LAYERS.orbits,
+        grid: showGrid ?? DEFAULT_LAYERS.grid,
+      },
+    }
+  }
+  // merge() bên dưới điền nốt giá trị thiếu từ DEFAULT_SETTINGS.
+  return state as unknown as Pick<AppState, 'settings'>
+}

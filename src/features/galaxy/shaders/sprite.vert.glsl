@@ -1,6 +1,5 @@
 // Billboard instanced: mỗi instance là một quad luôn quay mặt về camera.
-#include <common>
-#include <logdepthbuf_pars_vertex>
+#include <cosmos_logdepth>
 
 attribute vec3 iOffset;
 attribute vec3 iColor;
@@ -61,6 +60,5 @@ void main() {
   vUv = (uv + cell) * 0.5;
   vColor = iColor;
   vAlpha = iAlpha * uOpacity * fade;
-  gl_Position = projectionMatrix * viewMatrix * worldPos;
-  #include <logdepthbuf_vertex>
+  gl_Position = applyLogDepth(projectionMatrix * viewMatrix * worldPos);
 }

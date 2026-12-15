@@ -1,10 +1,8 @@
-#include <common>
-#include <logdepthbuf_pars_vertex>
+#include <cosmos_logdepth>
 
 varying vec3 vLocalPos;
 
 void main() {
   vLocalPos = position;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  #include <logdepthbuf_vertex>
+  gl_Position = applyLogDepth(projectionMatrix * modelViewMatrix * vec4(position, 1.0));
 }

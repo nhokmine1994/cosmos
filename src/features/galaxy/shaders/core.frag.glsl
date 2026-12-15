@@ -1,7 +1,5 @@
 // Quầng sáng lõi: tích phân giải tích của hai phân bố Gauss 3D dẹt dọc tia nhìn.
 // Không có mép, không phụ thuộc góc nhìn, đúng cả khi camera nằm trong lõi.
-#include <common>
-#include <logdepthbuf_pars_fragment>
 
 uniform vec3 uCameraLocal;   // vị trí camera trong hệ toạ độ cục bộ của lõi
 uniform float uFlatten;      // tỉ lệ dẹt trục y
@@ -45,5 +43,4 @@ void main() {
   // Bão hoà mềm để tâm không cháy trắng gắt.
   col = 1.0 - exp(-col);
   gl_FragColor = vec4(col, 1.0);
-  #include <logdepthbuf_fragment>
 }

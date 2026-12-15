@@ -1,6 +1,5 @@
 // Sao dạng điểm: kích thước theo khoảng cách (phối cảnh), có sàn và trần pixel.
-#include <common>
-#include <logdepthbuf_pars_vertex>
+#include <cosmos_logdepth>
 
 attribute vec3 color;
 attribute float aSize;
@@ -33,6 +32,5 @@ void main() {
   vColor = color;
   vAlpha = alpha;
   gl_PointSize = px;
-  gl_Position = projectionMatrix * mvPosition;
-  #include <logdepthbuf_vertex>
+  gl_Position = applyLogDepth(projectionMatrix * mvPosition);
 }

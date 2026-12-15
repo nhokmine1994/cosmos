@@ -1,5 +1,3 @@
-#include <common>
-#include <logdepthbuf_pars_fragment>
 
 varying vec3 vColor;
 varying float vAlpha;
@@ -13,5 +11,4 @@ void main() {
   float halo = (1.0 - d2) * 0.25;
   float intensity = (core + halo) * vAlpha;
   gl_FragColor = vec4(vColor * intensity, 1.0);
-  #include <logdepthbuf_fragment>
 }

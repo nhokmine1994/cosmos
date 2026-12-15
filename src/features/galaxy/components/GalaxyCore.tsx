@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import type { Mesh, Vector3 } from 'three'
+import { updateCameraUniforms } from '../materials/cameraUniforms'
 import { createCoreMaterial } from '../materials/createCoreMaterial'
 
 interface GalaxyCoreProps {
@@ -26,10 +27,11 @@ export function GalaxyCore({ bulgeRadius, flatten }: GalaxyCoreProps) {
   )
   useEffect(() => () => material.dispose(), [material])
 
-  useFrame(({ camera }) => {
+  useFrame((state) => {
+    updateCameraUniforms(material.uniforms, state)
     if (!mesh.current) return
     const local = material.uniforms.uCameraLocal.value as Vector3
-    mesh.current.worldToLocal(local.copy(camera.position))
+    mesh.current.worldToLocal(local.copy(state.camera.position))
   })
 
   // Khối cầu đủ lớn (≈4σ) để phần Gauss bị cắt không thấy được.

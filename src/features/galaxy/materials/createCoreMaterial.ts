@@ -1,6 +1,7 @@
 import { AdditiveBlending, BackSide, Color, ShaderMaterial, Vector2, Vector3 } from 'three'
 import fragmentShader from '../shaders/core.frag.glsl?raw'
 import vertexShader from '../shaders/core.vert.glsl?raw'
+import { logDepthUniforms } from './shaderChunks'
 
 export interface CoreMaterialOptions {
   flatten: number
@@ -19,6 +20,7 @@ export function createCoreMaterial(o: CoreMaterialOptions): ShaderMaterial {
     vertexShader,
     fragmentShader,
     uniforms: {
+      ...logDepthUniforms(),
       uCameraLocal: { value: new Vector3() },
       uFlatten: { value: o.flatten },
       uSigma: { value: new Vector2(o.sigmaInner, o.sigmaOuter) },
@@ -30,6 +32,5 @@ export function createCoreMaterial(o: CoreMaterialOptions): ShaderMaterial {
     blending: AdditiveBlending,
     transparent: true,
     depthWrite: false,
-    depthTest: false,
   })
 }

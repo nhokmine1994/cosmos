@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
 import { BufferAttribute, BufferGeometry, Sphere, Vector3 } from 'three'
 import type { StarField } from '../generation'
-import { applyPointSizeScale } from '../materials/pointSizeScale'
+import { updateCameraUniforms } from '../materials/cameraUniforms'
 import { createStarMaterial } from '../materials/createStarMaterial'
 
 const MIN_PX = 1.4
@@ -29,7 +29,7 @@ export function GalaxyStars({ field, radius }: GalaxyStarsProps) {
     () => createStarMaterial({ baseSize: 1.1, minSize: MIN_PX, maxSize: MAX_PX, brightness: 0.75 }),
     [],
   )
-  useFrame((state) => applyPointSizeScale(material.uniforms, state, MIN_PX, MAX_PX))
+  useFrame((state) => updateCameraUniforms(material.uniforms, state, MIN_PX, MAX_PX))
 
   useEffect(() => () => geometry.dispose(), [geometry])
   useEffect(() => () => material.dispose(), [material])

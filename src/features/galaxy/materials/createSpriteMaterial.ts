@@ -3,7 +3,8 @@ import type { IUniform } from 'three'
 import { AdditiveBlending, NormalBlending, ShaderMaterial, type Texture } from 'three'
 import fragmentShader from '../shaders/sprite.frag.glsl?raw'
 import vertexShader from '../shaders/sprite.vert.glsl?raw'
-import { applyPointSizeScale } from './pointSizeScale'
+import { logDepthUniforms } from './shaderChunks'
+import { updateCameraUniforms } from './cameraUniforms'
 
 export interface SpriteMaterialOptions {
   atlas: Texture
@@ -25,6 +26,7 @@ export function createSpriteMaterial(o: SpriteMaterialOptions): ShaderMaterial {
     vertexShader,
     fragmentShader,
     uniforms: {
+      ...logDepthUniforms(),
       uAtlas: { value: o.atlas },
       uAdditive: { value: o.additive ? 1 : 0 },
       uOpacity: { value: o.opacity },
@@ -48,7 +50,7 @@ export function updateSpriteUniforms(
   maxPxFraction: number,
   minPx: number,
 ) {
-  applyPointSizeScale(uniforms, state)
+  updateCameraUniforms(uniforms, state)
   uniforms.uMaxPx.value = state.gl.domElement.height * maxPxFraction
   uniforms.uMinPx.value = minPx * state.gl.getPixelRatio()
 }

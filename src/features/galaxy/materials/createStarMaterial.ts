@@ -1,6 +1,7 @@
 import { AdditiveBlending, ShaderMaterial } from 'three'
 import fragmentShader from '../shaders/stars.frag.glsl?raw'
 import vertexShader from '../shaders/stars.vert.glsl?raw'
+import { logDepthUniforms } from './shaderChunks'
 
 export interface StarMaterialOptions {
   baseSize: number
@@ -15,6 +16,7 @@ export function createStarMaterial(o: StarMaterialOptions): ShaderMaterial {
     vertexShader,
     fragmentShader,
     uniforms: {
+      ...logDepthUniforms(),
       uBaseSize: { value: o.baseSize },
       uSizeScale: { value: 1 },
       uMinSize: { value: o.minSize },

@@ -4,6 +4,7 @@ import { DiffuseGlow } from './DiffuseGlow'
 import { DustLanes } from './DustLanes'
 import { GalaxyCore } from './GalaxyCore'
 import { GalaxyStars } from './GalaxyStars'
+import { Nebulae } from './Nebulae'
 
 interface GalaxyProps {
   config?: GalaxyConfig
@@ -17,6 +18,7 @@ export function Galaxy({ config = DEFAULT_GALAXY }: GalaxyProps) {
       <GalaxyCore bulgeRadius={config.bulgeRadius} flatten={config.bulgeFlatten} />
       <DiffuseGlow config={config} />
       <GalaxyStars field={stars} radius={config.radius} />
+      <Nebulae config={config} />
       <DustLanes config={config} />
     </group>
   )

@@ -40,6 +40,11 @@ void main() {
     float ticks = step(0.92, abs(cos(a * 2.0))) * ring(d, 0.86, 0.12);
     float i = max(ring(d, 0.86, 0.035), ticks);
     c = vec4(vec3(0.55, 0.85, 1.0) * i, i);
+  } else if (vShape > 4.5) {
+    // Hành tinh / vệ tinh: chấm đặc + viền mảnh (đọc rõ trên nền sao).
+    float dot_ = 1.0 - smoothstep(0.38, 0.38 + 1.5 / max(vSizePx * 0.5, 1.0), d);
+    float rim = ring(d, 0.78, 0.06) * 0.7;
+    c = vec4(vColor * (dot_ + rim), max(dot_, rim));
   } else {
     // Rê chuột: vành mờ.
     float i = ring(d, 0.86, 0.03) * 0.5;

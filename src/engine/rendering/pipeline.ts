@@ -44,3 +44,20 @@ export function registerOverlayPass(pass: OverlayPass): () => void {
 export function pipelineOverlayPasses(): ReadonlySet<OverlayPass> {
   return overlayPasses
 }
+
+/**
+ * Lượt vẽ cảnh thêm, ngay sau cảnh chính và các lớp ghép, trước bloom (vào cùng target):
+ * dùng cho cảnh có thang đo riêng (Hệ Mặt Trời, camera riêng, floating origin). Tự xoá depth.
+ */
+export type ScenePass = (state: RootState) => void
+
+const scenePasses = new Set<ScenePass>()
+
+export function registerScenePass(pass: ScenePass): () => void {
+  scenePasses.add(pass)
+  return () => scenePasses.delete(pass)
+}
+
+export function pipelineScenePasses(): ReadonlySet<ScenePass> {
+  return scenePasses
+}

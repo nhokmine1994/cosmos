@@ -1,9 +1,9 @@
+import { focusAny } from '@/app/navigation'
 import { useEffect, useState } from 'react'
 import { InspectorPanel, type InspectorRow } from '@/components/panels/InspectorPanel'
 import { getCameraRig } from '@/engine/camera'
 import {
   DATA_CLASS_LABEL,
-  focusObject,
   formatLightYears,
   getCatalogObject,
   KIND_LABEL,
@@ -80,7 +80,7 @@ export function AppInspector() {
       bookmarked={bookmarked}
       onToggleCollapsed={() => setCollapsed(!collapsed)}
       onClose={() => selectObject(null)}
-      onFocus={() => focusObject(object.id)}
+      onFocus={() => focusAny(object.id)}
       onToggleBookmark={() => toggleBookmark(object.id)}
     />
   )

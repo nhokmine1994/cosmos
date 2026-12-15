@@ -1,5 +1,14 @@
 import type { CatalogKind, CatalogObject } from '@/types/celestial'
 
+/** Một mục tìm được: tên, tên khác, nhãn loại (đã gồm từ khoá loại), độ nổi bật. */
+export interface Searchable {
+  id: string
+  name: string
+  aliases: readonly string[]
+  typeLabels: readonly string[]
+  prominence: number
+}
+
 /** Từ khoá loại (tiếng Việt + Anh) để tìm theo loại: "tinh vân", "black hole"… */
 const KIND_KEYWORDS: Record<CatalogKind, string[]> = {
   star: ['sao', 'ngôi sao', 'star'],
@@ -53,39 +62,44 @@ function matchScore(query: string, text: string): number {
   return 0
 }
 
-export interface SearchResult {
-  object: CatalogObject
+export interface SearchResult<T extends Searchable> {
+  item: T
   score: number
 }
 
-interface IndexedObject {
-  object: CatalogObject
-  name: string
-  aliases: string[]
-  types: string[]
+/** Mục tìm kiếm của một thiên thể trong danh mục (kèm từ khoá loại tiếng Việt + Anh). */
+export function catalogSearchable(o: CatalogObject): Searchable & { object: CatalogObject } {
+  return {
+    id: o.id,
+    name: o.name,
+    aliases: o.aliases,
+    typeLabels: [o.type, ...KIND_KEYWORDS[o.kind]],
+    prominence: o.prominence,
+    object: o,
+  }
 }
 
 /** Tạo chỉ mục tìm kiếm một lần (chuẩn hoá trước tên, tên khác, loại). */
-export function createSearchIndex(objects: readonly CatalogObject[]) {
-  const index: IndexedObject[] = objects.map((o) => ({
-    object: o,
-    name: normalizeText(o.name),
-    aliases: o.aliases.map(normalizeText),
-    types: [o.type, ...KIND_KEYWORDS[o.kind]].map(normalizeText),
+export function createSearchIndex<T extends Searchable>(items: readonly T[]) {
+  const index = items.map((item) => ({
+    item,
+    name: normalizeText(item.name),
+    aliases: item.aliases.map(normalizeText),
+    types: item.typeLabels.map(normalizeText),
   }))
 
   /** Tìm theo tên / tên khác / loại; kết quả xếp theo điểm rồi độ nổi bật. */
-  return function search(query: string, limit = 8): SearchResult[] {
+  return function search(query: string, limit = 8): SearchResult<T>[] {
     const q = normalizeText(query)
     if (!q) return []
-    const results: SearchResult[] = []
+    const results: SearchResult<T>[] = []
     for (const it of index) {
       const score = Math.max(
         matchScore(q, it.name),
         ...it.aliases.map((a) => matchScore(q, a) * 0.95),
         ...it.types.map((t) => matchScore(q, t) * 0.6),
       )
-      if (score > 0) results.push({ object: it.object, score: score + it.object.prominence * 5 })
+      if (score > 0) results.push({ item: it.item, score: score + it.item.prominence * 5 })
     }
     results.sort((a, b) => b.score - a.score)
     return results.slice(0, limit)

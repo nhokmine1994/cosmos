@@ -1,6 +1,7 @@
+import { focusAny } from '@/app/navigation'
 import { useCallback } from 'react'
 import { ContextMenu } from '@/components/overlays/ContextMenu'
-import { focusObject, getCatalogObject, toggleBookmark } from '@/features/objects'
+import { getCatalogObject, toggleBookmark } from '@/features/objects'
 import { useLibraryStore } from '@/stores/useLibraryStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 
@@ -26,7 +27,7 @@ export function AppContextMenu() {
           shortcut: 'F',
           onSelect: () => {
             close()
-            focusObject(object.id)
+            focusAny(object.id)
           },
         },
         {

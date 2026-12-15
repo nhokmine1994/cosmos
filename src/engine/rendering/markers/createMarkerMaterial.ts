@@ -1,6 +1,6 @@
 import { CustomBlending, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial } from 'three'
-import fragmentShader from '../shaders/marker.frag.glsl?raw'
-import vertexShader from '../shaders/marker.vert.glsl?raw'
+import fragmentShader from './marker.frag.glsl?raw'
+import vertexShader from './marker.vert.glsl?raw'
 
 /** Vật liệu marker: premultiplied alpha, không depth (vẽ trong OverlayLayer, đè lên cảnh). */
 export function createMarkerMaterial(): ShaderMaterial {

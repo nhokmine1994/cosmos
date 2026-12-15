@@ -1,5 +1,5 @@
+import { focusAny } from '@/app/navigation'
 import { useEffect } from 'react'
-import { focusObject } from '@/features/objects'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import { useUiStore } from '@/stores/useUiStore'
 
@@ -25,7 +25,7 @@ export function useObjectShortcuts() {
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return
       const selected = useSelectionStore.getState().selectedId
-      if (e.code === 'KeyF' && selected) focusObject(selected)
+      if (e.code === 'KeyF' && selected) focusAny(selected)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)

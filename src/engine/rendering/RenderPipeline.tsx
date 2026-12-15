@@ -3,7 +3,12 @@ import { useEffect, useMemo } from 'react'
 import { Vector2 } from 'three'
 import { BloomEffect, type BloomSettings } from './bloom/BloomEffect'
 import { setFrameRenderer } from './frameRenderer'
-import { pipelineLayers, pipelineOverlayPasses, type PipelineLayer } from './pipeline'
+import {
+  pipelineLayers,
+  pipelineOverlayPasses,
+  pipelineScenePasses,
+  type PipelineLayer,
+} from './pipeline'
 
 interface RenderPipelineProps {
   /** null = không bloom: cảnh vẽ thẳng ra màn hình, không thêm pass nào. */
@@ -50,6 +55,8 @@ export function RenderPipeline({ bloom }: RenderPipelineProps) {
         if (effect && !merged && layer.overlay) merged = layer
         else layer.composite(state)
       }
+      // Cảnh thang đo riêng (Hệ Mặt Trời) — vẫn qua bloom.
+      for (const pass of pipelineScenePasses()) pass(state)
 
       if (effect) {
         effect.setOverlay(merged?.overlay ?? null)

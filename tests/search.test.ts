@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { CATALOG } from '@/features/objects/catalog'
-import { createSearchIndex, normalizeText, popularObjects } from '@/features/objects/search'
+import {
+  catalogSearchable,
+  createSearchIndex,
+  normalizeText,
+  popularObjects,
+} from '@/features/objects/search'
 
-const search = createSearchIndex(CATALOG)
-const ids = (q: string) => search(q).map((r) => r.object.id)
+const search = createSearchIndex(CATALOG.map(catalogSearchable))
+const ids = (q: string) => search(q).map((r) => r.item.id)
 
 describe('search', () => {
   it('normalizes Vietnamese diacritics and đ', () => {

@@ -1,9 +1,10 @@
+import { focusAny } from '@/app/navigation'
 import { useMemo, useState } from 'react'
 import { SearchPanel, type SearchItem, type SearchSection } from '@/components/search/SearchPanel'
 import {
   CATALOG,
+  catalogSearchable,
   createSearchIndex,
-  focusObject,
   getCatalogObject,
   KIND_LABEL,
   popularObjects,
@@ -12,7 +13,7 @@ import { useLibraryStore } from '@/stores/useLibraryStore'
 import { useUiStore } from '@/stores/useUiStore'
 import type { CatalogObject } from '@/types/celestial'
 
-const search = createSearchIndex(CATALOG)
+const search = createSearchIndex(CATALOG.map(catalogSearchable))
 const POPULAR = popularObjects(CATALOG)
 
 const toItem = (o: CatalogObject): SearchItem => ({
@@ -32,7 +33,7 @@ export function AppSearch() {
 
   const sections = useMemo<SearchSection[]>(() => {
     if (query.trim()) {
-      return [{ title: 'Kết quả', items: search(query).map((r) => toItem(r.object)) }]
+      return [{ title: 'Kết quả', items: search(query).map((r) => toItem(r.item.object)) }]
     }
     const lookup = (ids: string[]) =>
       ids
@@ -60,7 +61,7 @@ export function AppSearch() {
       onPick={(id) => {
         pushHistory(id)
         close()
-        focusObject(id)
+        focusAny(id)
       }}
     />
   )

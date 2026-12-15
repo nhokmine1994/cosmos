@@ -3,11 +3,12 @@ import { BufferAttribute, BufferGeometry, Color, PerspectiveCamera, Vector3 } fr
 import type { LayerVisibility } from '@/types/app'
 import type { CatalogObject } from '@/types/celestial'
 import { KIND_LAYER } from './kindLayer'
-import { labelDistance, layoutLabels, type LabelCandidate } from './labelLayout'
+import { layoutLabels, type LabelCandidate } from '@/utils/screen/labelLayout'
+import { labelDistance } from './labelDistance'
 import { labelElements } from './labelRegistry'
-import { markerAppearance, MARKER_SHAPE, pickRadiusPx } from './markerAppearance'
-import { createMarkerMaterial } from './materials/createMarkerMaterial'
-import { pickCandidate, type ScreenCandidate } from './picking'
+import { createMarkerMaterial, MARKER_SHAPE } from '@/engine/rendering/markers'
+import { markerAppearance, pickRadiusPx } from './markerAppearance'
+import type { ScreenCandidate } from '@/utils/screen/picking'
 
 /** Ước lượng bề rộng ký tự nhãn (px, cỡ chữ 12) để tránh chồng nhãn. */
 const LABEL_CHAR_PX = 7
@@ -19,11 +20,11 @@ const _v = new Vector3()
 export interface MarkerFrameInput {
   /** false = ẩn hết (chưa vào khám phá, hoặc đang ẩn giao diện). */
   active: boolean
+  /** Đối tượng không vẽ marker (vd. Mặt Trời khi đã vào Hệ Mặt Trời — cảnh hệ vẽ thay). */
+  hiddenId: string | null
   layers: LayerVisibility
   selectedId: string | null
   hoveredId: string | null
-  /** Con trỏ chuột (toạ độ cửa sổ) để tính đối tượng dưới con trỏ. */
-  pointer: { x: number; y: number } | null
 }
 
 /**
@@ -61,12 +62,8 @@ export class MarkerField {
     this.geometry.setAttribute('aAlpha', new BufferAttribute(new Float32Array(n + 2), 1))
   }
 
-  pick(x: number, y: number): string | null {
-    return pickCandidate(this.candidates, x, y)
-  }
-
-  /** Cập nhật một frame; trả về id đối tượng dưới con trỏ. */
-  update({ camera, size, gl }: RootState, delta: number, s: MarkerFrameInput): string | null {
+  /** Cập nhật một frame: kích thước, vòng, ứng viên chọn, nhãn. */
+  update({ camera, size, gl }: RootState, delta: number, s: MarkerFrameInput) {
     const sizes = this.geometry.attributes.aSize as BufferAttribute
     const alphas = this.geometry.attributes.aAlpha as BufferAttribute
     const fov = camera instanceof PerspectiveCamera ? camera.fov : 60
@@ -77,7 +74,7 @@ export class MarkerField {
     let selectedSize = 0
     let hoveredSize = 0
     this.objects.forEach((o, i) => {
-      const visible = s.active && s.layers[KIND_LAYER[o.kind]]
+      const visible = s.active && s.layers[KIND_LAYER[o.kind]] && o.id !== s.hiddenId
       _v.set(...o.position)
       const dist = _v.distanceTo(camera.position)
       const look = markerAppearance(o, dist, pxPerUnit, size.height)
@@ -115,7 +112,6 @@ export class MarkerField {
     this.placeLabels(labels, s.selectedId)
     this.material.uniforms.uPixelRatio.value = gl.getPixelRatio()
     this.material.uniforms.uTime.value += delta
-    return s.active && s.pointer ? pickCandidate(picks, s.pointer.x, s.pointer.y) : null
   }
 
   dispose() {

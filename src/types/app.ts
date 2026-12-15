@@ -1,0 +1,22 @@
+/** Các tầng quan sát, từ toàn thiên hà xuống hệ Mặt Trời. */
+export type ViewMode = 'galaxy' | 'stellar-neighborhood' | 'solar-system'
+
+export type CelestialKind = 'galaxy' | 'arm' | 'nebula' | 'cluster' | 'star' | 'planet' | 'moon'
+
+/** Tham chiếu tới một đối tượng đang được chọn (dữ liệu chi tiết nằm ở src/data). */
+export interface SelectedObject {
+  id: string
+  kind: CelestialKind
+}
+
+export type QualityLevel = 'low' | 'medium' | 'high'
+
+export interface AppSettings {
+  quality: QualityLevel
+  showLabels: boolean
+  showOrbits: boolean
+  showGrid: boolean
+  /** Hệ số tốc độ mô phỏng thời gian (1 = thời gian thực). */
+  timeScale: number
+  reducedMotion: boolean
+}

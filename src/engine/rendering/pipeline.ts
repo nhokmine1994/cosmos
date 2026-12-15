@@ -49,7 +49,11 @@ export function pipelineOverlayPasses(): ReadonlySet<OverlayPass> {
  * Lượt vẽ cảnh thêm, ngay sau cảnh chính và các lớp ghép, trước bloom (vào cùng target):
  * dùng cho cảnh có thang đo riêng (Hệ Mặt Trời, camera riêng, floating origin). Tự xoá depth.
  */
-export type ScenePass = (state: RootState) => void
+export interface ScenePass {
+  /** false = frame này không vẽ gì (vd. chưa vào Hệ Mặt Trời) → pipeline giữ đường tối ưu. */
+  active: () => boolean
+  render: (state: RootState) => void
+}
 
 const scenePasses = new Set<ScenePass>()
 

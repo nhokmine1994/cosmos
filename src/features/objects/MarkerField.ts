@@ -3,9 +3,10 @@ import { BufferAttribute, BufferGeometry, Color, PerspectiveCamera, Vector3 } fr
 import type { LayerVisibility } from '@/types/app'
 import type { CatalogObject } from '@/types/celestial'
 import { KIND_LAYER } from './kindLayer'
-import { layoutLabels, type LabelCandidate } from '@/utils/screen/labelLayout'
+import type { LabelCandidate } from '@/utils/screen/labelLayout'
+import { placeLabels } from '@/utils/screen/placeLabels'
 import { labelDistance } from './labelDistance'
-import { labelElements } from './labelRegistry'
+import { catalogLabels } from './labelRegistry'
 import { createMarkerMaterial, MARKER_SHAPE } from '@/engine/rendering/markers'
 import { markerAppearance, pickRadiusPx } from './markerAppearance'
 import type { ScreenCandidate } from '@/utils/screen/picking'
@@ -109,7 +110,7 @@ export class MarkerField {
     sizes.needsUpdate = alphas.needsUpdate = true
     this.geometry.attributes.position.needsUpdate = true
 
-    this.placeLabels(labels, s.selectedId)
+    placeLabels(catalogLabels, labels, s.selectedId)
     this.material.uniforms.uPixelRatio.value = gl.getPixelRatio()
     this.material.uniforms.uTime.value += delta
   }
@@ -133,19 +134,5 @@ export class MarkerField {
     )
     sizes.setX(slot, Math.max(markerSize + pad, 26))
     ;(this.geometry.attributes.aAlpha as BufferAttribute).setX(slot, 1)
-  }
-
-  /** Nhãn DOM: ghi trực tiếp style, không qua React. */
-  private placeLabels(labels: LabelCandidate[], selectedId: string | null) {
-    const shown = layoutLabels(labels)
-    const byId = new Map(labels.map((l) => [l.id, l]))
-    for (const [id, el] of labelElements()) {
-      const l = shown.has(id) ? byId.get(id) : undefined
-      if (l) {
-        el.style.transform = `translate3d(${l.x.toFixed(1)}px, ${(l.y - l.height / 2).toFixed(1)}px, 0)`
-        el.dataset.visible = 'true'
-        el.dataset.selected = String(id === selectedId)
-      } else el.dataset.visible = 'false'
-    }
   }
 }

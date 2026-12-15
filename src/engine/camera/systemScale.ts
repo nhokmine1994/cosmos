@@ -1,0 +1,44 @@
+import { Quaternion, Vector3 } from 'three'
+
+/**
+ * Hai thang đo của camera:
+ * - galaxy: đơn vị cảnh = 100 năm ánh sáng (camera của canvas);
+ * - system: AU, gốc = Mặt Trời, floating origin (camera Hệ Mặt Trời luôn ở gốc khi vẽ).
+ * Chuyển thang khi camera vào/ra khỏi vùng quanh Mặt Trời (có trễ để không chập chờn).
+ */
+export const AU_PER_LY = 63_241.077
+/** 1 AU tính theo đơn vị cảnh thiên hà. */
+export const UNITS_PER_AU = 1 / (AU_PER_LY * 100)
+/** Vào Hệ Mặt Trời khi camera cách Mặt Trời dưới 0,5 năm ánh sáng. */
+export const SYSTEM_ENTER_UNITS = 0.005
+/** Ra khi xa hơn 0,6 năm ánh sáng (trễ 20%). */
+export const SYSTEM_EXIT_AU = (0.006 / UNITS_PER_AU) as number
+
+/** Hệ Mặt Trời cung cấp cho camera: vị trí / bán kính hiển thị (AU) của thiên thể. */
+export interface SystemNavigator {
+  bodyPosition: (id: string, out: Vector3) => boolean
+  bodyRadius: (id: string) => number
+  /** Khoảng cách nhìn khi Focus (AU), vd. 4 lần bán kính hiển thị. */
+  focusDistance: (id: string) => number
+}
+
+let navigator: SystemNavigator | null = null
+
+export function registerSystemNavigator(nav: SystemNavigator | null) {
+  navigator = nav
+}
+
+export function getSystemNavigator(): SystemNavigator | null {
+  return navigator
+}
+
+/**
+ * Tư thế camera Hệ Mặt Trời (AU, float64 trong JS) do CameraRig ghi mỗi frame, cảnh hệ đọc để
+ * đặt vật thể tương đối với camera. `blend` 0 → 1: mức hiện của cảnh hệ (mờ dần khi chuyển thang).
+ */
+export const systemViewpoint = {
+  active: false,
+  blend: 0,
+  position: new Vector3(),
+  quaternion: new Quaternion(),
+}

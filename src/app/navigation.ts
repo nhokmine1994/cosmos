@@ -1,9 +1,29 @@
-import { focusObject } from '@/features/objects'
+import { getCameraRig } from '@/engine/camera'
+import { focusObject, getCatalogObject, selectObject } from '@/features/objects'
+import { BODY_INDEX } from '@/features/solar-system'
+
+/** Đối tượng thuộc Hệ Mặt Trời (hành tinh, vệ tinh, Mặt Trời). */
+export function isSystemBody(id: string): boolean {
+  return BODY_INDEX.has(id)
+}
 
 /**
- * Focus mọi loại đối tượng theo id (thiên thể danh mục, hành tinh, vệ tinh).
- * Hệ Mặt Trời nối vào ở bước sau.
+ * Focus mọi loại đối tượng theo id: thiên thể danh mục bay trong thang thiên hà; hành tinh / vệ tinh
+ * bay vào Hệ Mặt Trời. Mặt Trời: đang ở trong hệ thì quay quanh nó trong hệ, ngoài hệ thì như sao.
  */
 export function focusAny(id: string) {
+  const rig = getCameraRig()
+  if (!rig) return
+  const inSystem = rig.scale() === 'system'
+  if (isSystemBody(id) && (id !== 'sun' || inSystem || !getCatalogObject(id))) {
+    selectObject(id)
+    rig.focusSystemBody(id)
+    return
+  }
   focusObject(id)
+}
+
+/** Từ thang thiên hà bay thẳng vào Hệ Mặt Trời (dừng nhìn toàn hệ quanh Mặt Trời). */
+export function enterSolarSystem() {
+  getCameraRig()?.focusSystemBody('sun')
 }

@@ -150,16 +150,24 @@ export function computeSystemState(ms: number, exaggeration: number, out: System
       for (let k = 0; k < 3; k++) pos[i * 3 + k] = tp[i * 3 + k]
       return
     }
-    const p = b.parentIndex
-    const parent = BODIES[p]
-    const dist = Math.hypot(off[0], off[1], off[2])
-    const a = b.moon!.orbit.aKm / KM_PER_AU
-    // Giữ biến thiên do quỹ đạo dẹt (r / a), nén khoảng cách trung bình.
-    const shown =
-      parent.exaggeratedRadiusAu * exaggeratedMoonDistanceFactor(a / parent.radiusAu) * (dist / a)
-    const r = logLerp(dist, shown, exaggeration) / dist
-    for (let k = 0; k < 3; k++) pos[i * 3 + k] = tp[p * 3 + k] + off[k] * r
+    const r = moonDisplayFactor(b, Math.hypot(off[0], off[1], off[2]), exaggeration)
+    for (let k = 0; k < 3; k++) pos[i * 3 + k] = tp[b.parentIndex * 3 + k] + off[k] * r
   })
+}
+
+/**
+ * Hệ số nhân khoảng cách vệ tinh – hành tinh mẹ để ra khoảng cách hiển thị (1 ở thang thật).
+ * Giữ biến thiên do quỹ đạo dẹt (r / a), nén khoảng cách trung bình theo `exaggeratedMoonDistanceFactor`.
+ */
+export function moonDisplayFactor(moon: SystemBody, trueDistance: number, exaggeration: number) {
+  if (exaggeration <= 0) return 1
+  const parent = BODIES[moon.parentIndex]
+  const a = moon.moon!.orbit.aKm / KM_PER_AU
+  const shown =
+    parent.exaggeratedRadiusAu *
+    exaggeratedMoonDistanceFactor(a / parent.radiusAu) *
+    (trueDistance / a)
+  return logLerp(trueDistance, shown, exaggeration) / trueDistance
 }
 
 /** Vị trí thật (AU) của một thiên thể tại `ms` — tiện cho kiểm thử và Inspector. */

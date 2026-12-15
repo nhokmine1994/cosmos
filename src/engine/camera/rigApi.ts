@@ -9,8 +9,15 @@ export interface CameraRigApi {
   flyTo: (pose: CameraPose, seconds: number) => void
   /** Kết thúc chuyến bay đang chạy ngay lập tức, tại tư thế đích. */
   skipFlight: () => void
-  /** Tư thế hiện tại (vị trí camera và điểm nhìn ước lượng). */
+  /** Tư thế hiện tại trong thang thiên hà (vị trí camera và điểm nhìn ước lượng). */
   getPose: () => CameraPose
+  /**
+   * Bay tới một thiên thể của Hệ Mặt Trời rồi quay quanh nó (bám theo khi nó chuyển động).
+   * Đang ở thang thiên hà thì bay về Mặt Trời, vào hệ, rồi bay tiếp.
+   */
+  focusSystemBody: (id: string) => void
+  /** Thang đo hiện tại. */
+  scale: () => 'galaxy' | 'system'
 }
 
 let current: CameraRigApi | null = null

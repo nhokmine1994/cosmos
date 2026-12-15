@@ -49,14 +49,16 @@ export function RenderPipeline({ bloom }: RenderPipelineProps) {
       const autoClear = gl.autoClear
       gl.autoClear = false
       gl.render(scene, camera)
-      // Có bloom: lớp đầu tiên cho phép (overlay) được ghép luôn trong pass cuối của bloom.
+      const scenePasses = [...pipelineScenePasses()].filter((p) => p.active())
+      // Có bloom: lớp đầu tiên cho phép (overlay) được ghép luôn trong pass cuối của bloom —
+      // trừ khi có cảnh vẽ sau (Hệ Mặt Trời): bụi thiên hà ở xa, không được che hành tinh.
       let merged: PipelineLayer | null = null
       for (const layer of layers) {
-        if (effect && !merged && layer.overlay) merged = layer
+        if (effect && !merged && layer.overlay && scenePasses.length === 0) merged = layer
         else layer.composite(state)
       }
       // Cảnh thang đo riêng (Hệ Mặt Trời) — vẫn qua bloom.
-      for (const pass of pipelineScenePasses()) pass(state)
+      for (const pass of scenePasses) pass.render(state)
 
       if (effect) {
         effect.setOverlay(merged?.overlay ?? null)

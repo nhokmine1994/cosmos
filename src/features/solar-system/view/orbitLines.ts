@@ -1,0 +1,52 @@
+import { BufferAttribute, BufferGeometry, Color, LineBasicMaterial, LineLoop } from 'three'
+import { eclipticToScene } from '../ephemeris/frames'
+import { orbitPathEcliptic } from '../ephemeris/kepler'
+import { moonOffset } from '../model/moons'
+import { BODIES, moonDisplayFactor, type SystemBody } from '../model/solarSystem'
+
+const PLANET_SEGMENTS = 256
+const MOON_SEGMENTS = 96
+
+/** Đường quỹ đạo: LineLoop mờ màu thiên thể, có depth (hành tinh che được). */
+export function createOrbitLine(body: SystemBody): LineLoop<BufferGeometry, LineBasicMaterial> {
+  const n = body.kind === 'planet' ? PLANET_SEGMENTS : MOON_SEGMENTS
+  const g = new BufferGeometry()
+  g.setAttribute('position', new BufferAttribute(new Float32Array(n * 3), 3))
+  const m = new LineBasicMaterial({
+    color: new Color(body.color).lerp(new Color('#9fb7d9'), 0.5),
+    transparent: true,
+    opacity: body.kind === 'planet' ? 0.38 : 0.3,
+    depthWrite: false,
+  })
+  const line = new LineLoop(g, m)
+  line.frustumCulled = false
+  return line
+}
+
+/** Elip quỹ đạo hành tinh (quanh Mặt Trời, trục cảnh, AU) theo phần tử tại T. */
+export function updatePlanetOrbit(line: LineLoop, body: SystemBody, T: number) {
+  const pts = orbitPathEcliptic(body.planet!.orbit, T, PLANET_SEGMENTS)
+  const attr = line.geometry.attributes.position as BufferAttribute
+  for (let k = 0; k < PLANET_SEGMENTS; k++) {
+    const p = eclipticToScene([pts[k * 3], pts[k * 3 + 1], pts[k * 3 + 2]])
+    attr.setXYZ(k, p[0], p[1], p[2])
+  }
+  attr.needsUpdate = true
+}
+
+/**
+ * Quỹ đạo vệ tinh quanh hành tinh mẹ (tương đối, AU) trong một chu kỳ quanh ngày `d`,
+ * cùng phép nén khoảng cách với vị trí hiển thị → đường đi qua đúng vệ tinh.
+ */
+export function updateMoonOrbit(line: LineLoop, body: SystemBody, d: number, exaggeration: number) {
+  const orbit = body.moon!.orbit
+  const period = 360 / Math.abs(orbit.ratePerDay)
+  const pole = BODIES[body.parentIndex].pole
+  const attr = line.geometry.attributes.position as BufferAttribute
+  for (let k = 0; k < MOON_SEGMENTS; k++) {
+    const off = moonOffset(orbit, d + (k / MOON_SEGMENTS) * period, pole)
+    const r = moonDisplayFactor(body, Math.hypot(off[0], off[1], off[2]), exaggeration)
+    attr.setXYZ(k, off[0] * r, off[1] * r, off[2] * r)
+  }
+  attr.needsUpdate = true
+}

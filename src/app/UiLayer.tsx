@@ -5,6 +5,7 @@ import { getCameraRig } from '@/engine/camera'
 import { SplashScreen } from '@/components/overlays/SplashScreen'
 import { ToastStack } from '@/components/overlays/ToastStack'
 import { ObjectLabels } from '@/components/overlays/ObjectLabels'
+import { BODIES, systemLabels } from '@/features/solar-system'
 import { CATALOG, registerLabelElement } from '@/features/objects'
 import { useEffect } from 'react'
 import { FULLSCREEN_TOAST_KEY, useDisplayActions } from '@/hooks/useDisplayActions'
@@ -52,6 +53,7 @@ export function UiLayer() {
     <>
       {/* Luôn gắn: vòng lặp frame tự ẩn nhãn khi chưa vào hoặc đang ẩn giao diện. */}
       <ObjectLabels items={CATALOG} register={registerLabelElement} />
+      <ObjectLabels items={BODIES} register={systemLabels.register} />
       {exploring && (
         <>
           <AppToolbar />

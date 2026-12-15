@@ -1,0 +1,1095 @@
+{
+  "version": 1,
+  "note": "Dữ liệu mẫu cho COSMOS. Toạ độ thiên hà (l, b, khoảng cách) theo SIMBAD/Wikipedia, làm tròn. Sgr A* đặt ở l = 0 (thật: 359,944°) để trùng tâm của mô hình thiên hà.",
+  "objects": [
+    {
+      "id": "sun",
+      "name": "Mặt Trời",
+      "aliases": ["Sun", "Sol", "mat troi"],
+      "kind": "star",
+      "type": "Sao lùn vàng (dãy chính)",
+      "dataClass": "observed",
+      "galactic": null,
+      "color": "#fff4e6",
+      "sizeLy": 0,
+      "prominence": 1.0,
+      "description": "Ngôi sao của Hệ Mặt Trời, cách tâm Ngân Hà khoảng 26.700 năm ánh sáng, nằm ở nhánh phụ Orion (Orion Spur). Mọi khoảng cách khác trong danh mục đo từ đây.",
+      "facts": [
+        {
+          "label": "Loại phổ",
+          "value": "G2V",
+          "class": "observed"
+        },
+        {
+          "label": "Nhiệt độ bề mặt",
+          "value": "5.772 K",
+          "class": "derived"
+        },
+        {
+          "label": "Khối lượng",
+          "value": "1 M☉",
+          "class": "derived"
+        },
+        {
+          "label": "Bán kính",
+          "value": "1 R☉",
+          "class": "derived"
+        },
+        {
+          "label": "Độ sáng",
+          "value": "1 L☉",
+          "class": "derived"
+        },
+        {
+          "label": "Cấp sao biểu kiến",
+          "value": "-26,74",
+          "class": "observed"
+        },
+        {
+          "label": "Tuổi",
+          "value": "≈ 4,6 tỉ năm",
+          "class": "derived"
+        },
+        {
+          "label": "Khoảng cách tới tâm Ngân Hà",
+          "value": "≈ 26.700 ly",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "proxima-centauri",
+      "name": "Proxima Centauri",
+      "aliases": ["Alpha Centauri C", "Cận Tinh"],
+      "kind": "star",
+      "type": "Sao lùn đỏ",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 313.94,
+        "b": -1.93,
+        "distanceLy": 4.24
+      },
+      "color": "#ff9b5e",
+      "sizeLy": 0,
+      "prominence": 0.75,
+      "description": "Ngôi sao gần Mặt Trời nhất. Có ít nhất một hành tinh đá (Proxima b) trong vùng có thể ở được.",
+      "facts": [
+        {
+          "label": "Loại phổ",
+          "value": "M5.5Ve",
+          "class": "observed"
+        },
+        {
+          "label": "Nhiệt độ bề mặt",
+          "value": "3.042 K",
+          "class": "derived"
+        },
+        {
+          "label": "Khối lượng",
+          "value": "0.122 M☉",
+          "class": "derived"
+        },
+        {
+          "label": "Bán kính",
+          "value": "0.154 R☉",
+          "class": "derived"
+        },
+        {
+          "label": "Độ sáng",
+          "value": "0.0017 L☉",
+          "class": "derived"
+        },
+        {
+          "label": "Cấp sao biểu kiến",
+          "value": "+11,13",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "alpha-centauri-a",
+      "name": "Alpha Centauri A",
+      "aliases": ["Rigil Kentaurus", "Rigil Kent"],
+      "kind": "star",
+      "type": "Sao dãy chính loại G",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 315.73,
+        "b": -0.68,
+        "distanceLy": 4.37
+      },
+      "color": "#fff4e8",
+      "sizeLy": 0,
+      "prominence": 0.85,
+      "description": "Thành viên sáng nhất của hệ sao gần nhất, rất giống Mặt Trời. Cùng Alpha Centauri B tạo thành sao đôi chu kỳ 80 năm.",
+      "facts": [
+        {
+          "label": "Loại phổ",
+          "value": "G2V",
+          "class": "observed"
+        },
+        {
+          "label": "Nhiệt độ bề mặt",
+          "value": "5.790 K",
+          "class": "derived"
+        },
+        {
+          "label": "Khối lượng",
+          "value": "1.1 M☉",
+          "class": "derived"
+        },
+        {
+          "label": "Bán kính",
+          "value": "1.22 R☉",
+          "class": "derived"
+        },
+        {
+          "label": "Độ sáng",
+          "value": "1.52 L☉",
+          "class": "derived"
+        },
+        {
+          "label": "Cấp sao biểu kiến",
+          "value": "-0,01",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "sirius",
+      "name": "Sirius",
+      "aliases": ["Thiên Lang", "Alpha Canis Majoris", "Dog Star"],
+      "kind": "star",
+      "type": "Sao dãy chính loại A",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 227.23,
+        "b": -8.89,
+        "distanceLy": 8.6
+      },
+      "color": "#cad8ff",
+      "sizeLy": 0,
+      "prominence": 0.95,
+      "description": "Ngôi sao sáng nhất bầu trời đêm. Có một sao lùn trắng đồng hành (Sirius B).",
+      "facts": [
+        {
+          "label": "Loại phổ",
+          "value": "A1V",
+          "class": "observed"
+        },
+        {
+          "label": "Nhiệt độ bề mặt",
+          "value": "9.940 K",
+          "class": "derived"
+        },
+        {
+          "label": "Khối lượng",
+          "value": "2.06 M☉",
+          "class": "derived"
+        },
+        {
+          "label": "Bán kính",
+          "value": "1.71 R☉",
+          "class": "derived"
+        },
+        {
+          "label": "Độ sáng",
+          "value": "25 L☉",
+          "class": "derived"
+        },
+        {
+          "label": "Cấp sao biểu kiến",
+          "value": "-1,46",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "canopus",
+      "name": "Canopus",
+      "aliases": ["Lão Nhân", "Alpha Carinae"],
+      "kind": "star",
+      "type": "Sao khổng lồ sáng",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 261.21,
+        "b": -25.29,
+        "distanceLy": 310
+      },
+      "color": "#f8f7ff",
+      "sizeLy": 0,
+      "prominence": 0.8,
+      "description": "Ngôi sao sáng thứ hai bầu trời đêm, thường dùng để định hướng tàu vũ trụ.",
+      "facts": [
+        {
+          "label": "Loại phổ",
+          "value": "A9II",
+          "class": "observed"
+        },
+        {
+          "label": "Nhiệt độ bề mặt",
+          "value": "7.350 K",
+          "class": "derived"
+        },
+        {
+          "label": "Khối lượng",
+          "value": "8 M☉",
+          "class": "derived"
+        },
+        {
+          "label": "Bán kính",
+          "value": "71 R☉",
+          "class": "derived"
+        },
+        {
+          "label": "Độ sáng",
+          "value": "10.700 L☉",
+          "class": "derived"
+        },
+        {
+          "label": "Cấp sao biểu kiến",
+          "value": "-0,74",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "arcturus",
+      "name": "Arcturus",
+      "aliases": ["Đại Giác", "Alpha Bootis"],
+      "kind": "star",
+      "type": "Sao khổng lồ đỏ",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 15.12,
+        "b": 69.11,
+        "distanceLy": 36.7
+      },
+      "color": "#ffd2a1",
+      "sizeLy": 0,
+      "prominence": 0.8,
+      "description": "Sao khổng lồ cam sáng nhất bán cầu bắc, đã rời dãy chính.",
+      "facts": [
+        {
+          "label": "Loại phổ",
+          "value": "K1.5III",
+          "class": "observed"
+        },
+        {
+          "label": "Nhiệt độ bề mặt",
+          "value": "4.286 K",
+          "class": "derived"
+        },
+        {
+          "label": "Khối lượng",
+          "value": "1.08 M☉",
+          "class": "derived"
+        },
+        {
+          "label": "Bán kính",
+          "value": "25.4 R☉",
+          "class": "derived"
+        },
+        {
+          "label": "Độ sáng",
+          "value": "170 L☉",
+          "class": "derived"
+        },
+        {
+          "label": "Cấp sao biểu kiến",
+          "value": "-0,05",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "vega",
+      "name": "Vega",
+      "aliases": ["Chức Nữ", "Alpha Lyrae"],
+      "kind": "star",
+      "type": "Sao dãy chính loại A",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 67.45,
+        "b": 19.24,
+        "distanceLy": 25
+      },
+      "color": "#cad8ff",
+      "sizeLy": 0,
+      "prominence": 0.85,
+      "description": "Mốc chuẩn của thang cấp sao; quay rất nhanh nên dẹt ở hai cực.",
+      "facts": [
+        {
+          "label": "Loại phổ",
+          "value": "A0V",
+          "class": "observed"
+        },
+        {
+          "label": "Nhiệt độ bề mặt",
+          "value": "9.602 K",
+          "class": "derived"
+        },
+        {
+          "label": "Khối lượng",
+          "value": "2.14 M☉",
+          "class": "derived"
+        },
+        {
+          "label": "Bán kính",
+          "value": "2.36 R☉",
+          "class": "derived"
+        },
+        {
+          "label": "Độ sáng",
+          "value": "40 L☉",
+          "class": "derived"
+        },
+        {
+          "label": "Cấp sao biểu kiến",
+          "value": "+0,03",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "altair",
+      "name": "Altair",
+      "aliases": ["Ngưu Lang", "Alpha Aquilae"],
+      "kind": "star",
+      "type": "Sao dãy chính loại A",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 47.74,
+        "b": -8.91,
+        "distanceLy": 16.7
+      },
+      "color": "#e8ecff",
+      "sizeLy": 0,
+      "prominence": 0.7,
+      "description": "Một đỉnh của Tam giác Mùa hè, quay một vòng chỉ trong khoảng 9 giờ.",
+      "facts": [
+        {
+          "label": "Loại phổ",
+          "value": "A7V",
+          "class": "observed"
+        },
+        {
+          "label": "Nhiệt độ bề mặt",
+          "value": "7.700 K",
+          "class": "derived"
+        },
+        {
+          "label": "Khối lượng",
+          "value": "1.86 M☉",
+          "class": "derived"
+        },
+        {
+          "label": "Bán kính",
+          "value": "1.79 R☉",
+          "class": "derived"
+        },
+        {
+          "label": "Độ sáng",
+          "value": "11 L☉",
+          "class": "derived"
+        },
+        {
+          "label": "Cấp sao biểu kiến",
+          "value": "+0,76",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "rigel",
+      "name": "Rigel",
+      "aliases": ["Sâm Tú Thất", "Beta Orionis"],
+      "kind": "star",
+      "type": "Sao siêu khổng lồ xanh",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 209.24,
+        "b": -25.25,
+        "distanceLy": 860
+      },
+      "color": "#bccfff",
+      "sizeLy": 0,
+      "prominence": 0.85,
+      "description": "Sao sáng nhất chòm Orion, một siêu khổng lồ xanh trẻ.",
+      "facts": [
+        {
+          "label": "Loại phổ",
+          "value": "B8Ia",
+          "class": "observed"
+        },
+        {
+          "label": "Nhiệt độ bề mặt",
+          "value": "12.100 K",
+          "class": "derived"
+        },
+        {
+          "label": "Khối lượng",
+          "value": "21 M☉",
+          "class": "derived"
+        },
+        {
+          "label": "Bán kính",
+          "value": "79 R☉",
+          "class": "derived"
+        },
+        {
+          "label": "Độ sáng",
+          "value": "120.000 L☉",
+          "class": "derived"
+        },
+        {
+          "label": "Cấp sao biểu kiến",
+          "value": "+0,13",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "betelgeuse",
+      "name": "Betelgeuse",
+      "aliases": ["Sâm Tú Tứ", "Alpha Orionis"],
+      "kind": "star",
+      "type": "Sao siêu khổng lồ đỏ",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 199.79,
+        "b": -8.96,
+        "distanceLy": 550
+      },
+      "color": "#ffa060",
+      "sizeLy": 0,
+      "prominence": 0.9,
+      "description": "Siêu khổng lồ đỏ ở vai chòm Orion; sẽ nổ thành siêu tân tinh trong vòng ~100.000 năm tới.",
+      "facts": [
+        {
+          "label": "Loại phổ",
+          "value": "M1-2Ia",
+          "class": "observed"
+        },
+        {
+          "label": "Nhiệt độ bề mặt",
+          "value": "3.600 K",
+          "class": "derived"
+        },
+        {
+          "label": "Khối lượng",
+          "value": "16.5 M☉",
+          "class": "derived"
+        },
+        {
+          "label": "Bán kính",
+          "value": "764 R☉",
+          "class": "derived"
+        },
+        {
+          "label": "Độ sáng",
+          "value": "126.000 L☉",
+          "class": "derived"
+        },
+        {
+          "label": "Cấp sao biểu kiến",
+          "value": "+0,50",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "aldebaran",
+      "name": "Aldebaran",
+      "aliases": ["Tất Tú Ngũ", "Alpha Tauri"],
+      "kind": "star",
+      "type": "Sao khổng lồ đỏ",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 180.97,
+        "b": -20.25,
+        "distanceLy": 65
+      },
+      "color": "#ffc58f",
+      "sizeLy": 0,
+      "prominence": 0.7,
+      "description": "Con mắt đỏ của chòm Kim Ngưu.",
+      "facts": [
+        {
+          "label": "Loại phổ",
+          "value": "K5III",
+          "class": "observed"
+        },
+        {
+          "label": "Nhiệt độ bề mặt",
+          "value": "3.900 K",
+          "class": "derived"
+        },
+        {
+          "label": "Khối lượng",
+          "value": "1.16 M☉",
+          "class": "derived"
+        },
+        {
+          "label": "Bán kính",
+          "value": "44 R☉",
+          "class": "derived"
+        },
+        {
+          "label": "Độ sáng",
+          "value": "439 L☉",
+          "class": "derived"
+        },
+        {
+          "label": "Cấp sao biểu kiến",
+          "value": "+0,86",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "antares",
+      "name": "Antares",
+      "aliases": ["Tâm Tú Nhị", "Alpha Scorpii"],
+      "kind": "star",
+      "type": "Sao siêu khổng lồ đỏ",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 351.95,
+        "b": 15.06,
+        "distanceLy": 550
+      },
+      "color": "#ffa468",
+      "sizeLy": 0,
+      "prominence": 0.8,
+      "description": "Trái tim chòm Bọ Cạp; tên có nghĩa là 'đối thủ của sao Hoả' vì màu đỏ.",
+      "facts": [
+        {
+          "label": "Loại phổ",
+          "value": "M1.5Iab",
+          "class": "observed"
+        },
+        {
+          "label": "Nhiệt độ bề mặt",
+          "value": "3.660 K",
+          "class": "derived"
+        },
+        {
+          "label": "Khối lượng",
+          "value": "12 M☉",
+          "class": "derived"
+        },
+        {
+          "label": "Bán kính",
+          "value": "680 R☉",
+          "class": "derived"
+        },
+        {
+          "label": "Độ sáng",
+          "value": "75.900 L☉",
+          "class": "derived"
+        },
+        {
+          "label": "Cấp sao biểu kiến",
+          "value": "+1,06",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "polaris",
+      "name": "Polaris",
+      "aliases": ["Sao Bắc Cực", "Bắc Đẩu", "Alpha Ursae Minoris", "North Star"],
+      "kind": "star",
+      "type": "Sao siêu khổng lồ vàng",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 123.28,
+        "b": 26.46,
+        "distanceLy": 433
+      },
+      "color": "#fff6ed",
+      "sizeLy": 0,
+      "prominence": 0.8,
+      "description": "Sao gần cực Bắc thiên cầu, dùng để định hướng; là một sao biến quang Cepheid.",
+      "facts": [
+        {
+          "label": "Loại phổ",
+          "value": "F7Ib",
+          "class": "observed"
+        },
+        {
+          "label": "Nhiệt độ bề mặt",
+          "value": "6.015 K",
+          "class": "derived"
+        },
+        {
+          "label": "Khối lượng",
+          "value": "5.4 M☉",
+          "class": "derived"
+        },
+        {
+          "label": "Bán kính",
+          "value": "37.5 R☉",
+          "class": "derived"
+        },
+        {
+          "label": "Độ sáng",
+          "value": "1.260 L☉",
+          "class": "derived"
+        },
+        {
+          "label": "Cấp sao biểu kiến",
+          "value": "+1,98",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "deneb",
+      "name": "Deneb",
+      "aliases": ["Thiên Tân Tứ", "Alpha Cygni"],
+      "kind": "star",
+      "type": "Sao siêu khổng lồ trắng",
+      "dataClass": "derived",
+      "galactic": {
+        "l": 84.28,
+        "b": 1.99,
+        "distanceLy": 2600
+      },
+      "color": "#dfe6ff",
+      "sizeLy": 0,
+      "prominence": 0.75,
+      "description": "Một trong những sao sáng nhất về độ sáng thật; khoảng cách còn rất bất định (1.400–2.600 ly).",
+      "facts": [
+        {
+          "label": "Loại phổ",
+          "value": "A2Ia",
+          "class": "observed"
+        },
+        {
+          "label": "Nhiệt độ bề mặt",
+          "value": "8.525 K",
+          "class": "derived"
+        },
+        {
+          "label": "Khối lượng",
+          "value": "19 M☉",
+          "class": "derived"
+        },
+        {
+          "label": "Bán kính",
+          "value": "203 R☉",
+          "class": "derived"
+        },
+        {
+          "label": "Độ sáng",
+          "value": "196.000 L☉",
+          "class": "derived"
+        },
+        {
+          "label": "Cấp sao biểu kiến",
+          "value": "+1,25",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "spica",
+      "name": "Spica",
+      "aliases": ["Giác Tú Nhất", "Alpha Virginis"],
+      "kind": "star",
+      "type": "Sao khổng lồ xanh",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 316.11,
+        "b": 50.84,
+        "distanceLy": 250
+      },
+      "color": "#a9c0ff",
+      "sizeLy": 0,
+      "prominence": 0.65,
+      "description": "Một hệ sao đôi gần nhau, hai sao xanh nóng quay quanh nhau mỗi 4 ngày.",
+      "facts": [
+        {
+          "label": "Loại phổ",
+          "value": "B1III-IV",
+          "class": "observed"
+        },
+        {
+          "label": "Nhiệt độ bề mặt",
+          "value": "25.300 K",
+          "class": "derived"
+        },
+        {
+          "label": "Khối lượng",
+          "value": "11.4 M☉",
+          "class": "derived"
+        },
+        {
+          "label": "Bán kính",
+          "value": "7.5 R☉",
+          "class": "derived"
+        },
+        {
+          "label": "Độ sáng",
+          "value": "20.500 L☉",
+          "class": "derived"
+        },
+        {
+          "label": "Cấp sao biểu kiến",
+          "value": "+0,97",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "eta-carinae",
+      "name": "Eta Carinae",
+      "aliases": ["η Carinae"],
+      "kind": "star",
+      "type": "Sao biến quang xanh sáng (LBV)",
+      "dataClass": "derived",
+      "galactic": {
+        "l": 287.6,
+        "b": -0.63,
+        "distanceLy": 7500
+      },
+      "color": "#b5c8ff",
+      "sizeLy": 0,
+      "prominence": 0.7,
+      "description": "Một trong những hệ sao nặng và sáng nhất đã biết; bùng nổ lớn năm 1843 tạo tinh vân Homunculus.",
+      "facts": [
+        {
+          "label": "Loại phổ",
+          "value": "LBV",
+          "class": "observed"
+        },
+        {
+          "label": "Nhiệt độ bề mặt",
+          "value": "36.000 K",
+          "class": "derived"
+        },
+        {
+          "label": "Khối lượng",
+          "value": "100 M☉",
+          "class": "derived"
+        },
+        {
+          "label": "Bán kính",
+          "value": "240 R☉",
+          "class": "derived"
+        },
+        {
+          "label": "Độ sáng",
+          "value": "4.000.000 L☉",
+          "class": "derived"
+        },
+        {
+          "label": "Cấp sao biểu kiến",
+          "value": "+4,30",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "orion-nebula",
+      "name": "Tinh vân Lạp Hộ (M42)",
+      "aliases": ["Orion Nebula", "M42", "NGC 1976", "Tinh vân Orion"],
+      "kind": "nebula",
+      "type": "Tinh vân phát xạ (vùng H II)",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 209.01,
+        "b": -19.38,
+        "distanceLy": 1344
+      },
+      "color": "#ff7aa8",
+      "sizeLy": 24,
+      "prominence": 0.95,
+      "description": "Vùng hình thành sao lớn gần Trái Đất nhất, nhìn thấy bằng mắt thường dưới thanh kiếm của Orion.",
+      "facts": [
+        {
+          "label": "Kích thước",
+          "value": "≈ 24 năm ánh sáng",
+          "class": "derived"
+        },
+        {
+          "label": "Sao trung tâm",
+          "value": "Cụm Trapezium",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "horsehead-nebula",
+      "name": "Tinh vân Đầu Ngựa",
+      "aliases": ["Horsehead Nebula", "Barnard 33", "B33"],
+      "kind": "nebula",
+      "type": "Tinh vân tối",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 206.95,
+        "b": -16.6,
+        "distanceLy": 1375
+      },
+      "color": "#c0607a",
+      "sizeLy": 3.5,
+      "prominence": 0.7,
+      "description": "Đám bụi tối hình đầu ngựa in trên nền tinh vân phát xạ IC 434.",
+      "facts": [
+        {
+          "label": "Kích thước",
+          "value": "≈ 3,5 năm ánh sáng",
+          "class": "derived"
+        },
+        {
+          "label": "Bản chất",
+          "value": "Bụi và khí lạnh che ánh sáng phía sau",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "eagle-nebula",
+      "name": "Tinh vân Đại Bàng (M16)",
+      "aliases": ["Eagle Nebula", "M16", "Pillars of Creation", "Cột Trụ Sáng Tạo"],
+      "kind": "nebula",
+      "type": "Tinh vân phát xạ + cụm sao",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 16.95,
+        "b": 0.79,
+        "distanceLy": 5700
+      },
+      "color": "#ffb070",
+      "sizeLy": 70,
+      "prominence": 0.85,
+      "description": "Nơi có 'Cột trụ Sáng tạo' nổi tiếng do Hubble chụp năm 1995.",
+      "facts": [
+        {
+          "label": "Kích thước",
+          "value": "≈ 70 năm ánh sáng",
+          "class": "derived"
+        },
+        {
+          "label": "Cụm sao",
+          "value": "NGC 6611",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "lagoon-nebula",
+      "name": "Tinh vân Đầm Phá (M8)",
+      "aliases": ["Lagoon Nebula", "M8", "NGC 6523"],
+      "kind": "nebula",
+      "type": "Tinh vân phát xạ",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 6.0,
+        "b": -1.2,
+        "distanceLy": 4100
+      },
+      "color": "#ff8a9a",
+      "sizeLy": 110,
+      "prominence": 0.75,
+      "description": "Vùng H II lớn hướng về tâm Ngân Hà, nhìn thấy bằng ống nhòm.",
+      "facts": [
+        {
+          "label": "Kích thước",
+          "value": "≈ 110 năm ánh sáng",
+          "class": "derived"
+        }
+      ]
+    },
+    {
+      "id": "trifid-nebula",
+      "name": "Tinh vân Ba Khía (M20)",
+      "aliases": ["Trifid Nebula", "M20", "NGC 6514"],
+      "kind": "nebula",
+      "type": "Tinh vân phát xạ + phản xạ",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 7.0,
+        "b": -0.24,
+        "distanceLy": 4100
+      },
+      "color": "#e28ad0",
+      "sizeLy": 42,
+      "prominence": 0.6,
+      "description": "Kết hợp hiếm của tinh vân phát xạ (đỏ), phản xạ (xanh) và tối.",
+      "facts": [
+        {
+          "label": "Kích thước",
+          "value": "≈ 42 năm ánh sáng",
+          "class": "derived"
+        }
+      ]
+    },
+    {
+      "id": "carina-nebula",
+      "name": "Tinh vân Thuyền Để (NGC 3372)",
+      "aliases": ["Carina Nebula", "NGC 3372", "Great Nebula in Carina"],
+      "kind": "nebula",
+      "type": "Tinh vân phát xạ",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 287.6,
+        "b": -0.7,
+        "distanceLy": 8500
+      },
+      "color": "#ff9070",
+      "sizeLy": 460,
+      "prominence": 0.8,
+      "description": "Một trong những tinh vân lớn nhất bầu trời, chứa Eta Carinae.",
+      "facts": [
+        {
+          "label": "Kích thước",
+          "value": "≈ 460 năm ánh sáng",
+          "class": "derived"
+        }
+      ]
+    },
+    {
+      "id": "crab-nebula",
+      "name": "Tinh vân Con Cua (M1)",
+      "aliases": ["Crab Nebula", "M1", "NGC 1952"],
+      "kind": "nebula",
+      "type": "Tàn tích siêu tân tinh",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 184.56,
+        "b": -5.78,
+        "distanceLy": 6500
+      },
+      "color": "#9ab8ff",
+      "sizeLy": 11,
+      "prominence": 0.8,
+      "description": "Tàn tích của siêu tân tinh năm 1054 được các nhà thiên văn Trung Hoa ghi lại; có một sao xung ở tâm.",
+      "facts": [
+        {
+          "label": "Kích thước",
+          "value": "≈ 11 năm ánh sáng",
+          "class": "derived"
+        },
+        {
+          "label": "Sao xung",
+          "value": "PSR B0531+21, 30 vòng/giây",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "ring-nebula",
+      "name": "Tinh vân Chiếc Nhẫn (M57)",
+      "aliases": ["Ring Nebula", "M57", "NGC 6720"],
+      "kind": "nebula",
+      "type": "Tinh vân hành tinh",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 63.17,
+        "b": 13.98,
+        "distanceLy": 2570
+      },
+      "color": "#8fe0c8",
+      "sizeLy": 1.3,
+      "prominence": 0.65,
+      "description": "Lớp vỏ khí do một sao giống Mặt Trời thổi ra lúc cuối đời.",
+      "facts": [
+        {
+          "label": "Kích thước",
+          "value": "≈ 1,3 năm ánh sáng",
+          "class": "derived"
+        }
+      ]
+    },
+    {
+      "id": "helix-nebula",
+      "name": "Tinh vân Xoắn Ốc (NGC 7293)",
+      "aliases": ["Helix Nebula", "NGC 7293", "Eye of God"],
+      "kind": "nebula",
+      "type": "Tinh vân hành tinh",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 36.16,
+        "b": -57.12,
+        "distanceLy": 650
+      },
+      "color": "#7fd6e0",
+      "sizeLy": 2.9,
+      "prominence": 0.6,
+      "description": "Một trong những tinh vân hành tinh gần nhất, trông như một con mắt khổng lồ.",
+      "facts": [
+        {
+          "label": "Kích thước",
+          "value": "≈ 2,9 năm ánh sáng",
+          "class": "derived"
+        }
+      ]
+    },
+    {
+      "id": "sagittarius-a-star",
+      "name": "Sagittarius A*",
+      "aliases": ["Sgr A*", "Nhân Mã A*", "lỗ đen trung tâm", "black hole"],
+      "kind": "black-hole",
+      "type": "Lỗ đen siêu khối lượng",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 0,
+        "b": -0.043,
+        "distanceLy": 26670
+      },
+      "color": "#ffcf8a",
+      "sizeLy": 0,
+      "prominence": 1.0,
+      "description": "Lỗ đen siêu khối lượng ở tâm Ngân Hà. Quỹ đạo của các sao quanh nó (Nobel Vật lý 2020) cho khối lượng; Event Horizon Telescope chụp ảnh bóng của nó năm 2022.",
+      "facts": [
+        {
+          "label": "Khối lượng",
+          "value": "≈ 4,3 triệu M☉",
+          "class": "derived"
+        },
+        {
+          "label": "Bán kính Schwarzschild",
+          "value": "≈ 12,7 triệu km (0,085 AU)",
+          "class": "derived"
+        },
+        {
+          "label": "Ảnh chụp",
+          "value": "EHT, 2022",
+          "class": "observed"
+        }
+      ]
+    },
+    {
+      "id": "cygnus-x-1",
+      "name": "Cygnus X-1",
+      "aliases": ["Thiên Nga X-1", "HDE 226868"],
+      "kind": "black-hole",
+      "type": "Lỗ đen khối lượng sao (hệ đôi tia X)",
+      "dataClass": "observed",
+      "galactic": {
+        "l": 71.33,
+        "b": 3.07,
+        "distanceLy": 7200
+      },
+      "color": "#9fc4ff",
+      "sizeLy": 0,
+      "prominence": 0.7,
+      "description": "Lỗ đen đầu tiên được công nhận rộng rãi; hút vật chất từ sao siêu khổng lồ xanh đồng hành, phát tia X mạnh.",
+      "facts": [
+        {
+          "label": "Khối lượng",
+          "value": "≈ 21 M☉",
+          "class": "derived"
+        },
+        {
+          "label": "Sao đồng hành",
+          "value": "HDE 226868 (O9.7Iab)",
+          "class": "observed"
+        }
+      ]
+    }
+  ]
+}

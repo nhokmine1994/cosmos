@@ -1,3 +1,5 @@
+import { SceneCanvas } from '@/engine/SceneCanvas'
+
 export default function App() {
-  return <div className="h-full w-full bg-black" />
+  return <SceneCanvas />
 }

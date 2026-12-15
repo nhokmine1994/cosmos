@@ -23,7 +23,10 @@ export function focusAny(id: string) {
   focusObject(id)
 }
 
-/** Từ thang thiên hà bay thẳng vào Hệ Mặt Trời (dừng nhìn toàn hệ quanh Mặt Trời). */
+/** Khoảng cách nhìn toàn hệ (AU): thấy trọn quỹ đạo Sao Hải Vương (30 AU). */
+const SYSTEM_OVERVIEW_AU = 55
+
+/** Từ thang thiên hà bay thẳng vào Hệ Mặt Trời, dừng ở góc nhìn toàn hệ. */
 export function enterSolarSystem() {
-  getCameraRig()?.focusSystemBody('sun')
+  getCameraRig()?.focusSystemBody('sun', SYSTEM_OVERVIEW_AU)
 }

@@ -95,6 +95,8 @@ export class CameraController {
   /** Bán kính hiển thị của neo ở frame trước: đổi thang kích thước → co giãn khoảng cách camera theo. */
   private anchorRadius = 0
   private pendingBody: string | null = null
+  /** Khoảng cách nhìn ép cho chuyến bay tới thiên thể (null = theo thiên thể). */
+  private pendingDistance: number | null = null
   private pendingGalaxy: { pose: CameraPose; seconds: number } | null = null
   /** Bán kính Orbit đích mang sang sau khi đổi thang (giữ quán tính zoom). */
   private carriedRadius: number | null = null
@@ -141,12 +143,13 @@ export class CameraController {
         this.finishSystemFlight()
       },
       getPose: () => this.galaxyPose(),
-      focusSystemBody: (id) => {
+      focusSystemBody: (id, distanceAu) => {
         if (this.scaleMode === 'system') {
-          this.startBodyFlight(id)
+          this.startBodyFlight(id, distanceAu)
           return
         }
         this.pendingBody = id
+        this.pendingDistance = distanceAu ?? null
         const from = this.galaxyPose()
         _dir.subVectors(this.camera.position, this.origin)
         const dist = _dir.length()
@@ -375,7 +378,8 @@ export class CameraController {
       if (this.pendingBody) {
         const id = this.pendingBody
         this.pendingBody = null
-        this.startBodyFlight(id)
+        this.startBodyFlight(id, this.pendingDistance ?? undefined)
+        this.pendingDistance = null
       } else if (this.sysCam.position.length() > SYSTEM_EXIT_AU) {
         this.exitSystem()
         return
@@ -385,7 +389,7 @@ export class CameraController {
   }
 
   /** Bay tới thiên thể, nhìn từ phía camera hơi lệch về phía Mặt Trời (thấy mặt được chiếu sáng). */
-  private startBodyFlight(id: string) {
+  private startBodyFlight(id: string, distanceAu?: number) {
     const nav = getSystemNavigator()
     if (!nav || !nav.bodyPosition(id, _v)) return
     const body = _v.clone()
@@ -396,7 +400,7 @@ export class CameraController {
       // Nghiêng mạnh về phía Mặt Trời → thấy mặt ngày (pha khuyết lồi), hơi lệch để có bóng.
       _dir.addScaledVector(_w.copy(body).negate().normalize(), 2.2).normalize()
     }
-    const d = nav.focusDistance(id)
+    const d = distanceAu ?? nav.focusDistance(id)
     this.beginSystemFlight(id, body, _dir.multiplyScalar(d).toArray(), d)
   }
 

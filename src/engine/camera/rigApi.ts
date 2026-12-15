@@ -15,7 +15,7 @@ export interface CameraRigApi {
    * Bay tới một thiên thể của Hệ Mặt Trời rồi quay quanh nó (bám theo khi nó chuyển động).
    * Đang ở thang thiên hà thì bay về Mặt Trời, vào hệ, rồi bay tiếp.
    */
-  focusSystemBody: (id: string) => void
+  focusSystemBody: (id: string, distanceAu?: number) => void
   /** Thang đo hiện tại. */
   scale: () => 'galaxy' | 'system'
 }

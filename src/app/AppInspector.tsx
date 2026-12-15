@@ -1,4 +1,4 @@
-import { focusAny } from '@/app/navigation'
+import { enterSolarSystem, focusAny } from '@/app/navigation'
 import { useEffect, useState } from 'react'
 import { InspectorPanel, type InspectorRow } from '@/components/panels/InspectorPanel'
 import { getCameraRig } from '@/engine/camera'
@@ -20,6 +20,7 @@ import {
   type SystemBody,
 } from '@/features/solar-system'
 import { simClock } from '@/engine/time'
+import { useAppStore } from '@/stores/useAppStore'
 import { useLibraryStore } from '@/stores/useLibraryStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import type { CatalogObject } from '@/types/celestial'
@@ -119,6 +120,7 @@ function BodyInspector({ body }: { body: SystemBody }) {
 
 function CatalogInspector({ object }: { object: CatalogObject }) {
   const chrome = useInspectorChrome(object.id, object.name)
+  const inSystem = useAppStore((s) => s.viewMode === 'solar-system')
   const cameraLy = useCameraDistanceLy(object.position)
 
   const rows: InspectorRow[] = [
@@ -152,6 +154,11 @@ function CatalogInspector({ object }: { object: CatalogObject }) {
       subtitle={`${KIND_LABEL[object.kind]} · ${object.type}`}
       rows={rows}
       description={object.description}
+      extraAction={
+        object.id === 'sun' && !inSystem
+          ? { label: 'Vào Hệ Mặt Trời', onClick: enterSolarSystem }
+          : undefined
+      }
     />
   )
 }

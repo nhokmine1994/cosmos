@@ -1,5 +1,7 @@
 import { CameraModeHud } from '@/components/controls/CameraModeHud'
 import { HiddenUiHint } from '@/components/overlays/HiddenUiHint'
+import { IntroSkipButton } from '@/components/overlays/IntroSkipButton'
+import { getCameraRig } from '@/engine/camera'
 import { SplashScreen } from '@/components/overlays/SplashScreen'
 import { ToastStack } from '@/components/overlays/ToastStack'
 import { useEffect } from 'react'
@@ -43,6 +45,9 @@ export function UiLayer() {
           {openPanel === 'settings' && <AppSettingsPanel />}
           <CameraModeHud />
         </>
+      )}
+      {phase === 'intro' && !uiHidden && (
+        <IntroSkipButton onSkip={() => getCameraRig()?.skipFlight()} />
       )}
       {!uiHidden && <ToastStack />}
       {uiHidden && phase !== 'splash' && <HiddenUiHint />}

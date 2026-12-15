@@ -1,14 +1,19 @@
 import { FloatingToolbar } from '@/components/toolbar/FloatingToolbar'
 import {
   EnterFullscreenIcon,
+  ExploreIcon,
   ExitFullscreenIcon,
   HideUiIcon,
   SettingsIcon,
 } from '@/components/toolbar/icons'
 import { ToolbarButton } from '@/components/toolbar/ToolbarButton'
+import { getCameraRig, OVERVIEW_POSE } from '@/engine/camera'
 import { useDisplayActions } from '@/hooks/useDisplayActions'
 import { useFullscreenState } from '@/hooks/useFullscreenState'
 import { useUiStore } from '@/stores/useUiStore'
+
+/** Thời gian bay về toàn cảnh (giây). */
+const OVERVIEW_FLIGHT_SECONDS = 2.2
 
 /** Các nút của toolbar trong Galaxy Explorer (ghép hành động; component toolbar chỉ hiển thị). */
 export function AppToolbar() {
@@ -20,6 +25,11 @@ export function AppToolbar() {
 
   return (
     <FloatingToolbar>
+      <ToolbarButton
+        icon={<ExploreIcon />}
+        label="Về toàn cảnh thiên hà"
+        onClick={() => getCameraRig()?.flyTo(OVERVIEW_POSE, OVERVIEW_FLIGHT_SECONDS)}
+      />
       <ToolbarButton
         icon={<SettingsIcon />}
         label="Cài đặt"

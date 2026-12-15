@@ -29,13 +29,13 @@ export function useDisplayActions() {
       if (result !== 'entered') notify(FALLBACK_MESSAGE[result], FULLSCREEN_TOAST_KEY)
     })
     setPreference('fullscreen')
-    setPhase('explore')
+    setPhase('intro')
   }, [setPhase, setPreference, notify])
 
   /** CONTINUE WINDOWED: vào thẳng, không đụng tới Fullscreen. */
   const continueWindowed = useCallback(() => {
     setPreference('windowed')
-    setPhase('explore')
+    setPhase('intro')
   }, [setPhase, setPreference])
 
   /**

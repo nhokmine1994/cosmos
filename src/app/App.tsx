@@ -1,13 +1,17 @@
-import { OrbitControls } from '@react-three/drei'
+import { CameraRig } from '@/engine/camera'
 import { SceneCanvas } from '@/engine/SceneCanvas'
-import { Galaxy } from '@/features/galaxy'
+import { DEFAULT_GALAXY, Galaxy } from '@/features/galaxy'
+
+const GALAXY_BOUNDS = {
+  radius: DEFAULT_GALAXY.radius,
+  halfThickness: DEFAULT_GALAXY.diskThickness * 1.5,
+}
 
 export default function App() {
   return (
     <SceneCanvas>
-      <Galaxy />
-      {/* Tạm thời để xem thử — sẽ thay bằng camera riêng ở đầu việc 8. */}
-      <OrbitControls />
+      <Galaxy config={DEFAULT_GALAXY} />
+      <CameraRig bounds={GALAXY_BOUNDS} />
     </SceneCanvas>
   )
 }

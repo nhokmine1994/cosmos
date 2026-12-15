@@ -1,4 +1,5 @@
 import type { RootState } from '@react-three/fiber'
+import { getCameraRig } from './camera/rigApi'
 
 interface GpuStats {
   frames: number
@@ -102,6 +103,8 @@ export function exposeDevHandle(state: RootState) {
   window.__cosmos = {
     get: () => state.get(),
     view: (pos, target = [0, 0, 0]) => {
+      const rig = getCameraRig()
+      if (rig) return rig.setPose(pos, target)
       const { camera } = state.get()
       camera.position.set(...pos)
       camera.lookAt(...target)

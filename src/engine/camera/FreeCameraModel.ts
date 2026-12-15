@@ -1,0 +1,108 @@
+import { Euler, Quaternion, Vector3, type Camera } from 'three'
+import { distanceToGalaxy } from './bounds'
+import { CAMERA_CONFIG, type GalaxyBounds } from './cameraConfig'
+import { dampFactor } from './damping'
+import type { FrameInput } from './InputController'
+
+const MAX_PITCH = Math.PI / 2 - 0.01
+
+/** Tốc độ phản hồi (1/s) của các chuyển động có quán tính. */
+const VELOCITY_LAMBDA = 5
+const ROTATION_LAMBDA = 14
+const PENDING_MOVE_LAMBDA = 7
+
+const _forward = new Vector3()
+const _right = new Vector3()
+const _up = new Vector3(0, 1, 0)
+const _wish = new Vector3()
+const _step = new Vector3()
+const _euler = new Euler(0, 0, 0, 'YXZ')
+
+/**
+ * Camera bay tự do kiểu "fly": WASD tiến/lùi/ngang theo hướng nhìn, Q/E xuống/lên theo trục Y,
+ * Shift tăng tốc, con lăn tiến/lùi theo hướng nhìn. Tốc độ tỉ lệ với khoảng cách tới thiên hà.
+ */
+export class FreeCameraModel {
+  readonly position = new Vector3()
+  /** Vận tốc hiện tại (đv/s) — tiến dần về vận tốc mong muốn để có quán tính. */
+  readonly velocity = new Vector3()
+  /** Quãng đường còn phải đi do con lăn / pan, được "tiêu" dần mỗi frame (zoom mượt). */
+  readonly pendingMove = new Vector3()
+  yaw = 0
+  pitch = 0
+  targetYaw = 0
+  targetPitch = 0
+
+  private readonly bounds: GalaxyBounds
+
+  constructor(bounds: GalaxyBounds) {
+    this.bounds = bounds
+  }
+
+  /** Lấy trạng thái từ camera hiện có (chuyển chế độ không bị giật). */
+  syncFrom(camera: Camera) {
+    this.position.copy(camera.position)
+    _euler.setFromQuaternion(camera.quaternion, 'YXZ')
+    this.yaw = this.targetYaw = _euler.y
+    this.pitch = this.targetPitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, _euler.x))
+    this.velocity.set(0, 0, 0)
+    this.pendingMove.set(0, 0, 0)
+  }
+
+  /** Tốc độ tham chiếu tại vị trí hiện tại (đv/s). */
+  referenceSpeed(): number {
+    const d = distanceToGalaxy(this.position, this.bounds)
+    return Math.max(CAMERA_CONFIG.minSpeed, d * CAMERA_CONFIG.speedPerDistance)
+  }
+
+  update(input: FrameInput, dt: number) {
+    const cfg = CAMERA_CONFIG
+    const k = input.keys
+    const boost = k.has('ShiftLeft') || k.has('ShiftRight') ? cfg.boostFactor : 1
+    const speed = this.referenceSpeed() * boost
+
+    // Hướng nhìn hiện tại.
+    this.orientation(_q)
+    _forward.set(0, 0, -1).applyQuaternion(_q)
+    _right.set(1, 0, 0).applyQuaternion(_q)
+
+    // Vận tốc mong muốn từ phím; vận tốc thật tiến dần tới nó (tăng/giảm tốc mượt).
+    _wish.set(0, 0, 0)
+    if (k.has('KeyW')) _wish.add(_forward)
+    if (k.has('KeyS')) _wish.sub(_forward)
+    if (k.has('KeyD')) _wish.add(_right)
+    if (k.has('KeyA')) _wish.sub(_right)
+    if (k.has('KeyE')) _wish.add(_up)
+    if (k.has('KeyQ')) _wish.sub(_up)
+    if (_wish.lengthSq() > 0) _wish.normalize().multiplyScalar(speed)
+    this.velocity.lerp(_wish, dampFactor(VELOCITY_LAMBDA, dt))
+    this.position.addScaledVector(this.velocity, dt)
+
+    // Con lăn: cộng vào quãng đường chờ theo hướng nhìn, bước tỉ lệ khoảng cách tới thiên hà.
+    if (input.wheel !== 0) {
+      const d = distanceToGalaxy(this.position, this.bounds)
+      const step = Math.max(cfg.wheelMinStep, d * cfg.wheelStepFraction) * boost
+      this.pendingMove.addScaledVector(_forward, (-input.wheel / 100) * step)
+    }
+    _step.copy(this.pendingMove).multiplyScalar(dampFactor(PENDING_MOVE_LAMBDA, dt))
+    this.position.add(_step)
+    this.pendingMove.sub(_step)
+
+    // Hướng nhìn tiến dần về hướng mục tiêu.
+    const r = dampFactor(ROTATION_LAMBDA, dt)
+    this.yaw += (this.targetYaw - this.yaw) * r
+    this.pitch += (this.targetPitch - this.pitch) * r
+  }
+
+  orientation(out: Quaternion): Quaternion {
+    _euler.set(this.pitch, this.yaw, 0, 'YXZ')
+    return out.setFromEuler(_euler)
+  }
+
+  applyTo(camera: Camera) {
+    camera.position.copy(this.position)
+    this.orientation(camera.quaternion)
+  }
+}
+
+const _q = new Quaternion()

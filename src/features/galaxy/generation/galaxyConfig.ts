@@ -40,4 +40,7 @@ export const DEFAULT_GALAXY: GalaxyConfig = {
 }
 
 /** Số sao theo mức chất lượng (mức thấp nhất vẫn đạt mốc nghiệm thu 200k). */
+/** Số sao tối thiểu khi tự hạ chất lượng (yêu cầu nghiệm thu ≥ 200k). */
+export const MIN_STAR_COUNT = 200_000
+
 export const STAR_COUNT_BY_QUALITY = { low: 200_000, medium: 230_000, high: 260_000 } as const

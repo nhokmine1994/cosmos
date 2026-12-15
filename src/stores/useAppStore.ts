@@ -9,6 +9,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   showGrid: false,
   timeScale: 1,
   reducedMotion: false,
+  adaptiveQuality: true,
 }
 
 interface AppState {

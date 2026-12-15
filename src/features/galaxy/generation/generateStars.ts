@@ -46,6 +46,8 @@ export function sampleDisk(rng: Rng, cfg: GalaxyConfig, out: Vec3) {
   out[1] = gaussian(rng) * diskHalfThickness(r, cfg)
 }
 
+const GOLDEN_FRACTION = 0.6180339887498949
+
 /** Sinh toàn bộ sao của thiên hà: bulge + nhánh xoắn + đĩa nền. Hàm thuần, không phụ thuộc three.js. */
 export function generateStars(cfg: GalaxyConfig): StarField {
   const { starCount: n } = cfg
@@ -54,16 +56,19 @@ export function generateStars(cfg: GalaxyConfig): StarField {
   const colors = new Float32Array(n * 3)
   const sizes = new Float32Array(n)
 
-  const nBulge = Math.round(n * cfg.mix.bulge)
-  const nArms = Math.round(n * cfg.mix.arms)
+  const bulgeEnd = cfg.mix.bulge
+  const armsEnd = cfg.mix.bulge + cfg.mix.arms
   const p: Vec3 = [0, 0, 0]
 
   for (let i = 0; i < n; i++) {
+    // Chọn vùng theo dãy chênh lệch thấp (golden ratio) thay vì theo khối liên tiếp: mọi đoạn đầu
+    // [0, k) đều có đúng tỉ lệ bulge/nhánh/đĩa → có thể vẽ ít sao hơn bằng drawRange mà vẫn đều.
+    const u = (i * GOLDEN_FRACTION) % 1
     let region: Region
-    if (i < nBulge) {
+    if (u < bulgeEnd) {
       region = 'bulge'
       sampleBulge(rng, cfg, p)
-    } else if (i < nBulge + nArms) {
+    } else if (u < armsEnd) {
       region = 'arms'
       sampleArm(rng, cfg, p)
     } else {

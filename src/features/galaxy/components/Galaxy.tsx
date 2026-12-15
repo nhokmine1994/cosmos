@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { LowResLayer } from '@/engine/rendering'
-import { DEFAULT_GALAXY, generateStars, type GalaxyConfig } from '../generation'
+import { DEFAULT_GALAXY, generateStars, MIN_STAR_COUNT, type GalaxyConfig } from '../generation'
 import { BackgroundStars } from './BackgroundStars'
 import { DiffuseGlow } from './DiffuseGlow'
 import { DustLanes } from './DustLanes'
@@ -20,7 +20,7 @@ export function Galaxy({ config = DEFAULT_GALAXY }: GalaxyProps) {
       <BackgroundStars />
       <group name="galaxy">
         <GalaxyCore bulgeRadius={config.bulgeRadius} flatten={config.bulgeFlatten} />
-        <GalaxyStars field={stars} radius={config.radius} />
+        <GalaxyStars field={stars} radius={config.radius} minCount={MIN_STAR_COUNT} />
         {/* Lớp mềm, tần số thấp: vẽ ở 1/2 độ phân giải (1/4 số pixel) rồi ghép. */}
         <LowResLayer scale={0.5}>
           <DiffuseGlow config={config} />

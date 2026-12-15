@@ -1,6 +1,7 @@
 import type { RootState } from '@react-three/fiber'
 import { getCameraRig } from './camera/rigApi'
 import { renderFrame } from './rendering/frameRenderer'
+import { useRenderQuality } from './quality/renderQualityStore'
 
 interface GpuStats {
   frames: number
@@ -25,6 +26,10 @@ interface DevHandle {
     renders?: number,
     rounds?: number,
   ) => Promise<{ msPerFrame: number; fpsGpuBound: number } | string>
+  /** Bậc chất lượng tự động hiện tại (xem engine/quality). */
+  quality: () => object
+  /** Ép bậc chất lượng (0 = đẹp nhất); null = trả lại chế độ tự động. */
+  forceQuality: (level: number | null) => void
 }
 
 declare global {
@@ -109,6 +114,12 @@ export function exposeDevHandle(state: RootState) {
       camera.position.set(...pos)
       camera.lookAt(...target)
     },
+    quality: () => {
+      const { level, step, fps, frameCostMs } = useRenderQuality.getState()
+      const dpr = state.get().viewport.dpr
+      return { level, ...step, fps: Math.round(fps), frameCostMs: +frameCostMs.toFixed(2), dpr }
+    },
+    forceQuality: (level) => useRenderQuality.getState().setOverride(level),
     benchmark: (renders, rounds) => benchmark(state.get(), renders, rounds),
     measureGpu: (frames) => measureGpu(state.gl.getContext() as WebGL2RenderingContext, frames),
   }

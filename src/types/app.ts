@@ -22,4 +22,6 @@ export interface AppSettings {
   /** Hệ số tốc độ mô phỏng thời gian (1 = thời gian thực). */
   timeScale: number
   reducedMotion: boolean
+  /** Tự hạ độ phân giải/chi tiết khi FPS tụt dưới ~55. */
+  adaptiveQuality: boolean
 }

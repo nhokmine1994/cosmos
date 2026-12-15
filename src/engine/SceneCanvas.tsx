@@ -2,6 +2,7 @@ import { Canvas } from '@react-three/fiber'
 import type { ReactNode } from 'react'
 import { DevPerf } from './DevPerf'
 import { exposeDevHandle } from './devHandle'
+import { DPR_RANGE } from './renderConfig'
 
 interface SceneCanvasProps {
   children?: ReactNode
@@ -12,8 +13,7 @@ export function SceneCanvas({ children }: SceneCanvasProps) {
   return (
     <Canvas
       className="fixed! inset-0"
-      // Không render quá 1.5× pixel CSS: màn 4K / 200% scale tốn fill-rate gấp ~1.8× mà mắt khó thấy khác.
-      dpr={[1, 1.5]}
+      dpr={DPR_RANGE}
       // Log depth: dải từ 0.01 tới 1e6 đơn vị (1 m tới 10 triệu ly ở thang 100 ly/đv) không z-fighting.
       camera={{ position: [0, 420, 640], fov: 60, near: 0.01, far: 1e6 }}
       // Không MSAA: cảnh chỉ gồm điểm và sprite mềm (MSAA gần như không làm đẹp hơn) mà blending

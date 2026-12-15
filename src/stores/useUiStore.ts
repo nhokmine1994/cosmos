@@ -28,6 +28,8 @@ interface UiState {
   /** Lựa chọn trên màn hình chào lần trước (lưu). Chỉ dùng để focus sẵn nút, không tự bật Fullscreen. */
   displayPreference: DisplayPreference | null
   toasts: Toast[]
+  /** Toolbar thu gọn thành tab nhỏ (lưu). */
+  toolbarCollapsed: boolean
 
   setPhase: (phase: ScreenPhase) => void
   setUiHidden: (hidden: boolean) => void
@@ -37,6 +39,7 @@ interface UiState {
   notify: (message: string, key?: string) => void
   dismissToast: (id: number) => void
   dismissToastKey: (key: string) => void
+  setToolbarCollapsed: (collapsed: boolean) => void
 }
 
 /** Trạng thái giao diện (không phải mô phỏng). Chỉ các tuỳ chọn người dùng được lưu. */
@@ -47,6 +50,7 @@ export const useUiStore = create<UiState>()(
       uiHidden: false,
       displayPreference: null,
       toasts: [],
+      toolbarCollapsed: false,
 
       setPhase: (phase) => set({ phase }),
       setUiHidden: (uiHidden) => set({ uiHidden }),
@@ -60,13 +64,17 @@ export const useUiStore = create<UiState>()(
           ],
         })),
       dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
+      setToolbarCollapsed: (toolbarCollapsed) => set({ toolbarCollapsed }),
       dismissToastKey: (key) => set((s) => ({ toasts: s.toasts.filter((t) => t.key !== key) })),
     }),
     {
       name: 'cosmos-ui',
       version: 1,
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ displayPreference: s.displayPreference }),
+      partialize: (s) => ({
+        displayPreference: s.displayPreference,
+        toolbarCollapsed: s.toolbarCollapsed,
+      }),
     },
   ),
 )

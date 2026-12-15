@@ -4,6 +4,7 @@ import { ToastStack } from '@/components/overlays/ToastStack'
 import { useDisplayActions } from '@/hooks/useDisplayActions'
 import { usePresence } from '@/hooks/usePresence'
 import { useUiStore } from '@/stores/useUiStore'
+import { AppToolbar } from './AppToolbar'
 
 /** Thời gian hiệu ứng thoát của màn hình chào (khớp `.cosmos-fade`). */
 const SPLASH_EXIT_MS = 450
@@ -15,12 +16,19 @@ const SPLASH_EXIT_MS = 450
 export function UiLayer() {
   const phase = useUiStore((s) => s.phase)
   const preferred = useUiStore((s) => s.displayPreference)
+  const uiHidden = useUiStore((s) => s.uiHidden)
+  const exploring = phase === 'explore' && !uiHidden
   const splash = usePresence(phase === 'splash', SPLASH_EXIT_MS)
   const { enterFullscreen, continueWindowed } = useDisplayActions()
 
   return (
     <>
-      {phase === 'explore' && <CameraModeHud />}
+      {exploring && (
+        <>
+          <AppToolbar />
+          <CameraModeHud />
+        </>
+      )}
       <ToastStack />
       {splash.mounted && (
         <SplashScreen

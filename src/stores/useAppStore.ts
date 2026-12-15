@@ -22,6 +22,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   quality: 'high',
   layers: DEFAULT_LAYERS,
   timeScale: 1,
+  sizeScale: 'exaggerated',
   reducedMotion: false,
   adaptiveQuality: true,
 }

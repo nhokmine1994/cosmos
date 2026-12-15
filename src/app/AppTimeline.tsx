@@ -1,0 +1,99 @@
+import { useEffect, useState } from 'react'
+import { TimelineBar } from '@/components/timeline/TimelineBar'
+import { RATE_PRESETS, SIM_RANGE, simClock, stepRate } from '@/engine/time'
+import { useAppStore } from '@/stores/useAppStore'
+import { useSimStore } from '@/stores/useSimStore'
+import { rateLabel } from './rateLabel'
+
+/** Chu kỳ cập nhật chữ ngày giờ (ms). */
+const DISPLAY_REFRESH_MS = 200
+
+const DATE_FMT = new Intl.DateTimeFormat('vi-VN', {
+  timeZone: 'UTC',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+})
+const TIME_FMT = new Intl.DateTimeFormat('vi-VN', {
+  timeZone: 'UTC',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+const isoDate = (ms: number) => new Date(ms).toISOString().slice(0, 10)
+
+/** Đọc thời gian mô phỏng định kỳ (không re-render mỗi frame). */
+function useSimTime() {
+  const [ms, setMs] = useState(simClock.ms)
+  useEffect(() => {
+    const tick = () => setMs(simClock.ms)
+    const id = setInterval(tick, DISPLAY_REFRESH_MS)
+    // Nhảy thời gian: cập nhật ngay, không đợi lượt đọc kế tiếp.
+    const unsubscribe = useSimStore.subscribe(tick)
+    return () => {
+      clearInterval(id)
+      unsubscribe()
+    }
+  }, [])
+  return ms
+}
+
+/** Ghép thanh thời gian với đồng hồ mô phỏng và cài đặt. */
+export function AppTimeline() {
+  const ms = useSimTime()
+  const playing = useSimStore((s) => s.playing)
+  const togglePlaying = useSimStore((s) => s.togglePlaying)
+  const setPlaying = useSimStore((s) => s.setPlaying)
+  const jumpTo = useSimStore((s) => s.jumpTo)
+  const rate = useAppStore((s) => s.settings.timeScale)
+  const sizeScale = useAppStore((s) => s.settings.sizeScale)
+  const update = useAppStore((s) => s.updateSettings)
+  const setRate = (timeScale: number) => {
+    update({ timeScale })
+    setPlaying(true)
+  }
+  const preset = (id: string, label: string, value: number) => ({
+    id,
+    label,
+    active: Math.abs(rate - value) < value * 1e-6,
+    onSelect: () => setRate(value),
+  })
+
+  return (
+    <TimelineBar
+      dateText={`${DATE_FMT.format(ms)} · ${TIME_FMT.format(ms)} UTC`}
+      dateValue={isoDate(ms)}
+      minDate={isoDate(SIM_RANGE.min)}
+      maxDate={isoDate(SIM_RANGE.max)}
+      playing={playing}
+      rateLabel={playing ? rateLabel(rate) : `Tạm dừng · ${rateLabel(rate)}`}
+      presets={[
+        preset('realtime', 'Mặc định', RATE_PRESETS.realtime),
+        preset('day', '1 ngày/s', RATE_PRESETS.dayPerSecond),
+        preset('month', '1 tháng/s', RATE_PRESETS.monthPerSecond),
+        preset('year', '1 năm/s', RATE_PRESETS.yearPerSecond),
+      ]}
+      canSlower={stepRate(rate, -1) !== null}
+      canFaster={stepRate(rate, 1) !== null}
+      sizeExaggerated={sizeScale === 'exaggerated'}
+      onTogglePlay={togglePlaying}
+      onSlower={() => {
+        const r = stepRate(rate, -1)
+        if (r !== null) setRate(r)
+      }}
+      onFaster={() => {
+        const r = stepRate(rate, 1)
+        if (r !== null) setRate(r)
+      }}
+      onJump={(date) => {
+        // Giữ giờ trong ngày hiện tại, chỉ đổi ngày.
+        const time = ms - Date.parse(isoDate(ms))
+        jumpTo(Date.parse(date) + time)
+      }}
+      onReset={() => {
+        jumpTo(Date.now())
+        setRate(RATE_PRESETS.realtime)
+      }}
+      onSizeExaggeratedChange={(on) => update({ sizeScale: on ? 'exaggerated' : 'true' })}
+    />
+  )
+}

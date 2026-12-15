@@ -29,11 +29,15 @@ export interface LayerVisibility {
 
 export type LayerId = keyof LayerVisibility
 
+/** Thang kích thước hành tinh: phóng đại để nhìn thấy, hoặc đúng tỉ lệ thật. */
+export type SizeScale = 'exaggerated' | 'true'
+
 export interface AppSettings {
   quality: QualityLevel
   layers: LayerVisibility
-  /** Hệ số tốc độ mô phỏng thời gian (1 = thời gian thực). */
+  /** Tốc độ mô phỏng: giây mô phỏng mỗi giây thực (1 = thời gian thực). */
   timeScale: number
+  sizeScale: SizeScale
   reducedMotion: boolean
   /** Tự hạ độ phân giải/chi tiết khi FPS tụt dưới ~55. */
   adaptiveQuality: boolean

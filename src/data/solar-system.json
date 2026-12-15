@@ -19,9 +19,7 @@
     {
       "id": "mercury",
       "name": "Sao Thuỷ",
-      "aliases": [
-        "Mercury"
-      ],
+      "aliases": ["Mercury"],
       "type": "Hành tinh đá",
       "radiusKm": 2439.7,
       "color": "#9c968f",
@@ -60,8 +58,8 @@
           "node": 48.33076593
         },
         "perCentury": {
-          "a": 3.7e-07,
-          "e": 1.906e-05,
+          "a": 3.7e-7,
+          "e": 1.906e-5,
           "i": -0.00594749,
           "L": 149472.67411175,
           "varpi": 0.16047689,
@@ -72,11 +70,7 @@
     {
       "id": "venus",
       "name": "Sao Kim",
-      "aliases": [
-        "Venus",
-        "Sao Hôm",
-        "Sao Mai"
-      ],
+      "aliases": ["Venus", "Sao Hôm", "Sao Mai"],
       "type": "Hành tinh đá",
       "radiusKm": 6051.8,
       "color": "#e3c38b",
@@ -115,8 +109,8 @@
           "node": 76.67984255
         },
         "perCentury": {
-          "a": 3.9e-06,
-          "e": -4.107e-05,
+          "a": 3.9e-6,
+          "e": -4.107e-5,
           "i": -0.0007889,
           "L": 58517.81538729,
           "varpi": 0.00268329,
@@ -127,10 +121,7 @@
     {
       "id": "earth",
       "name": "Trái Đất",
-      "aliases": [
-        "Earth",
-        "Địa Cầu"
-      ],
+      "aliases": ["Earth", "Địa Cầu"],
       "type": "Hành tinh đá",
       "radiusKm": 6371.0,
       "color": "#4f7fbf",
@@ -164,14 +155,14 @@
         "j2000": {
           "a": 1.00000261,
           "e": 0.01671123,
-          "i": -1.531e-05,
+          "i": -1.531e-5,
           "L": 100.46457166,
           "varpi": 102.93768193,
           "node": 0.0
         },
         "perCentury": {
-          "a": 5.62e-06,
-          "e": -4.392e-05,
+          "a": 5.62e-6,
+          "e": -4.392e-5,
           "i": -0.01294668,
           "L": 35999.37244981,
           "varpi": 0.32327364,
@@ -182,9 +173,7 @@
     {
       "id": "mars",
       "name": "Sao Hoả",
-      "aliases": [
-        "Mars"
-      ],
+      "aliases": ["Mars"],
       "type": "Hành tinh đá",
       "radiusKm": 3389.5,
       "color": "#c1663f",
@@ -223,8 +212,8 @@
           "node": 49.55953891
         },
         "perCentury": {
-          "a": 1.847e-05,
-          "e": 7.882e-05,
+          "a": 1.847e-5,
+          "e": 7.882e-5,
           "i": -0.00813131,
           "L": 19140.30268499,
           "varpi": 0.44441088,
@@ -235,9 +224,7 @@
     {
       "id": "jupiter",
       "name": "Sao Mộc",
-      "aliases": [
-        "Jupiter"
-      ],
+      "aliases": ["Jupiter"],
       "type": "Hành tinh khí khổng lồ",
       "radiusKm": 69911,
       "color": "#c9a27a",
@@ -288,9 +275,7 @@
     {
       "id": "saturn",
       "name": "Sao Thổ",
-      "aliases": [
-        "Saturn"
-      ],
+      "aliases": ["Saturn"],
       "type": "Hành tinh khí khổng lồ",
       "radiusKm": 58232,
       "color": "#d9c08c",
@@ -345,9 +330,7 @@
     {
       "id": "uranus",
       "name": "Sao Thiên Vương",
-      "aliases": [
-        "Uranus"
-      ],
+      "aliases": ["Uranus"],
       "type": "Hành tinh băng khổng lồ",
       "radiusKm": 25362,
       "color": "#9fd3dc",
@@ -387,7 +370,7 @@
         },
         "perCentury": {
           "a": -0.00196176,
-          "e": -4.397e-05,
+          "e": -4.397e-5,
           "i": -0.00242939,
           "L": 428.48202785,
           "varpi": 0.40805281,
@@ -398,9 +381,7 @@
     {
       "id": "neptune",
       "name": "Sao Hải Vương",
-      "aliases": [
-        "Neptune"
-      ],
+      "aliases": ["Neptune"],
       "type": "Hành tinh băng khổng lồ",
       "radiusKm": 24622,
       "color": "#4f6fd6",
@@ -440,7 +421,7 @@
         },
         "perCentury": {
           "a": 0.00026291,
-          "e": 5.105e-05,
+          "e": 5.105e-5,
           "i": 0.00035372,
           "L": 218.45945325,
           "varpi": -0.32241464,
@@ -453,10 +434,7 @@
     {
       "id": "moon",
       "name": "Mặt Trăng",
-      "aliases": [
-        "Moon",
-        "Luna"
-      ],
+      "aliases": ["Moon", "Luna"],
       "parent": "earth",
       "radiusKm": 1737.4,
       "color": "#c8c4bc",
@@ -639,7 +617,7 @@
       "orbit": {
         "frame": "parentEquator",
         "aKm": 354759,
-        "e": 1.6e-05,
+        "e": 1.6e-5,
         "i": 156.885,
         "L0": 0.0,
         "ratePerDay": 61.2572637,

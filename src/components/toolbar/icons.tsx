@@ -91,3 +91,35 @@ export const BookmarkIcon = ({ filled = false }: { filled?: boolean }) => (
     <path d="M6 3.5h12v17l-6-4.2-6 4.2z" fill={filled ? 'currentColor' : 'none'} />
   </Icon>
 )
+
+export const PlayIcon = () => (
+  <Icon>
+    <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
+  </Icon>
+)
+
+export const PauseIcon = () => (
+  <Icon>
+    <path d="M8 5.5v13M16 5.5v13" strokeWidth="2.6" />
+  </Icon>
+)
+
+export const SlowerIcon = () => (
+  <Icon>
+    <path d="m11.5 7-5 5 5 5M18 7l-5 5 5 5" />
+  </Icon>
+)
+
+export const FasterIcon = () => (
+  <Icon>
+    <path d="m12.5 7 5 5-5 5M6 7l5 5-5 5" />
+  </Icon>
+)
+
+export const ResetTimeIcon = () => (
+  <Icon>
+    <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" />
+    <path d="M4.5 4.5v3.5H8" />
+    <path d="M12 8.5V12l2.5 1.5" />
+  </Icon>
+)

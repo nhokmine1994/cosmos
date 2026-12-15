@@ -1,6 +1,7 @@
 import { CameraRig } from '@/engine/camera'
 import { AdaptiveQuality, QUALITY_PRESETS, useRenderQuality } from '@/engine/quality'
 import { RenderPipeline } from '@/engine/rendering'
+import { SimClockDriver } from '@/engine/time'
 import { SceneCanvas } from '@/engine/SceneCanvas'
 import { useMemo } from 'react'
 import { DEFAULT_GALAXY, Galaxy, STAR_COUNT_BY_QUALITY } from '@/features/galaxy'
@@ -34,6 +35,7 @@ export default function App() {
   return (
     <>
       <SceneCanvas>
+        <SimClockDriver />
         <Galaxy config={galaxy} showStars={showStars} showNebulae={showNebulae} />
         <SceneOverlays />
         <CameraRig bounds={GALAXY_BOUNDS} maxDistance={MAX_CAMERA_DISTANCE} />

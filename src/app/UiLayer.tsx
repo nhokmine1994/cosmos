@@ -1,4 +1,4 @@
-import { CameraModeHud } from '@/components/hud/CameraModeHud'
+import { CameraModeHud } from '@/components/controls/CameraModeHud'
 import { SplashScreen } from '@/components/overlays/SplashScreen'
 import { ToastStack } from '@/components/overlays/ToastStack'
 import { useDisplayActions } from '@/hooks/useDisplayActions'

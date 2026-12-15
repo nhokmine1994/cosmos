@@ -5,6 +5,7 @@ import {
   ExitFullscreenIcon,
   HideUiIcon,
   LayersIcon,
+  SavedIcon,
   SearchIcon,
   SettingsIcon,
 } from '@/components/toolbar/icons'
@@ -44,6 +45,13 @@ export function AppToolbar() {
         label="Lớp hiển thị"
         pressed={openPanel === 'layers'}
         onClick={() => togglePanel('layers')}
+      />
+      <ToolbarButton
+        icon={<SavedIcon />}
+        label="Đã lưu (góc nhìn, yêu thích, xuất/nhập)"
+        shortcut="B"
+        pressed={openPanel === 'library'}
+        onClick={() => togglePanel('library')}
       />
       <ToolbarButton
         icon={<SettingsIcon />}

@@ -83,7 +83,7 @@ export function InspectorPanel(p: InspectorPanelProps) {
               className={BUTTON}
             >
               <BookmarkIcon filled={p.bookmarked} />
-              {p.bookmarked ? 'Đã đánh dấu' : 'Đánh dấu'}
+              {p.bookmarked ? 'Đã yêu thích' : 'Yêu thích'}
             </button>
             {p.extraAction && (
               <button type="button" onClick={p.extraAction.onClick} className={BUTTON}>

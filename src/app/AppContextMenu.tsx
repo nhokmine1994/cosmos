@@ -6,7 +6,7 @@ import { useLibraryStore } from '@/stores/useLibraryStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import { objectName } from './objectInfo'
 
-/** Menu chuột phải trên một thiên thể: Focus, Xem chi tiết, Đánh dấu. */
+/** Menu chuột phải trên một thiên thể: Focus, Xem chi tiết, Yêu thích. */
 export function AppContextMenu() {
   const menu = useSelectionStore((s) => s.contextMenu)
   const close = useSelectionStore((s) => s.closeContextMenu)
@@ -44,7 +44,7 @@ export function AppContextMenu() {
         },
         {
           id: 'bookmark',
-          label: bookmarks.includes(object.id) ? 'Bỏ đánh dấu' : 'Đánh dấu',
+          label: bookmarks.includes(object.id) ? 'Bỏ yêu thích' : 'Yêu thích',
           onSelect: () => toggleBookmark(object.id, object.name),
         },
       ]}

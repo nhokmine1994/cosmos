@@ -27,11 +27,13 @@ npm run format       # Prettier
 
 **C** hoặc nút góc dưới trái để đổi Orbit ↔ Free. Bấm dưới 5 px được tính là click.
 
-**Thiên thể:** click trái chọn (vòng chọn + Inspector bên phải) · double-click hoặc **F** bay tới (Focus, kết thúc ở Orbit quanh đối tượng) · click phải mở menu (Focus, Xem chi tiết, Đánh dấu) · click chỗ trống bỏ chọn. **/** hoặc **Ctrl+K** mở tìm kiếm (tên, tên tiếng Việt, mã danh mục, loại; không cần dấu, chịu gõ sai nhẹ; ↑/↓ Enter). Nhãn tên hiện khi lại gần, đối tượng nổi bật hiện từ xa hơn.
+**Thiên thể:** click trái chọn (vòng chọn + Inspector bên phải) · double-click hoặc **F** bay tới (Focus, kết thúc ở Orbit quanh đối tượng) · click phải mở menu (Focus, Xem chi tiết, Yêu thích) · click chỗ trống bỏ chọn. **/** hoặc **Ctrl+K** mở tìm kiếm (tên, tên tiếng Việt, mã danh mục, loại; không cần dấu, chịu gõ sai nhẹ; ↑/↓ Enter). Nhãn tên hiện khi lại gần, đối tượng nổi bật hiện từ xa hơn.
 
 **Hệ Mặt Trời:** zoom sát Mặt Trời (dưới 0,5 năm ánh sáng) là vào hệ; zoom ra là về thiên hà — không có nút chuyển. Hoặc Inspector của Mặt Trời → **Vào Hệ Mặt Trời**, hoặc tìm thẳng tên hành tinh/vệ tinh ("sao hoả", "jupiter", "vệ tinh"). Trong hệ: Orbit quanh thiên thể đang Focus (bám theo khi nó chuyển động); timeline dưới đáy: chậm hơn / chạy-dừng / nhanh hơn, preset 1 ngày · 1 tháng · 1 năm mỗi giây, chọn ngày (1800–2050) + Tới, Về hiện tại, "Phóng to hành tinh" (tắt = đúng tỉ lệ thật). Lớp "Quỹ đạo" bật/tắt đường quỹ đạo.
 
 **Giao diện:** **H** ẩn/hiện toàn bộ giao diện · **ESC** đóng lớp trên cùng: menu → bảng → bỏ chọn (khi đang Fullscreen, ESC của trình duyệt thoát Fullscreen trước). Toolbar bên trái: về toàn cảnh, Tìm kiếm, Lớp hiển thị (Sao, Tinh vân, Lỗ đen, Nhãn, Lưới, Quỹ đạo, Khôi phục mặc định), Cài đặt (chất lượng Thấp/Trung bình/Cao, tự giảm chất lượng, giảm chuyển động), bật/thoát Fullscreen, ẩn giao diện, thu gọn toolbar.
+
+**Lưu:** cài đặt, lớp hiển thị, yêu thích, góc nhìn đã lưu tự lưu vào IndexedDB của trình duyệt. Camera, thời điểm mô phỏng, tốc độ và đối tượng đang chọn tự lưu mỗi vài giây; mở lại app thì hỏi **Khôi phục** / **Bắt đầu mới**. **B** hoặc nút "Đã lưu" trên toolbar: lưu góc nhìn hiện tại có tên (bấm để bay lại, ✎ đổi tên, × xoá), danh sách Yêu thích, **Xuất JSON** (một file mang theo mọi thứ trên) / **Nhập JSON…** (mở lại y hệt trên máy hoặc trình duyệt khác; file sai báo lỗi kèm vị trí).
 
 **Mở app:** màn hình chào → ENTER COSMOS (Fullscreen; trình duyệt từ chối thì chạy cửa sổ + thông báo) hoặc CONTINUE WINDOWED → camera bay vào (BỎ QUA, hoặc kéo/lăn/bấm phím để cầm lái ngay). Không bao giờ tự bật Fullscreen nếu người dùng chưa bấm.
 
@@ -42,7 +44,7 @@ src/
   app/         App gốc; UiLayer, AppToolbar, App*Panel/AppInspector/AppSearch… ghép UI với store và engine
   components/  UI chỉ hiển thị: toolbar/ · panels/ (Settings, Layers, Inspector) · search/ · controls/ · overlays/ (màn hình chào, thông báo, nhãn, menu chuột phải)
   hooks/       Hook React dùng chung (usePresence, useFullscreenState, useUiShortcuts…)
-  services/    Bọc API trình duyệt, không React (fullscreen.ts)
+  services/    Bọc API trình duyệt, không React (fullscreen.ts, idb.ts + idbStorage.ts cho IndexedDB)
   engine/      Canvas, render loop, công cụ hiệu năng (DevPerf, devHandle)
     camera/    CameraController (logic thuần: Input, Free/Orbit, bay, hai thang đo thiên hà ↔ Hệ Mặt Trời) + CameraRig (R3F)
     time/      Đồng hồ mô phỏng (1800–2050) + thang tốc độ
@@ -53,14 +55,16 @@ src/
     objects/   Danh mục thiên thể: toạ độ, tìm kiếm, chọn, focus, bố trí nhãn (thuần) · MarkerField · components/
     solar-system/  ephemeris/ (Kepler, hệ toạ độ) · model/ (vị trí theo thời gian, thang kích thước, thông tin) ·
                textures/ (thủ tục, Web Worker) · view/ (cảnh AU, floating origin) · components/
+    persistence/   snapshot.ts (kiểu + kiểm tra file, thuần) · session (chụp/áp dụng phiên, tự lưu) · exportFile (xuất/nhập)
   stores/      Zustand: useAppStore (mô phỏng + cài đặt + lớp), useUiStore (giai đoạn, ẩn UI, bảng, thông báo),
-               useSelectionStore (chọn, rê chuột, menu), useLibraryStore (đánh dấu, lịch sử tìm kiếm — lưu),
+               useSelectionStore (chọn, rê chuột, menu), useLibraryStore (yêu thích, lịch sử tìm kiếm, góc nhìn đã lưu),
                useSimStore (chạy/dừng, nhảy ngày)
   data/        Dữ liệu thiên văn tĩnh (celestial-objects.json: 27 đối tượng, mỗi thông số có nguồn Quan sát/Suy ra/Mô phỏng;
                solar-system.json: phần tử quỹ đạo JPL 1800–2050, trục quay IAU, 9 vệ tinh)
   types/       Kiểu dùng chung
   utils/       Hàm tiện ích thuần
-tests/         Unit test (Vitest)
+tests/         Unit test (Vitest); fixtures/ (file xuất mẫu)
+scripts/       persistence-e2e.mjs: thử lưu/khôi phục/nhập trên Chrome, Edge headless
 docs/          Spec 1.1, đối chiếu spec, tóm tắt từng phase
 ```
 
@@ -101,7 +105,6 @@ Ghi lại trong lúc làm, chưa làm:
 - Bloom nhẹ cho lõi và sao sáng (đo chi phí trên GPU tích hợp trước).
 - Thiên hà xa, Mây Magellan trong lớp nền.
 - Cảm ứng: pinch zoom, kéo 2 ngón để pan.
-- Lưu chế độ camera vào settings.
 - Toolbar: chế độ mở rộng có tên chức năng (spec §5.1); nhóm Search/Create/Layers/Effects khi có tính năng.
 - Thiết bị cảm ứng không có phím H: cần cử chỉ (vd. chạm 3 ngón) để hiện lại giao diện đã ẩn.
 - Keyboard Lock API (Chrome) để ESC trong Fullscreen đóng bảng thay vì thoát Fullscreen.
@@ -119,3 +122,7 @@ Ghi lại trong lúc làm, chưa làm:
 - Vệ tinh nhỏ (Phobos, Deimos, Enceladus…) hiện khi Focus hành tinh mẹ.
 - Kéo thanh thời gian (scrub) thay cho chọn ngày; đánh dấu sự kiện (xung đối, nhật thực) trên timeline.
 - Giới hạn chuẩn cho mặt Mặt Trời (limb darkening) và hạt nhiễu bề mặt.
+- Nút "Xoá dữ liệu đã lưu" trong Cài đặt; báo khi trình duyệt chặn IndexedDB (chế độ riêng tư).
+- Ảnh thu nhỏ cho góc nhìn đã lưu (chụp canvas lúc lưu).
+- Nhập JSON: chọn gộp hay thay thư viện hiện có.
+- Chia sẻ góc nhìn qua liên kết (mã hoá góc nhìn + thời điểm trong URL hash).

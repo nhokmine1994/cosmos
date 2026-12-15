@@ -8,7 +8,7 @@ function isTyping(e: KeyboardEvent): boolean {
   return !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
 }
 
-/** Phím tắt thiên thể: F bay tới đối tượng đang chọn; / hoặc Ctrl+K mở tìm kiếm. */
+/** Phím tắt: F bay tới đối tượng đang chọn; / hoặc Ctrl+K mở tìm kiếm; B mở bảng Đã lưu. */
 export function useObjectShortcuts() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -26,6 +26,7 @@ export function useObjectShortcuts() {
       if (e.ctrlKey || e.metaKey || e.altKey) return
       const selected = useSelectionStore.getState().selectedId
       if (e.code === 'KeyF' && selected) focusAny(selected)
+      if (e.code === 'KeyB') ui.togglePanel('library')
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)

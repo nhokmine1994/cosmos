@@ -38,7 +38,7 @@ export function focusObject(id: string) {
   rig.flyTo(pose, seconds)
 }
 
-/** Đánh dấu / bỏ đánh dấu, có thông báo nhẹ. */
+/** Thêm / bỏ yêu thích, có thông báo nhẹ. */
 export function toggleBookmark(id: string, name = getCatalogObject(id)?.name) {
   if (!name) return
   const lib = useLibraryStore.getState()
@@ -46,6 +46,9 @@ export function toggleBookmark(id: string, name = getCatalogObject(id)?.name) {
   lib.toggleBookmark(id)
   useUiStore
     .getState()
-    .notify(wasBookmarked ? `Đã bỏ đánh dấu ${name}` : `Đã đánh dấu ${name}`, 'bookmark')
+    .notify(
+      wasBookmarked ? `Đã bỏ ${name} khỏi Yêu thích` : `Đã thêm ${name} vào Yêu thích`,
+      'bookmark',
+    )
   useSelectionStore.getState().closeContextMenu()
 }

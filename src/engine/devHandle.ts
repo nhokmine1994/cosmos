@@ -79,7 +79,7 @@ async function measureGpu(gl: WebGL2RenderingContext, frames = 30): Promise<GpuS
   }
 }
 
-async function benchmark(state: RootState, renders = 60, rounds = 4) {
+async function benchmark(state: RootState, renders = 120, rounds = 3) {
   const { gl: renderer, scene, camera } = state
   const gl = renderer.getContext()
   const pixel = new Uint8Array(4)

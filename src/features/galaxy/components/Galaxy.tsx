@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { DEFAULT_GALAXY, generateStars, type GalaxyConfig } from '../generation'
+import { BackgroundStars } from './BackgroundStars'
 import { DiffuseGlow } from './DiffuseGlow'
 import { DustLanes } from './DustLanes'
 import { GalaxyCore } from './GalaxyCore'
@@ -14,12 +15,15 @@ interface GalaxyProps {
 export function Galaxy({ config = DEFAULT_GALAXY }: GalaxyProps) {
   const stars = useMemo(() => generateStars(config), [config])
   return (
-    <group name="galaxy">
-      <GalaxyCore bulgeRadius={config.bulgeRadius} flatten={config.bulgeFlatten} />
-      <DiffuseGlow config={config} />
-      <GalaxyStars field={stars} radius={config.radius} />
-      <Nebulae config={config} />
-      <DustLanes config={config} />
-    </group>
+    <>
+      <BackgroundStars />
+      <group name="galaxy">
+        <GalaxyCore bulgeRadius={config.bulgeRadius} flatten={config.bulgeFlatten} />
+        <DiffuseGlow config={config} />
+        <GalaxyStars field={stars} radius={config.radius} />
+        <Nebulae config={config} />
+        <DustLanes config={config} />
+      </group>
+    </>
   )
 }

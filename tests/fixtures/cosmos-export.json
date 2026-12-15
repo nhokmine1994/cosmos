@@ -1,0 +1,51 @@
+{
+  "format": "cosmos-export",
+  "version": 1,
+  "exportedAt": "2026-12-15T17:15:38.227Z",
+  "settings": {
+    "quality": "high",
+    "layers": {
+      "stars": true,
+      "nebulae": true,
+      "blackHoles": true,
+      "labels": true,
+      "grid": false,
+      "orbits": true
+    },
+    "timeScale": 1,
+    "sizeScale": "true",
+    "reducedMotion": false,
+    "adaptiveQuality": true
+  },
+  "library": {
+    "bookmarks": ["altair"],
+    "searchHistory": ["saturn", "sun", "sirius", "titan", "jupiter", "mars"],
+    "views": [
+      {
+        "id": "vmxoypq1p0",
+        "name": "Quanh Sao Thổ",
+        "createdAt": 1797354922525,
+        "view": {
+          "scale": "system",
+          "anchor": "saturn",
+          "position": [0.0011370337346590098, 0.002454276806699518, 0.0003289446036021104],
+          "target": [0, 0, 0]
+        },
+        "simTimeMs": 1829526637784.0984
+      }
+    ]
+  },
+  "session": {
+    "savedAt": 1797354938227,
+    "camera": {
+      "scale": "system",
+      "anchor": "saturn",
+      "position": [0.0011370337346590098, 0.002454276806699518, 0.0003289446036021104],
+      "target": [0, 0, 0]
+    },
+    "simTimeMs": 1829526637784.0984,
+    "timeScale": 2629746,
+    "playing": false,
+    "selectedId": "saturn"
+  }
+}

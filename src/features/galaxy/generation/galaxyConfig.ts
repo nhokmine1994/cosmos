@@ -27,7 +27,7 @@ export interface GalaxyConfig {
 
 export const DEFAULT_GALAXY: GalaxyConfig = {
   seed: 1337,
-  starCount: 250_000,
+  starCount: 260_000,
   armCount: 4,
   radius: 500,
   scaleLength: 150,

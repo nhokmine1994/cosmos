@@ -12,10 +12,13 @@ export function SceneCanvas({ children }: SceneCanvasProps) {
   return (
     <Canvas
       className="fixed! inset-0"
-      dpr={[1, 2]}
+      // Không render quá 1.5× pixel CSS: màn 4K / 200% scale tốn fill-rate gấp ~1.8× mà mắt khó thấy khác.
+      dpr={[1, 1.5]}
       // Log depth: dải từ 0.01 tới 1e6 đơn vị (1 m tới 10 triệu ly ở thang 100 ly/đv) không z-fighting.
       camera={{ position: [0, 420, 640], fov: 60, near: 0.01, far: 1e6 }}
-      gl={{ antialias: true, powerPreference: 'high-performance', logarithmicDepthBuffer: true }}
+      // Không MSAA: cảnh chỉ gồm điểm và sprite mềm (MSAA gần như không làm đẹp hơn) mà blending
+      // cộng sáng ở 4 mẫu/pixel tốn băng thông — điểm nghẽn chính của GPU tích hợp.
+      gl={{ antialias: false, powerPreference: 'high-performance', logarithmicDepthBuffer: true }}
       onCreated={(state) => {
         state.gl.setClearColor('#000000', 1)
         exposeDevHandle(state)

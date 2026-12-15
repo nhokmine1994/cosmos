@@ -22,8 +22,11 @@ export type FullscreenResult = 'entered' | 'denied' | 'unsupported'
 
 const doc = () => document as FullscreenDocument
 
-/** Chờ sự kiện đổi Fullscreen khi API cũ (webkit) không trả về Promise. */
-const LEGACY_WAIT_MS = 1000
+/**
+ * Thời gian chờ tối đa cho một yêu cầu. Có môi trường không bao giờ trả lời (Promise không
+ * resolve cũng không reject, vd. webview nhúng): quá hạn mà chưa vào được thì coi là bị từ chối.
+ */
+const RESPONSE_TIMEOUT_MS = 1500
 
 export function isFullscreenSupported(): boolean {
   const el = document.documentElement as FullscreenElement
@@ -50,32 +53,39 @@ export function requestFullscreen(): Promise<FullscreenResult> {
   if (!hasUserActivation()) return Promise.resolve('denied')
 
   const el = document.documentElement as FullscreenElement
+  let request: Promise<void> | void
   try {
-    if (el.requestFullscreen) {
-      return el
-        .requestFullscreen({ navigationUI: 'hide' })
-        .then((): FullscreenResult => 'entered')
-        .catch((): FullscreenResult => 'denied')
-    }
-    const legacy = el.webkitRequestFullscreen?.()
-    if (legacy instanceof Promise) {
-      return legacy.then((): FullscreenResult => 'entered').catch((): FullscreenResult => 'denied')
-    }
-    return waitForFullscreen()
+    request = el.requestFullscreen
+      ? el.requestFullscreen({ navigationUI: 'hide' })
+      : el.webkitRequestFullscreen?.()
   } catch {
     return Promise.resolve('denied')
   }
+  return settle(request)
 }
 
-function waitForFullscreen(): Promise<FullscreenResult> {
+/**
+ * Kết quả cuối của một yêu cầu: lấy cái đến trước trong (Promise của API, sự kiện đổi
+ * Fullscreen, hết hạn chờ), rồi đối chiếu với trạng thái thật.
+ */
+function settle(request: Promise<void> | void): Promise<FullscreenResult> {
   return new Promise((resolve) => {
-    const done = () => {
+    let finished = false
+    const finish = (rejected = false) => {
+      if (finished) return
+      finished = true
       clearTimeout(timer)
       off()
-      resolve(isFullscreen() ? 'entered' : 'denied')
+      resolve(!rejected && isFullscreen() ? 'entered' : 'denied')
     }
-    const off = onFullscreenChange(done)
-    const timer = setTimeout(done, LEGACY_WAIT_MS)
+    const off = onFullscreenChange(() => finish())
+    const timer = setTimeout(() => finish(), RESPONSE_TIMEOUT_MS)
+    if (request instanceof Promise) {
+      request.then(
+        () => finish(),
+        () => finish(true),
+      )
+    }
   })
 }
 

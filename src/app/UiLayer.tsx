@@ -1,5 +1,6 @@
 import { CameraModeHud } from '@/components/hud/CameraModeHud'
 import { SplashScreen } from '@/components/overlays/SplashScreen'
+import { ToastStack } from '@/components/overlays/ToastStack'
 import { useDisplayActions } from '@/hooks/useDisplayActions'
 import { usePresence } from '@/hooks/usePresence'
 import { useUiStore } from '@/stores/useUiStore'
@@ -20,6 +21,7 @@ export function UiLayer() {
   return (
     <>
       {phase === 'explore' && <CameraModeHud />}
+      <ToastStack />
       {splash.mounted && (
         <SplashScreen
           state={splash.state}

@@ -12,17 +12,31 @@ export type ScreenPhase = 'splash' | 'intro' | 'explore'
 /** Lựa chọn hiển thị lần gần nhất trên màn hình chào. */
 export type DisplayPreference = 'fullscreen' | 'windowed'
 
+/** Thông báo nhẹ, tự ẩn. `key` cho phép thay/xoá một thông báo theo chủ đề (vd. 'fullscreen'). */
+export interface Toast {
+  id: number
+  key?: string
+  message: string
+}
+
+let nextToastId = 1
+
 interface UiState {
   phase: ScreenPhase
   /** Ẩn toàn bộ giao diện (phím H): chỉ còn không gian 3D. */
   uiHidden: boolean
   /** Lựa chọn trên màn hình chào lần trước (lưu). Chỉ dùng để focus sẵn nút, không tự bật Fullscreen. */
   displayPreference: DisplayPreference | null
+  toasts: Toast[]
 
   setPhase: (phase: ScreenPhase) => void
   setUiHidden: (hidden: boolean) => void
   toggleUiHidden: () => void
   setDisplayPreference: (preference: DisplayPreference) => void
+  /** Hiện thông báo; cùng `key` thì thay thông báo cũ. */
+  notify: (message: string, key?: string) => void
+  dismissToast: (id: number) => void
+  dismissToastKey: (key: string) => void
 }
 
 /** Trạng thái giao diện (không phải mô phỏng). Chỉ các tuỳ chọn người dùng được lưu. */
@@ -32,11 +46,21 @@ export const useUiStore = create<UiState>()(
       phase: 'splash',
       uiHidden: false,
       displayPreference: null,
+      toasts: [],
 
       setPhase: (phase) => set({ phase }),
       setUiHidden: (uiHidden) => set({ uiHidden }),
       toggleUiHidden: () => set((s) => ({ uiHidden: !s.uiHidden })),
       setDisplayPreference: (displayPreference) => set({ displayPreference }),
+      notify: (message, key) =>
+        set((s) => ({
+          toasts: [
+            ...s.toasts.filter((t) => key === undefined || t.key !== key),
+            { id: nextToastId++, key, message },
+          ],
+        })),
+      dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
+      dismissToastKey: (key) => set((s) => ({ toasts: s.toasts.filter((t) => t.key !== key) })),
     }),
     {
       name: 'cosmos-ui',

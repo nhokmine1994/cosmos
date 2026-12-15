@@ -1,6 +1,7 @@
 import type { RootState } from '@react-three/fiber'
 import type { IUniform } from 'three'
-import { AdditiveBlending, NormalBlending, ShaderMaterial, type Texture } from 'three'
+import { ShaderMaterial, type Texture } from 'three'
+import { applyLayerBlending } from '@/engine/rendering'
 import fragmentShader from '../shaders/sprite.frag.glsl?raw'
 import vertexShader from '../shaders/sprite.vert.glsl?raw'
 import { logDepthUniforms } from './shaderChunks'
@@ -22,7 +23,7 @@ export interface SpriteMaterialOptions {
 }
 
 export function createSpriteMaterial(o: SpriteMaterialOptions): ShaderMaterial {
-  return new ShaderMaterial({
+  const material = new ShaderMaterial({
     vertexShader,
     fragmentShader,
     uniforms: {
@@ -37,10 +38,10 @@ export function createSpriteMaterial(o: SpriteMaterialOptions): ShaderMaterial {
       uFlattenY: { value: o.flattenY ?? 1 },
       uEdgeOnAlpha: { value: o.edgeOnAlpha ?? 1 },
     },
-    blending: o.additive ? AdditiveBlending : NormalBlending,
-    transparent: true,
-    depthWrite: false,
   })
+  // Vẽ vào LowResLayer: rgb cộng sáng, alpha = độ truyền qua (bụi).
+  applyLayerBlending(material)
+  return material
 }
 
 /** Cập nhật uniform phụ thuộc viewport mỗi frame (gọi trong useFrame). */

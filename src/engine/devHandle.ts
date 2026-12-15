@@ -1,5 +1,6 @@
 import type { RootState } from '@react-three/fiber'
 import { getCameraRig } from './camera/rigApi'
+import { renderFrame } from './rendering/frameRenderer'
 
 interface GpuStats {
   frames: number
@@ -81,8 +82,7 @@ async function measureGpu(gl: WebGL2RenderingContext, frames = 30): Promise<GpuS
 }
 
 async function benchmark(state: RootState, renders = 120, rounds = 3) {
-  const { gl: renderer, scene, camera } = state
-  const gl = renderer.getContext()
+  const gl = state.gl.getContext()
   const pixel = new Uint8Array(4)
   // readPixels buộc CPU chờ GPU xong mọi lệnh trước đó → đo được thời gian thực của cả lô.
   const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
@@ -90,7 +90,7 @@ async function benchmark(state: RootState, renders = 120, rounds = 3) {
   for (let r = 0; r < rounds; r++) {
     sync()
     const t0 = performance.now()
-    for (let i = 0; i < renders; i++) renderer.render(scene, camera)
+    for (let i = 0; i < renders; i++) renderFrame(state)
     sync()
     best = Math.min(best, (performance.now() - t0) / renders)
     await new Promise((res) => setTimeout(res, 0))

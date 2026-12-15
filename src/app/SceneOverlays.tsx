@@ -3,6 +3,7 @@ import { DEFAULT_GALAXY, GalacticGrid } from '@/features/galaxy'
 import { CATALOG, CatalogMarkers } from '@/features/objects'
 import { useAppStore } from '@/stores/useAppStore'
 import { useUiStore } from '@/stores/useUiStore'
+import { PointerSelection } from './PointerSelection'
 
 /**
  * Phần tử "giao diện trong không gian" (vẽ đè sau hậu kỳ): marker thiên thể, vòng chọn, lưới.
@@ -12,11 +13,14 @@ export function SceneOverlays() {
   const grid = useAppStore((s) => s.settings.layers.grid)
   const active = useUiStore((s) => s.phase === 'explore' && !s.uiHidden)
   return (
-    <OverlayLayer>
-      <group visible={grid && active}>
-        <GalacticGrid radius={DEFAULT_GALAXY.radius} />
-      </group>
-      <CatalogMarkers objects={CATALOG} />
-    </OverlayLayer>
+    <>
+      <PointerSelection />
+      <OverlayLayer>
+        <group visible={grid && active}>
+          <GalacticGrid radius={DEFAULT_GALAXY.radius} />
+        </group>
+        <CatalogMarkers objects={CATALOG} />
+      </OverlayLayer>
+    </>
   )
 }

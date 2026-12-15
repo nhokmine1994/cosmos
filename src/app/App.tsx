@@ -1,9 +1,12 @@
 import { CameraRig } from '@/engine/camera'
 import { AdaptiveQuality, QUALITY_PRESETS, useRenderQuality } from '@/engine/quality'
 import { RenderPipeline } from '@/engine/rendering'
+import { SimClockDriver } from '@/engine/time'
 import { SceneCanvas } from '@/engine/SceneCanvas'
 import { useMemo } from 'react'
 import { DEFAULT_GALAXY, Galaxy, STAR_COUNT_BY_QUALITY } from '@/features/galaxy'
+import { SUN_POSITION } from '@/features/objects'
+import { SolarSystem } from '@/features/solar-system'
 import { useAppStore } from '@/stores/useAppStore'
 import { SceneOverlays } from './SceneOverlays'
 import { UiLayer } from './UiLayer'
@@ -34,9 +37,15 @@ export default function App() {
   return (
     <>
       <SceneCanvas>
+        <SimClockDriver />
+        <SolarSystem />
         <Galaxy config={galaxy} showStars={showStars} showNebulae={showNebulae} />
         <SceneOverlays />
-        <CameraRig bounds={GALAXY_BOUNDS} maxDistance={MAX_CAMERA_DISTANCE} />
+        <CameraRig
+          bounds={GALAXY_BOUNDS}
+          maxDistance={MAX_CAMERA_DISTANCE}
+          systemOrigin={SUN_POSITION}
+        />
         <RenderPipeline bloom={bloom} />
         <AdaptiveQuality enabled={adaptiveQuality} baseScale={preset.resolutionScale} />
       </SceneCanvas>

@@ -39,14 +39,13 @@ export function focusObject(id: string) {
 }
 
 /** Đánh dấu / bỏ đánh dấu, có thông báo nhẹ. */
-export function toggleBookmark(id: string) {
-  const o = getCatalogObject(id)
-  if (!o) return
+export function toggleBookmark(id: string, name = getCatalogObject(id)?.name) {
+  if (!name) return
   const lib = useLibraryStore.getState()
   const wasBookmarked = lib.bookmarks.includes(id)
   lib.toggleBookmark(id)
   useUiStore
     .getState()
-    .notify(wasBookmarked ? `Đã bỏ đánh dấu ${o.name}` : `Đã đánh dấu ${o.name}`, 'bookmark')
+    .notify(wasBookmarked ? `Đã bỏ đánh dấu ${name}` : `Đã đánh dấu ${name}`, 'bookmark')
   useSelectionStore.getState().closeContextMenu()
 }

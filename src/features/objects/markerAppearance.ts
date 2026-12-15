@@ -1,17 +1,6 @@
 import type { CatalogKind } from '@/types/celestial'
 import { LY_PER_UNIT } from './coordinates'
 
-/** Hình dạng marker trong shader (khớp `marker.frag.glsl`). */
-export const MARKER_SHAPE = {
-  star: 0,
-  nebula: 1,
-  'black-hole': 2,
-  /** Vòng chọn quanh đối tượng đang chọn. */
-  selection: 3,
-  /** Vòng mờ khi rê chuột. */
-  hover: 4,
-} as const satisfies Record<CatalogKind | 'selection' | 'hover', number>
-
 export interface MarkerInput {
   kind: CatalogKind
   sizeLy: number

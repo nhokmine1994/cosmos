@@ -13,6 +13,7 @@ const LAYER_TEXT: { id: LayerId; label: string; hint: string }[] = [
     label: 'Lưới',
     hint: 'Lưới cực trên mặt phẳng thiên hà, mỗi vòng 5.000 năm ánh sáng.',
   },
+  { id: 'orbits', label: 'Quỹ đạo', hint: 'Quỹ đạo hành tinh và vệ tinh trong Hệ Mặt Trời.' },
 ]
 
 /** Ghép bảng Layers với store: tắt/bật có hiệu lực ngay ở frame kế tiếp. */

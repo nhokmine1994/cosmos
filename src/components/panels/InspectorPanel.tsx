@@ -22,6 +22,8 @@ interface InspectorPanelProps {
   onClose: () => void
   onFocus: () => void
   onToggleBookmark: () => void
+  /** Hành động riêng của đối tượng (vd. "Vào Hệ Mặt Trời"). */
+  extraAction?: { label: string; onClick: () => void }
 }
 
 const CLASS_STYLE: Record<DataClass, string> = {
@@ -70,7 +72,7 @@ export function InspectorPanel(p: InspectorPanelProps) {
 
       {!p.collapsed && (
         <div className="overflow-y-auto px-4 pb-4">
-          <div className="mb-3 flex gap-2">
+          <div className="mb-3 flex flex-wrap gap-2">
             <button type="button" onClick={p.onFocus} className={BUTTON}>
               <FocusIcon /> Focus <kbd className="text-white/40">F</kbd>
             </button>
@@ -83,6 +85,11 @@ export function InspectorPanel(p: InspectorPanelProps) {
               <BookmarkIcon filled={p.bookmarked} />
               {p.bookmarked ? 'Đã đánh dấu' : 'Đánh dấu'}
             </button>
+            {p.extraAction && (
+              <button type="button" onClick={p.extraAction.onClick} className={BUTTON}>
+                {p.extraAction.label}
+              </button>
+            )}
           </div>
 
           <dl className="divide-y divide-white/5">

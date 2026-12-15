@@ -5,6 +5,7 @@ import { getCameraRig } from '@/engine/camera'
 import { SplashScreen } from '@/components/overlays/SplashScreen'
 import { ToastStack } from '@/components/overlays/ToastStack'
 import { ObjectLabels } from '@/components/overlays/ObjectLabels'
+import { BODIES, systemLabels } from '@/features/solar-system'
 import { CATALOG, registerLabelElement } from '@/features/objects'
 import { useEffect } from 'react'
 import { FULLSCREEN_TOAST_KEY, useDisplayActions } from '@/hooks/useDisplayActions'
@@ -18,6 +19,8 @@ import { AppInspector } from './AppInspector'
 import { AppLayersPanel } from './AppLayersPanel'
 import { AppSearch } from './AppSearch'
 import { AppSettingsPanel } from './AppSettingsPanel'
+import { AppTimeline } from './AppTimeline'
+import { useAppStore } from '@/stores/useAppStore'
 import { AppToolbar } from './AppToolbar'
 
 /** Thời gian hiệu ứng thoát của màn hình chào (khớp `.cosmos-fade`). */
@@ -32,6 +35,7 @@ export function UiLayer() {
   const preferred = useUiStore((s) => s.displayPreference)
   const uiHidden = useUiStore((s) => s.uiHidden)
   const openPanel = useUiStore((s) => s.openPanel)
+  const inSystem = useAppStore((s) => s.viewMode === 'solar-system')
   const exploring = phase === 'explore' && !uiHidden
   const splash = usePresence(phase === 'splash', SPLASH_EXIT_MS)
   const { enterFullscreen, continueWindowed } = useDisplayActions()
@@ -49,6 +53,7 @@ export function UiLayer() {
     <>
       {/* Luôn gắn: vòng lặp frame tự ẩn nhãn khi chưa vào hoặc đang ẩn giao diện. */}
       <ObjectLabels items={CATALOG} register={registerLabelElement} />
+      <ObjectLabels items={BODIES} register={systemLabels.register} />
       {exploring && (
         <>
           <AppToolbar />
@@ -57,6 +62,7 @@ export function UiLayer() {
           {openPanel === 'search' && <AppSearch />}
           <AppInspector />
           <AppContextMenu />
+          {inSystem && <AppTimeline />}
           <CameraModeHud />
         </>
       )}

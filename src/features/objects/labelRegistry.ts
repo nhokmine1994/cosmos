@@ -1,18 +1,7 @@
-/**
- * Phần tử DOM của nhãn theo id đối tượng. Lớp nhãn (ngoài canvas) đăng ký phần tử; vòng lặp
- * frame (trong canvas) ghi vị trí trực tiếp vào style — không re-render React mỗi frame.
- */
-const elements = new Map<string, HTMLElement>()
+import { createElementRegistry } from '@/utils/elementRegistry'
 
-export function registerLabelElement(id: string, el: HTMLElement | null) {
-  if (el) elements.set(id, el)
-  else elements.delete(id)
-}
+/** Nhãn DOM của thiên thể trong danh mục. */
+export const catalogLabels = createElementRegistry()
 
-export function labelElement(id: string): HTMLElement | undefined {
-  return elements.get(id)
-}
-
-export function labelElements(): ReadonlyMap<string, HTMLElement> {
-  return elements
-}
+export const registerLabelElement = catalogLabels.register
+export const labelElements = catalogLabels.entries

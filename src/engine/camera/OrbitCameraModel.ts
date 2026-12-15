@@ -125,6 +125,23 @@ export class OrbitCameraModel {
     }
   }
 
+  /** Dời điểm nhìn theo vật đang bám (vd. hành tinh đang chuyển động), giữ nguyên góc và bán kính. */
+  translate(delta: Vector3) {
+    this.target.add(delta)
+    this.targetGoal.add(delta)
+  }
+
+  /** Nhân bán kính hiện tại và đích (vd. thiên thể đổi kích thước hiển thị) — không qua giới hạn. */
+  scaleRadius(k: number) {
+    this.radius *= k
+    this.radiusGoal *= k
+  }
+
+  /** Đặt bán kính đích (vd. giữ quán tính zoom khi đổi thang đo). */
+  setRadiusGoal(r: number) {
+    this.radiusGoal = this.clampRadius(r)
+  }
+
   /** Bán kính hợp lệ: không quá gần, và camera không vượt maxDistance tính từ tâm. */
   private clampRadius(r: number): number {
     const max = Math.max(this.limits.minRadius, this.limits.maxDistance - this.targetGoal.length())

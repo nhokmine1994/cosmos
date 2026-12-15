@@ -1,8 +1,10 @@
+import { focusAny } from '@/app/navigation'
 import { useCallback } from 'react'
 import { ContextMenu } from '@/components/overlays/ContextMenu'
-import { focusObject, getCatalogObject, toggleBookmark } from '@/features/objects'
+import { toggleBookmark } from '@/features/objects'
 import { useLibraryStore } from '@/stores/useLibraryStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
+import { objectName } from './objectInfo'
 
 /** Menu chuột phải trên một thiên thể: Focus, Xem chi tiết, Đánh dấu. */
 export function AppContextMenu() {
@@ -10,8 +12,9 @@ export function AppContextMenu() {
   const close = useSelectionStore((s) => s.closeContextMenu)
   const bookmarks = useLibraryStore((s) => s.bookmarks)
   const onClose = useCallback(() => close(), [close])
-  const object = menu ? getCatalogObject(menu.objectId) : undefined
-  if (!menu || !object) return null
+  const name = menu ? objectName(menu.objectId) : undefined
+  if (!menu || !name) return null
+  const object = { id: menu.objectId, name }
 
   return (
     <ContextMenu
@@ -26,7 +29,7 @@ export function AppContextMenu() {
           shortcut: 'F',
           onSelect: () => {
             close()
-            focusObject(object.id)
+            focusAny(object.id)
           },
         },
         {
@@ -42,7 +45,7 @@ export function AppContextMenu() {
         {
           id: 'bookmark',
           label: bookmarks.includes(object.id) ? 'Bỏ đánh dấu' : 'Đánh dấu',
-          onSelect: () => toggleBookmark(object.id),
+          onSelect: () => toggleBookmark(object.id, object.name),
         },
       ]}
     />

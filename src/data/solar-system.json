@@ -1,0 +1,633 @@
+{
+  "version": 1,
+  "note": "Phần tử quỹ đạo hành tinh: JPL \"Keplerian Elements for Approximate Positions of the Major Planets\" (E. M. Standish), bảng 1, hợp lệ 1800–2050, hệ hoàng đạo J2000. Hướng cực và kinh tuyến gốc: IAU WGCCRE (bỏ số hạng tuế sai). Mặt Trăng: phần tử trung bình (Meeus). Vệ tinh của Sao Mộc, Sao Thổ, Sao Thiên Vương, Sao Hải Vương: bán kính và chu kỳ quỹ đạo thật, pha trên quỹ đạo gần đúng (mô phỏng).",
+  "validFromYear": 1800,
+  "validToYear": 2050,
+  "sun": {
+    "id": "sun",
+    "name": "Mặt Trời",
+    "radiusKm": 695700,
+    "color": "#fff1c4",
+    "rotation": {
+      "poleRA": 286.13,
+      "poleDec": 63.87,
+      "w0": 84.176,
+      "wPerDay": 14.1844
+    }
+  },
+  "planets": [
+    {
+      "id": "mercury",
+      "name": "Sao Thuỷ",
+      "aliases": ["Mercury"],
+      "type": "Hành tinh đá",
+      "radiusKm": 2439.7,
+      "color": "#9c968f",
+      "texture": "mercury",
+      "rotation": {
+        "poleRA": 281.0103,
+        "poleDec": 61.4155,
+        "w0": 329.5988,
+        "wPerDay": 6.1385108
+      },
+      "description": "Hành tinh nhỏ nhất và gần Mặt Trời nhất. Một ngày Mặt Trời (176 ngày Trái Đất) dài gấp đôi năm của nó (88 ngày).",
+      "facts": [
+        {
+          "label": "Khối lượng",
+          "value": "0,0553 M⊕",
+          "class": "observed"
+        },
+        {
+          "label": "Chu kỳ tự quay",
+          "value": "58,6 ngày",
+          "class": "observed"
+        },
+        {
+          "label": "Độ nghiêng trục",
+          "value": "0,03°",
+          "class": "observed"
+        }
+      ],
+      "orbit": {
+        "j2000": {
+          "a": 0.38709927,
+          "e": 0.20563593,
+          "i": 7.00497902,
+          "L": 252.2503235,
+          "varpi": 77.45779628,
+          "node": 48.33076593
+        },
+        "perCentury": {
+          "a": 3.7e-7,
+          "e": 1.906e-5,
+          "i": -0.00594749,
+          "L": 149472.67411175,
+          "varpi": 0.16047689,
+          "node": -0.12534081
+        }
+      }
+    },
+    {
+      "id": "venus",
+      "name": "Sao Kim",
+      "aliases": ["Venus", "Sao Hôm", "Sao Mai"],
+      "type": "Hành tinh đá",
+      "radiusKm": 6051.8,
+      "color": "#e3c38b",
+      "texture": "venus",
+      "rotation": {
+        "poleRA": 272.76,
+        "poleDec": 67.16,
+        "w0": 160.2,
+        "wPerDay": -1.4813688
+      },
+      "description": "Bầu khí quyển CO₂ dày đặc gây hiệu ứng nhà kính mạnh nhất Hệ Mặt Trời (≈ 465 °C bề mặt). Tự quay ngược chiều, rất chậm.",
+      "facts": [
+        {
+          "label": "Khối lượng",
+          "value": "0,815 M⊕",
+          "class": "observed"
+        },
+        {
+          "label": "Chu kỳ tự quay",
+          "value": "243 ngày (ngược chiều)",
+          "class": "observed"
+        },
+        {
+          "label": "Độ nghiêng trục",
+          "value": "177,4°",
+          "class": "observed"
+        }
+      ],
+      "orbit": {
+        "j2000": {
+          "a": 0.72333566,
+          "e": 0.00677672,
+          "i": 3.39467605,
+          "L": 181.9790995,
+          "varpi": 131.60246718,
+          "node": 76.67984255
+        },
+        "perCentury": {
+          "a": 3.9e-6,
+          "e": -4.107e-5,
+          "i": -0.0007889,
+          "L": 58517.81538729,
+          "varpi": 0.00268329,
+          "node": -0.27769418
+        }
+      }
+    },
+    {
+      "id": "earth",
+      "name": "Trái Đất",
+      "aliases": ["Earth", "Địa Cầu"],
+      "type": "Hành tinh đá",
+      "radiusKm": 6371.0,
+      "color": "#4f7fbf",
+      "texture": "earth",
+      "atmosphere": true,
+      "rotation": {
+        "poleRA": 0.0,
+        "poleDec": 90.0,
+        "w0": 190.147,
+        "wPerDay": 360.9856235
+      },
+      "description": "Hành tinh duy nhất được biết có sự sống. 71% bề mặt là đại dương; trục nghiêng 23,4° tạo ra các mùa.",
+      "facts": [
+        {
+          "label": "Khối lượng",
+          "value": "5,97 × 10²⁴ kg",
+          "class": "observed"
+        },
+        {
+          "label": "Chu kỳ tự quay",
+          "value": "23 giờ 56 phút",
+          "class": "observed"
+        },
+        {
+          "label": "Độ nghiêng trục",
+          "value": "23,44°",
+          "class": "observed"
+        }
+      ],
+      "orbit": {
+        "j2000": {
+          "a": 1.00000261,
+          "e": 0.01671123,
+          "i": -1.531e-5,
+          "L": 100.46457166,
+          "varpi": 102.93768193,
+          "node": 0.0
+        },
+        "perCentury": {
+          "a": 5.62e-6,
+          "e": -4.392e-5,
+          "i": -0.01294668,
+          "L": 35999.37244981,
+          "varpi": 0.32327364,
+          "node": 0.0
+        }
+      }
+    },
+    {
+      "id": "mars",
+      "name": "Sao Hoả",
+      "aliases": ["Mars"],
+      "type": "Hành tinh đá",
+      "radiusKm": 3389.5,
+      "color": "#c1663f",
+      "texture": "mars",
+      "rotation": {
+        "poleRA": 317.68143,
+        "poleDec": 52.8865,
+        "w0": 176.63,
+        "wPerDay": 350.89198226
+      },
+      "description": "Hành tinh đỏ vì bụi oxit sắt. Có núi lửa Olympus Mons cao nhất Hệ Mặt Trời và hai vệ tinh nhỏ Phobos, Deimos.",
+      "facts": [
+        {
+          "label": "Khối lượng",
+          "value": "0,107 M⊕",
+          "class": "observed"
+        },
+        {
+          "label": "Chu kỳ tự quay",
+          "value": "24 giờ 37 phút",
+          "class": "observed"
+        },
+        {
+          "label": "Độ nghiêng trục",
+          "value": "25,19°",
+          "class": "observed"
+        }
+      ],
+      "orbit": {
+        "j2000": {
+          "a": 1.52371034,
+          "e": 0.0933941,
+          "i": 1.84969142,
+          "L": -4.55343205,
+          "varpi": -23.94362959,
+          "node": 49.55953891
+        },
+        "perCentury": {
+          "a": 1.847e-5,
+          "e": 7.882e-5,
+          "i": -0.00813131,
+          "L": 19140.30268499,
+          "varpi": 0.44441088,
+          "node": -0.29257343
+        }
+      }
+    },
+    {
+      "id": "jupiter",
+      "name": "Sao Mộc",
+      "aliases": ["Jupiter"],
+      "type": "Hành tinh khí khổng lồ",
+      "radiusKm": 69911,
+      "color": "#c9a27a",
+      "texture": "jupiter",
+      "rotation": {
+        "poleRA": 268.056595,
+        "poleDec": 64.495303,
+        "w0": 284.95,
+        "wPerDay": 870.536
+      },
+      "description": "Hành tinh lớn nhất, khối lượng gấp 2,5 lần mọi hành tinh khác cộng lại. Vết Đỏ Lớn là cơn bão tồn tại hàng trăm năm.",
+      "facts": [
+        {
+          "label": "Khối lượng",
+          "value": "317,8 M⊕",
+          "class": "observed"
+        },
+        {
+          "label": "Chu kỳ tự quay",
+          "value": "9 giờ 56 phút",
+          "class": "observed"
+        },
+        {
+          "label": "Độ nghiêng trục",
+          "value": "3,13°",
+          "class": "observed"
+        }
+      ],
+      "orbit": {
+        "j2000": {
+          "a": 5.202887,
+          "e": 0.04838624,
+          "i": 1.30439695,
+          "L": 34.39644051,
+          "varpi": 14.72847983,
+          "node": 100.47390909
+        },
+        "perCentury": {
+          "a": -0.00011607,
+          "e": -0.00013253,
+          "i": -0.00183714,
+          "L": 3034.74612775,
+          "varpi": 0.21252668,
+          "node": 0.20469106
+        }
+      }
+    },
+    {
+      "id": "saturn",
+      "name": "Sao Thổ",
+      "aliases": ["Saturn"],
+      "type": "Hành tinh khí khổng lồ",
+      "radiusKm": 58232,
+      "color": "#d9c08c",
+      "texture": "saturn",
+      "rings": {
+        "innerKm": 74500,
+        "outerKm": 140220
+      },
+      "rotation": {
+        "poleRA": 40.589,
+        "poleDec": 83.537,
+        "w0": 38.9,
+        "wPerDay": 810.7939024
+      },
+      "description": "Nổi bật với hệ vành băng đá rộng hơn 270.000 km nhưng chỉ dày khoảng chục mét đến 1 km. Mật độ trung bình nhỏ hơn nước.",
+      "facts": [
+        {
+          "label": "Khối lượng",
+          "value": "95,2 M⊕",
+          "class": "observed"
+        },
+        {
+          "label": "Chu kỳ tự quay",
+          "value": "10 giờ 39 phút",
+          "class": "observed"
+        },
+        {
+          "label": "Độ nghiêng trục",
+          "value": "26,73°",
+          "class": "observed"
+        }
+      ],
+      "orbit": {
+        "j2000": {
+          "a": 9.53667594,
+          "e": 0.05386179,
+          "i": 2.48599187,
+          "L": 49.95424423,
+          "varpi": 92.59887831,
+          "node": 113.66242448
+        },
+        "perCentury": {
+          "a": -0.0012506,
+          "e": -0.00050991,
+          "i": 0.00193609,
+          "L": 1222.49362201,
+          "varpi": -0.41897216,
+          "node": -0.28867794
+        }
+      }
+    },
+    {
+      "id": "uranus",
+      "name": "Sao Thiên Vương",
+      "aliases": ["Uranus"],
+      "type": "Hành tinh băng khổng lồ",
+      "radiusKm": 25362,
+      "color": "#9fd3dc",
+      "texture": "uranus",
+      "rotation": {
+        "poleRA": 257.311,
+        "poleDec": -15.175,
+        "w0": 203.81,
+        "wPerDay": -501.1600928
+      },
+      "description": "Trục quay nghiêng gần 98° nên \"lăn\" quanh Mặt Trời; mỗi cực có 42 năm ngày rồi 42 năm đêm.",
+      "facts": [
+        {
+          "label": "Khối lượng",
+          "value": "14,5 M⊕",
+          "class": "observed"
+        },
+        {
+          "label": "Chu kỳ tự quay",
+          "value": "17 giờ 14 phút (ngược chiều)",
+          "class": "observed"
+        },
+        {
+          "label": "Độ nghiêng trục",
+          "value": "97,77°",
+          "class": "observed"
+        }
+      ],
+      "orbit": {
+        "j2000": {
+          "a": 19.18916464,
+          "e": 0.04725744,
+          "i": 0.77263783,
+          "L": 313.23810451,
+          "varpi": 170.9542763,
+          "node": 74.01692503
+        },
+        "perCentury": {
+          "a": -0.00196176,
+          "e": -4.397e-5,
+          "i": -0.00242939,
+          "L": 428.48202785,
+          "varpi": 0.40805281,
+          "node": 0.04240589
+        }
+      }
+    },
+    {
+      "id": "neptune",
+      "name": "Sao Hải Vương",
+      "aliases": ["Neptune"],
+      "type": "Hành tinh băng khổng lồ",
+      "radiusKm": 24622,
+      "color": "#4f6fd6",
+      "texture": "neptune",
+      "rotation": {
+        "poleRA": 299.36,
+        "poleDec": 43.46,
+        "w0": 249.978,
+        "wPerDay": 541.1397757
+      },
+      "description": "Hành tinh xa nhất, được tìm ra năm 1846 nhờ tính toán trước khi quan sát. Gió mạnh nhất Hệ Mặt Trời, tới 2.100 km/h.",
+      "facts": [
+        {
+          "label": "Khối lượng",
+          "value": "17,1 M⊕",
+          "class": "observed"
+        },
+        {
+          "label": "Chu kỳ tự quay",
+          "value": "16 giờ 6 phút",
+          "class": "observed"
+        },
+        {
+          "label": "Độ nghiêng trục",
+          "value": "28,32°",
+          "class": "observed"
+        }
+      ],
+      "orbit": {
+        "j2000": {
+          "a": 30.06992276,
+          "e": 0.00859048,
+          "i": 1.77004347,
+          "L": -55.12002969,
+          "varpi": 44.96476227,
+          "node": 131.78422574
+        },
+        "perCentury": {
+          "a": 0.00026291,
+          "e": 5.105e-5,
+          "i": 0.00035372,
+          "L": 218.45945325,
+          "varpi": -0.32241464,
+          "node": -0.00508664
+        }
+      }
+    }
+  ],
+  "moons": [
+    {
+      "id": "moon",
+      "name": "Mặt Trăng",
+      "aliases": ["Moon", "Luna"],
+      "parent": "earth",
+      "radiusKm": 1737.4,
+      "color": "#c8c4bc",
+      "orbit": {
+        "frame": "ecliptic",
+        "aKm": 384400,
+        "e": 0.0549,
+        "i": 5.145,
+        "L0": 218.3165,
+        "ratePerDay": 13.17639648,
+        "node": 125.0445,
+        "nodeRatePerDay": -0.0529538,
+        "varpi": 83.3532,
+        "varpiRatePerDay": 0.1114041,
+        "phaseClass": "derived"
+      },
+      "description": "Vệ tinh tự nhiên duy nhất của Trái Đất, luôn quay một mặt về phía Trái Đất."
+    },
+    {
+      "id": "io",
+      "name": "Io",
+      "aliases": [],
+      "parent": "jupiter",
+      "radiusKm": 1821.6,
+      "color": "#d8c25a",
+      "orbit": {
+        "frame": "parentEquator",
+        "aKm": 421700,
+        "e": 0.0041,
+        "i": 0.04,
+        "L0": 106.07719,
+        "ratePerDay": 203.48895579,
+        "node": 0.0,
+        "nodeRatePerDay": 0.0,
+        "varpi": 0.0,
+        "varpiRatePerDay": 0.0,
+        "phaseClass": "simulated"
+      },
+      "description": "Thiên thể có núi lửa hoạt động mạnh nhất Hệ Mặt Trời."
+    },
+    {
+      "id": "europa",
+      "name": "Europa",
+      "aliases": [],
+      "parent": "jupiter",
+      "radiusKm": 1560.8,
+      "color": "#cdbfa6",
+      "orbit": {
+        "frame": "parentEquator",
+        "aKm": 671034,
+        "e": 0.0094,
+        "i": 0.47,
+        "L0": 175.73161,
+        "ratePerDay": 101.374724735,
+        "node": 0.0,
+        "nodeRatePerDay": 0.0,
+        "varpi": 0.0,
+        "varpiRatePerDay": 0.0,
+        "phaseClass": "simulated"
+      },
+      "description": "Lớp vỏ băng che một đại dương nước mặn — nơi đáng tìm sự sống."
+    },
+    {
+      "id": "ganymede",
+      "name": "Ganymede",
+      "aliases": [],
+      "parent": "jupiter",
+      "radiusKm": 2634.1,
+      "color": "#9d927f",
+      "orbit": {
+        "frame": "parentEquator",
+        "aKm": 1070412,
+        "e": 0.0013,
+        "i": 0.18,
+        "L0": 120.55883,
+        "ratePerDay": 50.317609207,
+        "node": 0.0,
+        "nodeRatePerDay": 0.0,
+        "varpi": 0.0,
+        "varpiRatePerDay": 0.0,
+        "phaseClass": "simulated"
+      },
+      "description": "Vệ tinh lớn nhất Hệ Mặt Trời, lớn hơn cả Sao Thuỷ."
+    },
+    {
+      "id": "callisto",
+      "name": "Callisto",
+      "aliases": [],
+      "parent": "jupiter",
+      "radiusKm": 2410.3,
+      "color": "#6f655a",
+      "orbit": {
+        "frame": "parentEquator",
+        "aKm": 1882709,
+        "e": 0.0074,
+        "i": 0.19,
+        "L0": 84.44459,
+        "ratePerDay": 21.571071177,
+        "node": 0.0,
+        "nodeRatePerDay": 0.0,
+        "varpi": 0.0,
+        "varpiRatePerDay": 0.0,
+        "phaseClass": "simulated"
+      },
+      "description": "Bề mặt cổ xưa dày đặc hố va chạm."
+    },
+    {
+      "id": "titan",
+      "name": "Titan",
+      "aliases": [],
+      "parent": "saturn",
+      "radiusKm": 2574.7,
+      "color": "#d6a75a",
+      "orbit": {
+        "frame": "parentEquator",
+        "aKm": 1221870,
+        "e": 0.0288,
+        "i": 0.35,
+        "L0": 0.0,
+        "ratePerDay": 22.5769768,
+        "node": 0.0,
+        "nodeRatePerDay": 0.0,
+        "varpi": 0.0,
+        "varpiRatePerDay": 0.0,
+        "phaseClass": "simulated"
+      },
+      "description": "Có khí quyển dày và hồ methane lỏng."
+    },
+    {
+      "id": "titania",
+      "name": "Titania",
+      "aliases": [],
+      "parent": "uranus",
+      "radiusKm": 788.4,
+      "color": "#a9a19a",
+      "orbit": {
+        "frame": "parentEquator",
+        "aKm": 435910,
+        "e": 0.0011,
+        "i": 0.08,
+        "L0": 0.0,
+        "ratePerDay": 41.3514316,
+        "node": 0.0,
+        "nodeRatePerDay": 0.0,
+        "varpi": 0.0,
+        "varpiRatePerDay": 0.0,
+        "phaseClass": "simulated"
+      },
+      "description": "Vệ tinh lớn nhất của Sao Thiên Vương."
+    },
+    {
+      "id": "oberon",
+      "name": "Oberon",
+      "aliases": [],
+      "parent": "uranus",
+      "radiusKm": 761.4,
+      "color": "#9a8f86",
+      "orbit": {
+        "frame": "parentEquator",
+        "aKm": 583520,
+        "e": 0.0014,
+        "i": 0.07,
+        "L0": 0.0,
+        "ratePerDay": 26.7394932,
+        "node": 0.0,
+        "nodeRatePerDay": 0.0,
+        "varpi": 0.0,
+        "varpiRatePerDay": 0.0,
+        "phaseClass": "simulated"
+      },
+      "description": "Vệ tinh xa nhất trong năm vệ tinh lớn của Sao Thiên Vương."
+    },
+    {
+      "id": "triton",
+      "name": "Triton",
+      "aliases": [],
+      "parent": "neptune",
+      "radiusKm": 1353.4,
+      "color": "#c9bfb6",
+      "orbit": {
+        "frame": "parentEquator",
+        "aKm": 354759,
+        "e": 1.6e-5,
+        "i": 156.885,
+        "L0": 0.0,
+        "ratePerDay": 61.2572637,
+        "node": 0.0,
+        "nodeRatePerDay": 0.0,
+        "varpi": 0.0,
+        "varpiRatePerDay": 0.0,
+        "phaseClass": "simulated"
+      },
+      "description": "Quay ngược chiều tự quay của Sao Hải Vương — có lẽ là thiên thể bị bắt giữ từ vành đai Kuiper."
+    }
+  ]
+}

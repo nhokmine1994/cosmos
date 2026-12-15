@@ -1,6 +1,6 @@
 import { createPortal, type RootState } from '@react-three/fiber'
 import { useEffect, useMemo, type ReactNode } from 'react'
-import { Scene } from 'three'
+import { Scene, type Camera } from 'three'
 import { registerOverlayPass } from './pipeline'
 
 /**
@@ -8,16 +8,22 @@ import { registerOverlayPass } from './pipeline'
  * Dùng cho phần tử kiểu "giao diện trong không gian": marker thiên thể, vòng chọn, lưới.
  * Depth được xoá trước → lớp này không bị cảnh chính che; các con tự quyết depthTest với nhau.
  */
-export function OverlayLayer({ children }: { children: ReactNode }) {
+interface OverlayLayerProps {
+  children: ReactNode
+  /** Camera riêng (vd. camera Hệ Mặt Trời); mặc định camera của canvas. */
+  camera?: Camera
+}
+
+export function OverlayLayer({ children, camera: ownCamera }: OverlayLayerProps) {
   const scene = useMemo(() => new Scene(), [])
   useEffect(
     () =>
       registerOverlayPass(({ gl, camera }: RootState) => {
         gl.setRenderTarget(null)
         gl.clear(false, true, false)
-        gl.render(scene, camera)
+        gl.render(scene, ownCamera ?? camera)
       }),
-    [scene],
+    [scene, ownCamera],
   )
   return <>{createPortal(children, scene)}</>
 }

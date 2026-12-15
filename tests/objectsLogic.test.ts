@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { getCatalogObject } from '@/features/objects/catalog'
 import { focusDistance, focusFlightSeconds, focusPose } from '@/features/objects/focus'
 import { formatLightYears } from '@/features/objects/format'
-import { labelDistance, layoutLabels } from '@/features/objects/labelLayout'
+import { labelDistance } from '@/features/objects/labelDistance'
+import { layoutLabels } from '@/utils/screen/labelLayout'
 import { markerAppearance, pickRadiusPx } from '@/features/objects/markerAppearance'
-import { pickCandidate } from '@/features/objects/picking'
+import { pickCandidate } from '@/utils/screen/picking'
 
 describe('picking', () => {
   const c = (id: string, x: number, y: number, depth = 1, radius = 10) => ({

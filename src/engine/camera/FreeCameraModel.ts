@@ -1,5 +1,5 @@
 import { Euler, Quaternion, Vector3, type Camera } from 'three'
-import { distanceToGalaxy } from './bounds'
+import { confineToSphere, distanceToGalaxy } from './bounds'
 import { CAMERA_CONFIG, DAMPING, type GalaxyBounds } from './cameraConfig'
 import { dampFactor } from './damping'
 import type { FrameInput } from './InputController'
@@ -40,9 +40,12 @@ export class FreeCameraModel {
   targetPitch = 0
 
   private readonly bounds: GalaxyBounds
+  /** Khoảng cách tối đa từ camera tới tâm thiên hà. */
+  private readonly maxDistance: number
 
-  constructor(bounds: GalaxyBounds) {
+  constructor(bounds: GalaxyBounds, maxDistance: number) {
     this.bounds = bounds
+    this.maxDistance = maxDistance
   }
 
   /** Lấy trạng thái từ camera hiện có (chuyển chế độ không bị giật). */
@@ -114,6 +117,9 @@ export class FreeCameraModel {
       .multiplyScalar(dampFactor(DAMPING.pendingMove * view.responsiveness, dt))
     this.position.add(_step)
     this.pendingMove.sub(_step)
+
+    // Không cho bay quá xa thiên hà.
+    confineToSphere(this.position, this.maxDistance, this.velocity, this.pendingMove)
 
     // Hướng nhìn tiến dần về hướng mục tiêu.
     const r = dampFactor(DAMPING.rotation * view.responsiveness, dt)

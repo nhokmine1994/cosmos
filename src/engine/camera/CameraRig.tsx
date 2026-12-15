@@ -27,7 +27,7 @@ export function CameraRig({ bounds, maxDistance }: CameraRigProps) {
   const camera = useThree((s) => s.camera)
   const domElement = useThree((s) => s.gl.domElement)
   const input = useMemo(() => new InputController(), [])
-  const free = useMemo(() => new FreeCameraModel(bounds), [bounds])
+  const free = useMemo(() => new FreeCameraModel(bounds, maxDistance), [bounds, maxDistance])
   const orbit = useMemo(
     () =>
       new OrbitCameraModel({

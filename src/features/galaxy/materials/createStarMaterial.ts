@@ -1,6 +1,7 @@
-import { AdditiveBlending, ShaderMaterial } from 'three'
+import { AdditiveBlending, ShaderMaterial, Vector2 } from 'three'
 import fragmentShader from '../shaders/stars.frag.glsl?raw'
 import vertexShader from '../shaders/stars.vert.glsl?raw'
+import { STAR_COLOR_RANGE, STAR_SIZE_RANGE } from './packStarAttributes'
 import { logDepthUniforms } from './shaderChunks'
 
 export interface StarMaterialOptions {
@@ -17,6 +18,7 @@ export function createStarMaterial(o: StarMaterialOptions): ShaderMaterial {
     fragmentShader,
     uniforms: {
       ...logDepthUniforms(),
+      uUnpack: { value: new Vector2(STAR_COLOR_RANGE, STAR_SIZE_RANGE) },
       uBaseSize: { value: o.baseSize },
       uSizeScale: { value: 1 },
       uMinSize: { value: o.minSize },

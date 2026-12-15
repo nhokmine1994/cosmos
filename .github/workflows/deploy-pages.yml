@@ -1,8 +1,13 @@
 name: Deploy to GitHub Pages
 
+# Một trang Pages chứa cả hai nhánh:
+#   main → /<tên-repo>/        (bản ổn định)
+#   dev  → /<tên-repo>/dev/    (bản thử trên máy khác)
+# Push lên main hoặc dev đều build lại CẢ HAI (Pages chỉ giữ một artifact mỗi lần deploy).
+# Nhánh phase-N không deploy.
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch:
 
 permissions:
@@ -17,21 +22,59 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      REPO_BASE: /${{ github.event.repository.name }}/
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: main
+      - name: Check whether dev exists
+        id: dev
+        run: |
+          if git -C main ls-remote --exit-code --heads origin dev > /dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Branch dev not found; deploying main only"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.dev.outputs.exists == 'true'
+        with:
+          ref: dev
+          path: dev
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run build
+          cache-dependency-path: '*/package-lock.json'
+
+      - name: Build main
+        working-directory: main
+        run: npm ci && npm run lint && npm run build
         env:
-          # Trang Pages của repo nằm dưới /<tên-repo>/
-          BASE_PATH: /${{ github.event.repository.name }}/
+          BASE_PATH: ${{ env.REPO_BASE }}
+
+      - name: Build dev
+        if: steps.dev.outputs.exists == 'true'
+        working-directory: dev
+        run: npm ci && npm run lint && npm run build
+        env:
+          BASE_PATH: ${{ env.REPO_BASE }}dev/
+
+      - name: Assemble site
+        run: |
+          mkdir -p site
+          cp -r main/dist/. site/
+          if [ -d dev/dist ]; then
+            mkdir -p site/dev
+            cp -r dev/dist/. site/dev/
+          fi
+          find site -maxdepth 2 -name index.html
+
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: site
 
   deploy:
     needs: build

@@ -25,9 +25,11 @@ npm run format       # Prettier
 | Con lăn                                   | Zoom                                         | Tiến / lùi theo hướng nhìn          |
 | Phím                                      | A/D xoay · Q/E nghiêng · W/S zoom · R về tâm | WASD bay · Q/E xuống/lên · Shift ×5 |
 
-**C** hoặc nút góc dưới trái để đổi Orbit ↔ Free. Bấm dưới 5 px được tính là click (dành cho chọn đối tượng sau này).
+**C** hoặc nút góc dưới trái để đổi Orbit ↔ Free. Bấm dưới 5 px được tính là click.
 
-**Giao diện:** **H** ẩn/hiện toàn bộ giao diện · **ESC** đóng bảng đang mở (khi đang Fullscreen, ESC của trình duyệt thoát Fullscreen trước). Toolbar bên trái: về toàn cảnh, Cài đặt (chất lượng Thấp/Trung bình/Cao, tự giảm chất lượng, giảm chuyển động), bật/thoát Fullscreen, ẩn giao diện, thu gọn toolbar.
+**Thiên thể:** click trái chọn (vòng chọn + Inspector bên phải) · double-click hoặc **F** bay tới (Focus, kết thúc ở Orbit quanh đối tượng) · click phải mở menu (Focus, Xem chi tiết, Đánh dấu) · click chỗ trống bỏ chọn. **/** hoặc **Ctrl+K** mở tìm kiếm (tên, tên tiếng Việt, mã danh mục, loại; không cần dấu, chịu gõ sai nhẹ; ↑/↓ Enter). Nhãn tên hiện khi lại gần, đối tượng nổi bật hiện từ xa hơn.
+
+**Giao diện:** **H** ẩn/hiện toàn bộ giao diện · **ESC** đóng lớp trên cùng: menu → bảng → bỏ chọn (khi đang Fullscreen, ESC của trình duyệt thoát Fullscreen trước). Toolbar bên trái: về toàn cảnh, Tìm kiếm, Lớp hiển thị (Sao, Tinh vân, Lỗ đen, Nhãn, Lưới, Khôi phục mặc định), Cài đặt (chất lượng Thấp/Trung bình/Cao, tự giảm chất lượng, giảm chuyển động), bật/thoát Fullscreen, ẩn giao diện, thu gọn toolbar.
 
 **Mở app:** màn hình chào → ENTER COSMOS (Fullscreen; trình duyệt từ chối thì chạy cửa sổ + thông báo) hoặc CONTINUE WINDOWED → camera bay vào (BỎ QUA, hoặc kéo/lăn/bấm phím để cầm lái ngay). Không bao giờ tự bật Fullscreen nếu người dùng chưa bấm.
 
@@ -35,18 +37,20 @@ npm run format       # Prettier
 
 ```
 src/
-  app/         App gốc; UiLayer/AppToolbar/AppSettingsPanel ghép UI với store và engine
-  components/  UI chỉ hiển thị: toolbar/ · panels/ · controls/ · overlays/ (màn hình chào, thông báo)
+  app/         App gốc; UiLayer, AppToolbar, App*Panel/AppInspector/AppSearch… ghép UI với store và engine
+  components/  UI chỉ hiển thị: toolbar/ · panels/ (Settings, Layers, Inspector) · search/ · controls/ · overlays/ (màn hình chào, thông báo, nhãn, menu chuột phải)
   hooks/       Hook React dùng chung (usePresence, useFullscreenState, useUiShortcuts…)
   services/    Bọc API trình duyệt, không React (fullscreen.ts)
   engine/      Canvas, render loop, công cụ hiệu năng (DevPerf, devHandle)
     camera/    Điều khiển camera: logic thuần (Input, Free/Orbit model, CameraFlight, damping, bounds) + CameraRig (R3F)
-    rendering/ RenderPipeline (sở hữu frame), LowResLayer, bloom/ (BloomEffect + shader)
+    rendering/ RenderPipeline (sở hữu frame), LowResLayer, OverlayLayer (vẽ đè sau hậu kỳ), bloom/
     quality/   Bộ cài đặt Thấp/Trung bình/Cao + chất lượng thích ứng
   features/    Mỗi tính năng một thư mục
-    galaxy/    generation/ (hàm thuần sinh dữ liệu) · materials/ · shaders/ (GLSL) · components/ (R3F)
-  stores/      Zustand: useAppStore (mô phỏng + cài đặt), useUiStore (giai đoạn màn hình, ẩn UI, toolbar, thông báo)
-  data/        Dữ liệu thiên văn tĩnh
+    galaxy/    generation/ (hàm thuần sinh dữ liệu) · materials/ · shaders/ (GLSL) · components/ (R3F, cả lưới)
+    objects/   Danh mục thiên thể: toạ độ, tìm kiếm, chọn, focus, bố trí nhãn (thuần) · MarkerField · components/
+  stores/      Zustand: useAppStore (mô phỏng + cài đặt + lớp), useUiStore (giai đoạn, ẩn UI, bảng, thông báo),
+               useSelectionStore (chọn, rê chuột, menu), useLibraryStore (đánh dấu, lịch sử tìm kiếm — lưu)
+  data/        Dữ liệu thiên văn tĩnh (celestial-objects.json: 27 đối tượng, mỗi thông số có nguồn Quan sát/Suy ra/Mô phỏng)
   types/       Kiểu dùng chung
   utils/       Hàm tiện ích thuần
 tests/         Unit test (Vitest)
@@ -90,7 +94,6 @@ Ghi lại trong lúc làm, chưa làm:
 - Bloom nhẹ cho lõi và sao sáng (đo chi phí trên GPU tích hợp trước).
 - Thiên hà xa, Mây Magellan trong lớp nền.
 - Floating origin / toạ độ tương đối camera khi xuống tầng hệ Mặt Trời (float32 không đủ ở thang đó).
-- "Bay tới đối tượng" qua `rigApi`; click dưới ngưỡng kéo → chọn đối tượng (`InputController.onClick` đã có sẵn).
 - Cảm ứng: pinch zoom, kéo 2 ngón để pan.
 - Lưu chế độ camera vào settings.
 - Toolbar: chế độ mở rộng có tên chức năng (spec §5.1); nhóm Search/Create/Layers/Effects khi có tính năng.
@@ -99,3 +102,8 @@ Ghi lại trong lúc làm, chưa làm:
 - Bloom chưa lấy nguồn từ lớp sprite mềm (tinh vân): thêm nếu muốn tinh vân toả sáng.
 - Bật/tắt từng nhóm hiệu ứng (spec §6.3): Bloom, Nebula, Dust…
 - Cinematic Mode: hành trình camera tự động nhiều điểm, dùng lại `CameraFlight`.
+- Tooltip xem nhanh khi rê chuột lên marker (tên + loại), trước khi click.
+- Danh mục lớn hơn (Hipparcos sáng nhất, Messier) nạp lười theo vùng; tìm kiếm khi đó chuyển sang Web Worker.
+- Tìm theo chòm sao ("Orion" → các sao của chòm), lọc kết quả theo loại.
+- Nhãn tránh vùng Inspector/toolbar (hiện có thể nằm dưới bảng).
+- Ảnh thật / liên kết nguồn (NASA, ESA) trong Inspector khi có mạng.

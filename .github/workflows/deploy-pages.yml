@@ -51,14 +51,14 @@ jobs:
 
       - name: Build main
         working-directory: main
-        run: npm ci && npm run lint && npm run build
+        run: npm ci && npm run lint && npm run test --if-present && npm run build
         env:
           BASE_PATH: ${{ env.REPO_BASE }}
 
       - name: Build dev
         if: steps.dev.outputs.exists == 'true'
         working-directory: dev
-        run: npm ci && npm run lint && npm run build
+        run: npm ci && npm run lint && npm run test --if-present && npm run build
         env:
           BASE_PATH: ${{ env.REPO_BASE }}dev/
 

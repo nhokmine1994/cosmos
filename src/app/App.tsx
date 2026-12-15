@@ -1,5 +1,6 @@
 import { CameraRig } from '@/engine/camera'
-import { AdaptiveQuality } from '@/engine/quality'
+import { AdaptiveQuality, QUALITY_PRESETS, useRenderQuality } from '@/engine/quality'
+import { RenderPipeline } from '@/engine/rendering'
 import { SceneCanvas } from '@/engine/SceneCanvas'
 import { useMemo } from 'react'
 import { DEFAULT_GALAXY, Galaxy, STAR_COUNT_BY_QUALITY } from '@/features/galaxy'
@@ -22,13 +23,18 @@ export default function App() {
     () => ({ ...DEFAULT_GALAXY, starCount: STAR_COUNT_BY_QUALITY[quality] }),
     [quality],
   )
+  const preset = QUALITY_PRESETS[quality]
+  // Chất lượng thích ứng ở bậc "reduced" (GPU quá tải kéo dài) thì bỏ bloom trước.
+  const reduced = useRenderQuality((s) => s.step.detail === 'reduced')
+  const bloom = reduced ? null : preset.bloom
 
   return (
     <>
       <SceneCanvas>
         <Galaxy config={galaxy} />
         <CameraRig bounds={GALAXY_BOUNDS} maxDistance={MAX_CAMERA_DISTANCE} />
-        <AdaptiveQuality enabled={adaptiveQuality} />
+        <RenderPipeline bloom={bloom} />
+        <AdaptiveQuality enabled={adaptiveQuality} baseScale={preset.resolutionScale} />
       </SceneCanvas>
       <UiLayer />
     </>

@@ -1,3 +1,5 @@
+export type { BloomSettings } from './bloom/BloomEffect'
 export { renderFrame } from './frameRenderer'
 export { applyLayerBlending } from './layerBlending'
 export { LowResLayer } from './LowResLayer'
+export { RenderPipeline } from './RenderPipeline'

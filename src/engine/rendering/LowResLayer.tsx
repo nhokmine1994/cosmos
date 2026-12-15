@@ -1,4 +1,4 @@
-import { createPortal, useFrame, useThree, type RootState } from '@react-three/fiber'
+import { createPortal, useThree, type RootState } from '@react-three/fiber'
 import { useEffect, useMemo, type ReactNode } from 'react'
 import {
   BufferAttribute,
@@ -14,7 +14,7 @@ import {
   SrcAlphaFactor,
   WebGLRenderTarget,
 } from 'three'
-import { setFrameRenderer } from './frameRenderer'
+import { registerPipelineLayer } from './pipeline'
 
 interface LowResLayerProps {
   /** Tỉ lệ độ phân giải so với canvas (0.5 = 1/4 số pixel). */
@@ -95,27 +95,23 @@ export function LowResLayer({ scale, children }: LowResLayerProps) {
     target.setSize(w, h)
   }, [size, dpr, scale, target])
 
-  const render = useMemo(
+  // Một lớp của RenderPipeline: vẽ lớp con vào target nhỏ trước, ghép sau cảnh chính.
+  useEffect(
     () =>
-      ({ gl, scene, camera }: RootState) => {
-        gl.setRenderTarget(target)
-        gl.setClearColor(0x000000, 1) // rgb = 0 ánh sáng, a = 1 truyền qua hoàn toàn
-        gl.clear(true, false, false)
-        gl.render(layerScene, camera)
-        gl.setRenderTarget(null)
-        gl.render(scene, camera)
-        const autoClear = gl.autoClear
-        gl.autoClear = false
-        gl.render(composite.scene, composite.camera)
-        gl.autoClear = autoClear
-      },
+      registerPipelineLayer({
+        prepare: ({ gl, camera }: RootState) => {
+          gl.setRenderTarget(target)
+          gl.setClearColor(0x000000, 1) // rgb = 0 ánh sáng, a = 1 truyền qua hoàn toàn
+          gl.clear(true, false, false)
+          gl.render(layerScene, camera)
+        },
+        composite: ({ gl }: RootState) => {
+          gl.render(composite.scene, composite.camera)
+        },
+        overlay: target.texture,
+      }),
     [target, layerScene, composite],
   )
-
-  useEffect(() => {
-    setFrameRenderer(render)
-    return () => setFrameRenderer(null)
-  }, [render])
 
   useEffect(
     () => () => {
@@ -125,9 +121,6 @@ export function LowResLayer({ scale, children }: LowResLayerProps) {
     },
     [target, composite],
   )
-
-  // Ưu tiên 1: R3F ngừng tự render, frame do pipeline này vẽ.
-  useFrame(render, 1)
 
   return <>{createPortal(children, layerScene)}</>
 }

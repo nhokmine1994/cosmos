@@ -8,6 +8,8 @@ import { useRenderQuality } from './renderQualityStore'
 
 interface AdaptiveQualityProps {
   enabled: boolean
+  /** Độ phân giải của bộ cài đặt người dùng chọn; bậc thích ứng nhân thêm vào. */
+  baseScale: number
 }
 
 function baseDpr() {
@@ -16,7 +18,7 @@ function baseDpr() {
 }
 
 /** Nối controller vào vòng render: đo khoảng frame, đổi DPR và báo bậc cho cảnh qua store. */
-export function AdaptiveQuality({ enabled }: AdaptiveQualityProps) {
+export function AdaptiveQuality({ enabled, baseScale }: AdaptiveQualityProps) {
   const setDpr = useThree((s) => s.setDpr)
   const controller = useMemo(() => new AdaptiveQualityController(), [])
   const setLevel = useRenderQuality((s) => s.setLevel)
@@ -26,10 +28,10 @@ export function AdaptiveQuality({ enabled }: AdaptiveQualityProps) {
 
   const apply = useMemo(
     () => (level: number) => {
-      setDpr(baseDpr() * QUALITY_STEPS[level].resolutionScale)
+      setDpr(baseDpr() * baseScale * QUALITY_STEPS[level].resolutionScale)
       setLevel(level)
     },
-    [setDpr, setLevel],
+    [setDpr, setLevel, baseScale],
   )
 
   useEffect(() => {

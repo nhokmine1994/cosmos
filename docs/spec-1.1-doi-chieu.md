@@ -4,7 +4,7 @@ Spec: [COSMOS_spec_1.1.md](COSMOS_spec_1.1.md). Đối chiếu ở commit `3325b
 
 ## 1. Lộ trình (§11) lệch số phase
 
-Spec gộp vào **Phase 1** cả "Tạo giao diện chính" và "Màn hình chào và Fullscreen". Dự án làm Phase 1 = thiên hà + camera, nên **Phase 2 của dự án = phần còn lại của Phase 1 trong spec**. Từ đây số phase của dự án đi sau spec một bậc: "Interaction System" (Phase 2 của spec) sẽ là Phase 3 của dự án. → **Cần Hau chốt** đánh số theo spec hay theo dự án.
+Spec gộp vào **Phase 1** cả "Tạo giao diện chính" và "Màn hình chào và Fullscreen". Dự án làm Phase 1 = thiên hà + camera, nên **Phase 2 của dự án = phần còn lại của Phase 1 trong spec**. Từ đây số phase của dự án đi sau spec một bậc: "Interaction System" (Phase 2 của spec) sẽ là Phase 3 của dự án. → **Hau đã chốt (15/12):** đánh số theo kế hoạch của dự án (Phase 3 = thiên thể, Phase 4 = hệ Mặt Trời + timeline, Phase 5 = lưu), không theo §11.
 
 ## 2. Cấu trúc thư mục (§10)
 

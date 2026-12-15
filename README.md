@@ -12,6 +12,7 @@ npm run dev          # http://localhost:5173 (có bảng FPS r3f-perf góc trên
 npm run build        # bản production vào dist/
 npm run preview      # xem thử bản build
 npm run lint         # ESLint
+npm test             # Vitest (tests/)
 npm run format       # Prettier
 ```
 
@@ -26,20 +27,30 @@ npm run format       # Prettier
 
 **C** hoặc nút góc dưới trái để đổi Orbit ↔ Free. Bấm dưới 5 px được tính là click (dành cho chọn đối tượng sau này).
 
+**Giao diện:** **H** ẩn/hiện toàn bộ giao diện · **ESC** đóng bảng đang mở (khi đang Fullscreen, ESC của trình duyệt thoát Fullscreen trước). Toolbar bên trái: về toàn cảnh, Cài đặt (chất lượng Thấp/Trung bình/Cao, tự giảm chất lượng, giảm chuyển động), bật/thoát Fullscreen, ẩn giao diện, thu gọn toolbar.
+
+**Mở app:** màn hình chào → ENTER COSMOS (Fullscreen; trình duyệt từ chối thì chạy cửa sổ + thông báo) hoặc CONTINUE WINDOWED → camera bay vào (BỎ QUA, hoặc kéo/lăn/bấm phím để cầm lái ngay). Không bao giờ tự bật Fullscreen nếu người dùng chưa bấm.
+
 ## Cấu trúc
 
 ```
 src/
-  app/         App gốc, layout toàn cục
-  components/  UI dùng chung (hud/: lớp giao diện đè lên canvas)
+  app/         App gốc; UiLayer/AppToolbar/AppSettingsPanel ghép UI với store và engine
+  components/  UI chỉ hiển thị: toolbar/ · panels/ · controls/ · overlays/ (màn hình chào, thông báo)
+  hooks/       Hook React dùng chung (usePresence, useFullscreenState, useUiShortcuts…)
+  services/    Bọc API trình duyệt, không React (fullscreen.ts)
   engine/      Canvas, render loop, công cụ hiệu năng (DevPerf, devHandle)
-    camera/    Điều khiển camera: logic thuần (Input, Free/Orbit model, damping, bounds) + CameraRig (R3F)
+    camera/    Điều khiển camera: logic thuần (Input, Free/Orbit model, CameraFlight, damping, bounds) + CameraRig (R3F)
+    rendering/ RenderPipeline (sở hữu frame), LowResLayer, bloom/ (BloomEffect + shader)
+    quality/   Bộ cài đặt Thấp/Trung bình/Cao + chất lượng thích ứng
   features/    Mỗi tính năng một thư mục
     galaxy/    generation/ (hàm thuần sinh dữ liệu) · materials/ · shaders/ (GLSL) · components/ (R3F)
-  stores/      Zustand store (useAppStore)
+  stores/      Zustand: useAppStore (mô phỏng + cài đặt), useUiStore (giai đoạn màn hình, ẩn UI, toolbar, thông báo)
   data/        Dữ liệu thiên văn tĩnh
   types/       Kiểu dùng chung
   utils/       Hàm tiện ích thuần
+tests/         Unit test (Vitest)
+docs/          Spec 1.1, đối chiếu spec, tóm tắt từng phase
 ```
 
 Import tuyệt đối qua alias `@/` → `src/`.
@@ -51,6 +62,7 @@ Ngoài bảng r3f-perf, console có `window.__cosmos`:
 - `__cosmos.view([x, y, z], [tx, ty, tz])` — đặt camera.
 - `await __cosmos.benchmark()` — render liên tiếp 120 frame, đồng bộ bằng `readPixels`, trả về ms/frame (GPU-bound). Dùng cái này khi tab chạy nền / bị bóp rAF, vì FPS đo bằng rAF lúc đó vô nghĩa.
 - `await __cosmos.measureGpu()` — thời gian GPU từng frame bằng timer query (không tin được trên ANGLE/D3D11 khi GPU quá tải).
+- `__cosmos.settings({ quality: 'low' })` — đọc/ghi cài đặt của app đang chạy.
 - `__cosmos.quality()` — bậc chất lượng thích ứng hiện tại, FPS, chi phí frame đo gần nhất; `__cosmos.forceQuality(0…4)` ép bậc, `forceQuality(null)` trả về tự động.
 
 Lưu ý: `import('/src/...')` từ console tạo ra bản module _khác_ với bản app đang chạy (vd. một store Zustand riêng) — chỉ dùng cách đó cho hàm thuần.
@@ -81,3 +93,9 @@ Ghi lại trong lúc làm, chưa làm:
 - "Bay tới đối tượng" qua `rigApi`; click dưới ngưỡng kéo → chọn đối tượng (`InputController.onClick` đã có sẵn).
 - Cảm ứng: pinch zoom, kéo 2 ngón để pan.
 - Lưu chế độ camera vào settings.
+- Toolbar: chế độ mở rộng có tên chức năng (spec §5.1); nhóm Search/Create/Layers/Effects khi có tính năng.
+- Thiết bị cảm ứng không có phím H: cần cử chỉ (vd. chạm 3 ngón) để hiện lại giao diện đã ẩn.
+- Keyboard Lock API (Chrome) để ESC trong Fullscreen đóng bảng thay vì thoát Fullscreen.
+- Bloom chưa lấy nguồn từ lớp sprite mềm (tinh vân): thêm nếu muốn tinh vân toả sáng.
+- Bật/tắt từng nhóm hiệu ứng (spec §6.3): Bloom, Nebula, Dust…
+- Cinematic Mode: hành trình camera tự động nhiều điểm, dùng lại `CameraFlight`.

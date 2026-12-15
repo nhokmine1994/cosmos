@@ -1,4 +1,5 @@
 # COSMOS – INTERACTIVE GALAXY SIMULATOR
+
 ## PRODUCT REQUIREMENTS & UI/UX SPECIFICATION
 
 **Phiên bản:** 1.1  
@@ -6,7 +7,7 @@
 **Loại sản phẩm:** Interactive 3D Galaxy Exploration & Simulation  
 **Nền tảng:** Web Application  
 **Ưu tiên:** Desktop  
-**Ngôn ngữ:** Tiếng Việt / English  
+**Ngôn ngữ:** Tiếng Việt / English
 
 ---
 
@@ -189,16 +190,16 @@ Yêu cầu:
 
 Hỗ trợ:
 
-| Thao tác | Chức năng |
-|---|---|
-| Chuột trái | Xoay góc nhìn |
-| Chuột phải | Di chuyển không gian quan sát |
-| Con lăn | Zoom |
-| WASD | Di chuyển |
-| Q / E | Di chuyển theo trục đứng |
-| Shift | Tăng tốc |
-| F | Tập trung đối tượng |
-| ESC | Đóng bảng hoặc thoát thao tác hiện tại |
+| Thao tác   | Chức năng                              |
+| ---------- | -------------------------------------- |
+| Chuột trái | Xoay góc nhìn                          |
+| Chuột phải | Di chuyển không gian quan sát          |
+| Con lăn    | Zoom                                   |
+| WASD       | Di chuyển                              |
+| Q / E      | Di chuyển theo trục đứng               |
+| Shift      | Tăng tốc                               |
+| F          | Tập trung đối tượng                    |
+| ESC        | Đóng bảng hoặc thoát thao tác hiện tại |
 
 Cho phép tùy chỉnh phím điều khiển trong Settings.
 

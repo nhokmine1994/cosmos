@@ -26,7 +26,7 @@ Kết quả thật trên Dell Latitude 5420 (Iris Xe/UHD): **40–50 FPS** ở 1
 
 Tổng: tệ nhất (trong nhánh) **1,13 → 0,74 ms** (−35 %), toàn cảnh 0,86 → 0,65 ms (−25 %) trước khi tính tới chất lượng thích ứng. Ước lượng cho máy Dell (đang ~20–25 ms/frame): còn ~13–16 ms → sát 60 FPS; phần thiếu do chất lượng thích ứng bù (bậc 1 = 72 % số pixel, bậc 2 = 56 %).
 
-**Chưa kiểm được trên Iris Xe thật** (máy dev là GTX 1060) — cần chạy bản `/cosmos/dev/` trên máy Dell để xác nhận.
+**Đã xác nhận ngày 15/12/2026:** Hau chạy bản `/cosmos/dev/` trên Dell Latitude 5420 (Iris Xe) — khoá 60 FPS.
 
 Ghi chú thiết kế chất lượng thích ứng:
 
@@ -80,7 +80,7 @@ Ranh giới: `generation/` và `engine/camera/*Model.ts` không biết React; co
 
 ## Việc còn dở
 
-- Đo trên máy GPU tích hợp thật bản `/cosmos/dev/` (tiêu chí 60 FPS mới chỉ được ước lượng, xem mục tối ưu ở trên).
+- ~~Đo trên máy GPU tích hợp thật~~ — đã đạt 60 FPS trên Dell 5420 (Iris Xe), 15/12/2026.
 - `LowResLayer` không có depth: khi có vật đặc (hành tinh…) lớp mềm sẽ vẽ đè lên — cần depth thu nhỏ.
 - Dự án chưa có test runner; các kiểm chứng (độc lập FPS, giới hạn, ngưỡng kéo, zoom đơn điệu) chạy bằng script trong console. Nên chuyển thành unit test (Vitest) cho `engine/camera` và `generation/`.
 - Chưa hỗ trợ cảm ứng.

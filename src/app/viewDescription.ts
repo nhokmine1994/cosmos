@@ -6,6 +6,8 @@ import { objectName } from './objectInfo'
 const LY_PER_UNIT = 100
 /** Điểm nhìn cách một thiên thể dưới khoảng này (đv) thì coi là đang nhìn nó. */
 const NEAR_OBJECT_UNITS = 0.02
+/** Camera xa điểm nhìn hơn 10.000 ly → góc nhìn toàn cảnh, không "quanh" thiên thể nào. */
+const OVERVIEW_UNITS = 100
 
 const dist = (a: readonly number[], b: readonly number[]) =>
   Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
@@ -23,9 +25,9 @@ function galaxySubject(view: Extract<CameraView, { scale: 'galaxy' }>): string |
 /** Tên gợi ý cho góc nhìn mới. */
 export function suggestViewName(view: CameraView): string {
   if (view.scale === 'system') return `Quanh ${objectName(view.anchor) ?? view.anchor}`
+  if (dist(view.position, view.target) > OVERVIEW_UNITS) return 'Toàn cảnh thiên hà'
   const subject = galaxySubject(view)
-  if (subject) return `Quanh ${subject}`
-  return dist(view.position, [0, 0, 0]) > 300 ? 'Toàn cảnh thiên hà' : 'Góc nhìn thiên hà'
+  return subject ? `Quanh ${subject}` : 'Góc nhìn thiên hà'
 }
 
 /** Mô tả ngắn: nơi, kèm thời điểm (góc nhìn trong hệ phụ thuộc ngày). */

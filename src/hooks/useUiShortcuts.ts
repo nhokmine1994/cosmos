@@ -6,7 +6,7 @@ function isTyping(e: KeyboardEvent): boolean {
   return !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
 }
 
-/** Phím tắt giao diện (không phải camera): H ẩn/hiện toàn bộ UI. */
+/** Phím tắt giao diện (không phải camera): H ẩn/hiện toàn bộ UI, ESC đóng bảng đang mở. */
 export function useUiShortcuts() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -14,6 +14,7 @@ export function useUiShortcuts() {
       const ui = useUiStore.getState()
       if (ui.phase === 'splash') return
       if (e.code === 'KeyH') ui.toggleUiHidden()
+      else if (e.code === 'Escape' && ui.openPanel) ui.closePanel()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)

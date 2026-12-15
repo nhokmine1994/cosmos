@@ -8,6 +8,7 @@ import { useFullscreenState } from '@/hooks/useFullscreenState'
 import { usePresence } from '@/hooks/usePresence'
 import { useUiShortcuts } from '@/hooks/useUiShortcuts'
 import { useUiStore } from '@/stores/useUiStore'
+import { AppSettingsPanel } from './AppSettingsPanel'
 import { AppToolbar } from './AppToolbar'
 
 /** Thời gian hiệu ứng thoát của màn hình chào (khớp `.cosmos-fade`). */
@@ -21,6 +22,7 @@ export function UiLayer() {
   const phase = useUiStore((s) => s.phase)
   const preferred = useUiStore((s) => s.displayPreference)
   const uiHidden = useUiStore((s) => s.uiHidden)
+  const openPanel = useUiStore((s) => s.openPanel)
   const exploring = phase === 'explore' && !uiHidden
   const splash = usePresence(phase === 'splash', SPLASH_EXIT_MS)
   const { enterFullscreen, continueWindowed } = useDisplayActions()
@@ -38,6 +40,7 @@ export function UiLayer() {
       {exploring && (
         <>
           <AppToolbar />
+          {openPanel === 'settings' && <AppSettingsPanel />}
           <CameraModeHud />
         </>
       )}

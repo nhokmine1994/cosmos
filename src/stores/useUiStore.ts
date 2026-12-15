@@ -21,6 +21,9 @@ export interface Toast {
 
 let nextToastId = 1
 
+/** Bảng nổi đang mở (mỗi lúc một bảng). */
+export type PanelId = 'settings'
+
 interface UiState {
   phase: ScreenPhase
   /** Ẩn toàn bộ giao diện (phím H): chỉ còn không gian 3D. */
@@ -30,6 +33,7 @@ interface UiState {
   toasts: Toast[]
   /** Toolbar thu gọn thành tab nhỏ (lưu). */
   toolbarCollapsed: boolean
+  openPanel: PanelId | null
 
   setPhase: (phase: ScreenPhase) => void
   setUiHidden: (hidden: boolean) => void
@@ -40,6 +44,8 @@ interface UiState {
   dismissToast: (id: number) => void
   dismissToastKey: (key: string) => void
   setToolbarCollapsed: (collapsed: boolean) => void
+  togglePanel: (panel: PanelId) => void
+  closePanel: () => void
 }
 
 /** Trạng thái giao diện (không phải mô phỏng). Chỉ các tuỳ chọn người dùng được lưu. */
@@ -51,6 +57,7 @@ export const useUiStore = create<UiState>()(
       displayPreference: null,
       toasts: [],
       toolbarCollapsed: false,
+      openPanel: null,
 
       setPhase: (phase) => set({ phase }),
       setUiHidden: (uiHidden) => set({ uiHidden }),
@@ -65,6 +72,8 @@ export const useUiStore = create<UiState>()(
         })),
       dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
       setToolbarCollapsed: (toolbarCollapsed) => set({ toolbarCollapsed }),
+      togglePanel: (panel) => set((s) => ({ openPanel: s.openPanel === panel ? null : panel })),
+      closePanel: () => set({ openPanel: null }),
       dismissToastKey: (key) => set((s) => ({ toasts: s.toasts.filter((t) => t.key !== key) })),
     }),
     {

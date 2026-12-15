@@ -1,7 +1,9 @@
 import { CameraModeHud } from '@/components/controls/CameraModeHud'
 import { SplashScreen } from '@/components/overlays/SplashScreen'
 import { ToastStack } from '@/components/overlays/ToastStack'
-import { useDisplayActions } from '@/hooks/useDisplayActions'
+import { useEffect } from 'react'
+import { FULLSCREEN_TOAST_KEY, useDisplayActions } from '@/hooks/useDisplayActions'
+import { useFullscreenState } from '@/hooks/useFullscreenState'
 import { usePresence } from '@/hooks/usePresence'
 import { useUiStore } from '@/stores/useUiStore'
 import { AppToolbar } from './AppToolbar'
@@ -20,6 +22,13 @@ export function UiLayer() {
   const exploring = phase === 'explore' && !uiHidden
   const splash = usePresence(phase === 'splash', SPLASH_EXIT_MS)
   const { enterFullscreen, continueWindowed } = useDisplayActions()
+  const fullscreen = useFullscreenState()
+  const dismissToastKey = useUiStore((s) => s.dismissToastKey)
+
+  // Fullscreen vào được muộn (sau hạn chờ): bỏ thông báo "đang chạy ở chế độ cửa sổ".
+  useEffect(() => {
+    if (fullscreen) dismissToastKey(FULLSCREEN_TOAST_KEY)
+  }, [fullscreen, dismissToastKey])
 
   return (
     <>

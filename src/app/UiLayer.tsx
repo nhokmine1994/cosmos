@@ -13,6 +13,7 @@ const SPLASH_EXIT_MS = 450
  */
 export function UiLayer() {
   const phase = useUiStore((s) => s.phase)
+  const preferred = useUiStore((s) => s.displayPreference)
   const splash = usePresence(phase === 'splash', SPLASH_EXIT_MS)
   const { enterFullscreen, continueWindowed } = useDisplayActions()
 
@@ -22,6 +23,7 @@ export function UiLayer() {
       {splash.mounted && (
         <SplashScreen
           state={splash.state}
+          preferred={preferred}
           onEnterFullscreen={enterFullscreen}
           onContinueWindowed={continueWindowed}
         />

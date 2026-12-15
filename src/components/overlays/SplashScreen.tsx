@@ -1,8 +1,11 @@
 import type { PresenceState } from '@/hooks/usePresence'
+import type { DisplayPreference } from '@/stores/useUiStore'
 import { CosmosLogo } from './CosmosLogo'
 
 interface SplashScreenProps {
   state: PresenceState
+  /** Lựa chọn lần trước: nút tương ứng được focus sẵn (Enter để vào). */
+  preferred: DisplayPreference | null
   onEnterFullscreen: () => void
   onContinueWindowed: () => void
 }
@@ -12,7 +15,12 @@ interface SplashScreenProps {
  * (camera tự trôi) nên không tốn thêm render. Không dùng backdrop-filter: lớp phủ toàn màn hình
  * trên canvas vẽ lại mỗi frame sẽ bắt GPU làm mờ mỗi frame.
  */
-export function SplashScreen({ state, onEnterFullscreen, onContinueWindowed }: SplashScreenProps) {
+export function SplashScreen({
+  state,
+  preferred,
+  onEnterFullscreen,
+  onContinueWindowed,
+}: SplashScreenProps) {
   return (
     <div
       data-state={state}
@@ -44,7 +52,7 @@ export function SplashScreen({ state, onEnterFullscreen, onContinueWindowed }: S
         <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4">
           <button
             type="button"
-            autoFocus
+            autoFocus={preferred !== 'windowed'}
             onClick={onEnterFullscreen}
             className="min-w-56 rounded-full border border-white/70 bg-white/90 px-8 py-3 text-sm font-semibold tracking-[0.25em] text-black shadow-[0_0_32px_rgba(170,200,255,0.35)] transition hover:bg-white hover:shadow-[0_0_44px_rgba(170,200,255,0.55)] focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none"
           >
@@ -52,6 +60,7 @@ export function SplashScreen({ state, onEnterFullscreen, onContinueWindowed }: S
           </button>
           <button
             type="button"
+            autoFocus={preferred === 'windowed'}
             onClick={onContinueWindowed}
             className="min-w-56 rounded-full border border-white/30 bg-black/30 px-8 py-3 text-sm font-medium tracking-[0.25em] text-white/85 transition hover:border-white/60 hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none"
           >

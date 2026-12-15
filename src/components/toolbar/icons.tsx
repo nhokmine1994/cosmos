@@ -64,3 +64,30 @@ export const ExpandIcon = () => (
     <path d="m10 7 5 5-5 5" />
   </Icon>
 )
+
+export const SearchIcon = () => (
+  <Icon>
+    <circle cx="10.5" cy="10.5" r="6" />
+    <path d="m15 15 5 5" />
+  </Icon>
+)
+
+export const LayersIcon = () => (
+  <Icon>
+    <path d="m12 3 9 5-9 5-9-5z" />
+    <path d="m3 13 9 5 9-5" />
+  </Icon>
+)
+
+export const FocusIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="2.5" />
+    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+  </Icon>
+)
+
+export const BookmarkIcon = ({ filled = false }: { filled?: boolean }) => (
+  <Icon>
+    <path d="M6 3.5h12v17l-6-4.2-6 4.2z" fill={filled ? 'currentColor' : 'none'} />
+  </Icon>
+)

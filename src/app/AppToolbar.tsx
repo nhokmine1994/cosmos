@@ -4,6 +4,8 @@ import {
   ExploreIcon,
   ExitFullscreenIcon,
   HideUiIcon,
+  LayersIcon,
+  SearchIcon,
   SettingsIcon,
 } from '@/components/toolbar/icons'
 import { ToolbarButton } from '@/components/toolbar/ToolbarButton'
@@ -29,6 +31,19 @@ export function AppToolbar() {
         icon={<ExploreIcon />}
         label="Về toàn cảnh thiên hà"
         onClick={() => getCameraRig()?.flyTo(OVERVIEW_POSE, OVERVIEW_FLIGHT_SECONDS)}
+      />
+      <ToolbarButton
+        icon={<SearchIcon />}
+        label="Tìm kiếm"
+        shortcut="/"
+        pressed={openPanel === 'search'}
+        onClick={() => togglePanel('search')}
+      />
+      <ToolbarButton
+        icon={<LayersIcon />}
+        label="Lớp hiển thị"
+        pressed={openPanel === 'layers'}
+        onClick={() => togglePanel('layers')}
       />
       <ToolbarButton
         icon={<SettingsIcon />}

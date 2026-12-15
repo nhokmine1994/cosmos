@@ -12,6 +12,11 @@ import { useFullscreenState } from '@/hooks/useFullscreenState'
 import { usePresence } from '@/hooks/usePresence'
 import { useUiShortcuts } from '@/hooks/useUiShortcuts'
 import { useUiStore } from '@/stores/useUiStore'
+import { useObjectShortcuts } from '@/hooks/useObjectShortcuts'
+import { AppContextMenu } from './AppContextMenu'
+import { AppInspector } from './AppInspector'
+import { AppLayersPanel } from './AppLayersPanel'
+import { AppSearch } from './AppSearch'
 import { AppSettingsPanel } from './AppSettingsPanel'
 import { AppToolbar } from './AppToolbar'
 
@@ -32,6 +37,7 @@ export function UiLayer() {
   const { enterFullscreen, continueWindowed } = useDisplayActions()
   const fullscreen = useFullscreenState()
   useUiShortcuts()
+  useObjectShortcuts()
   const dismissToastKey = useUiStore((s) => s.dismissToastKey)
 
   // Fullscreen vào được muộn (sau hạn chờ): bỏ thông báo "đang chạy ở chế độ cửa sổ".
@@ -47,6 +53,10 @@ export function UiLayer() {
         <>
           <AppToolbar />
           {openPanel === 'settings' && <AppSettingsPanel />}
+          {openPanel === 'layers' && <AppLayersPanel />}
+          {openPanel === 'search' && <AppSearch />}
+          <AppInspector />
+          <AppContextMenu />
           <CameraModeHud />
         </>
       )}

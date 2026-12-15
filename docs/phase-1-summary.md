@@ -1,6 +1,6 @@
 # Phase 1 — Thiên hà và camera: tóm tắt
 
-Nối tiếp Phase 0. 15 commit, từ `3cffba0` tới commit tài liệu này. Không tìm thấy file spec 1.1 trong thư mục dự án; phase này bám theo danh sách 12 đầu việc trong yêu cầu.
+Nối tiếp Phase 0. 16 commit, từ `3cffba0` tới `a3718c3` (tài liệu). Không tìm thấy file spec 1.1 trong thư mục dự án; phase này bám theo danh sách 12 đầu việc trong yêu cầu.
 
 ## Nghiệm thu
 

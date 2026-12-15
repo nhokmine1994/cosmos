@@ -1,5 +1,6 @@
 import { Canvas } from '@react-three/fiber'
 import type { ReactNode } from 'react'
+import { DevPerf } from './DevPerf'
 
 interface SceneCanvasProps {
   children?: ReactNode
@@ -16,6 +17,7 @@ export function SceneCanvas({ children }: SceneCanvasProps) {
       onCreated={({ gl }) => gl.setClearColor('#000000', 1)}
     >
       <color attach="background" args={['#000000']} />
+      <DevPerf />
       {children}
     </Canvas>
   )

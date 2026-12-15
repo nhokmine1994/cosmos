@@ -29,7 +29,9 @@ npm run format       # Prettier
 
 **Thiên thể:** click trái chọn (vòng chọn + Inspector bên phải) · double-click hoặc **F** bay tới (Focus, kết thúc ở Orbit quanh đối tượng) · click phải mở menu (Focus, Xem chi tiết, Đánh dấu) · click chỗ trống bỏ chọn. **/** hoặc **Ctrl+K** mở tìm kiếm (tên, tên tiếng Việt, mã danh mục, loại; không cần dấu, chịu gõ sai nhẹ; ↑/↓ Enter). Nhãn tên hiện khi lại gần, đối tượng nổi bật hiện từ xa hơn.
 
-**Giao diện:** **H** ẩn/hiện toàn bộ giao diện · **ESC** đóng lớp trên cùng: menu → bảng → bỏ chọn (khi đang Fullscreen, ESC của trình duyệt thoát Fullscreen trước). Toolbar bên trái: về toàn cảnh, Tìm kiếm, Lớp hiển thị (Sao, Tinh vân, Lỗ đen, Nhãn, Lưới, Khôi phục mặc định), Cài đặt (chất lượng Thấp/Trung bình/Cao, tự giảm chất lượng, giảm chuyển động), bật/thoát Fullscreen, ẩn giao diện, thu gọn toolbar.
+**Hệ Mặt Trời:** zoom sát Mặt Trời (dưới 0,5 năm ánh sáng) là vào hệ; zoom ra là về thiên hà — không có nút chuyển. Hoặc Inspector của Mặt Trời → **Vào Hệ Mặt Trời**, hoặc tìm thẳng tên hành tinh/vệ tinh ("sao hoả", "jupiter", "vệ tinh"). Trong hệ: Orbit quanh thiên thể đang Focus (bám theo khi nó chuyển động); timeline dưới đáy: chậm hơn / chạy-dừng / nhanh hơn, preset 1 ngày · 1 tháng · 1 năm mỗi giây, chọn ngày (1800–2050) + Tới, Về hiện tại, "Phóng to hành tinh" (tắt = đúng tỉ lệ thật). Lớp "Quỹ đạo" bật/tắt đường quỹ đạo.
+
+**Giao diện:** **H** ẩn/hiện toàn bộ giao diện · **ESC** đóng lớp trên cùng: menu → bảng → bỏ chọn (khi đang Fullscreen, ESC của trình duyệt thoát Fullscreen trước). Toolbar bên trái: về toàn cảnh, Tìm kiếm, Lớp hiển thị (Sao, Tinh vân, Lỗ đen, Nhãn, Lưới, Quỹ đạo, Khôi phục mặc định), Cài đặt (chất lượng Thấp/Trung bình/Cao, tự giảm chất lượng, giảm chuyển động), bật/thoát Fullscreen, ẩn giao diện, thu gọn toolbar.
 
 **Mở app:** màn hình chào → ENTER COSMOS (Fullscreen; trình duyệt từ chối thì chạy cửa sổ + thông báo) hoặc CONTINUE WINDOWED → camera bay vào (BỎ QUA, hoặc kéo/lăn/bấm phím để cầm lái ngay). Không bao giờ tự bật Fullscreen nếu người dùng chưa bấm.
 
@@ -42,15 +44,20 @@ src/
   hooks/       Hook React dùng chung (usePresence, useFullscreenState, useUiShortcuts…)
   services/    Bọc API trình duyệt, không React (fullscreen.ts)
   engine/      Canvas, render loop, công cụ hiệu năng (DevPerf, devHandle)
-    camera/    Điều khiển camera: logic thuần (Input, Free/Orbit model, CameraFlight, damping, bounds) + CameraRig (R3F)
+    camera/    CameraController (logic thuần: Input, Free/Orbit, bay, hai thang đo thiên hà ↔ Hệ Mặt Trời) + CameraRig (R3F)
+    time/      Đồng hồ mô phỏng (1800–2050) + thang tốc độ
     rendering/ RenderPipeline (sở hữu frame), LowResLayer, OverlayLayer (vẽ đè sau hậu kỳ), bloom/
     quality/   Bộ cài đặt Thấp/Trung bình/Cao + chất lượng thích ứng
   features/    Mỗi tính năng một thư mục
     galaxy/    generation/ (hàm thuần sinh dữ liệu) · materials/ · shaders/ (GLSL) · components/ (R3F, cả lưới)
     objects/   Danh mục thiên thể: toạ độ, tìm kiếm, chọn, focus, bố trí nhãn (thuần) · MarkerField · components/
+    solar-system/  ephemeris/ (Kepler, hệ toạ độ) · model/ (vị trí theo thời gian, thang kích thước, thông tin) ·
+               textures/ (thủ tục, Web Worker) · view/ (cảnh AU, floating origin) · components/
   stores/      Zustand: useAppStore (mô phỏng + cài đặt + lớp), useUiStore (giai đoạn, ẩn UI, bảng, thông báo),
-               useSelectionStore (chọn, rê chuột, menu), useLibraryStore (đánh dấu, lịch sử tìm kiếm — lưu)
-  data/        Dữ liệu thiên văn tĩnh (celestial-objects.json: 27 đối tượng, mỗi thông số có nguồn Quan sát/Suy ra/Mô phỏng)
+               useSelectionStore (chọn, rê chuột, menu), useLibraryStore (đánh dấu, lịch sử tìm kiếm — lưu),
+               useSimStore (chạy/dừng, nhảy ngày)
+  data/        Dữ liệu thiên văn tĩnh (celestial-objects.json: 27 đối tượng, mỗi thông số có nguồn Quan sát/Suy ra/Mô phỏng;
+               solar-system.json: phần tử quỹ đạo JPL 1800–2050, trục quay IAU, 9 vệ tinh)
   types/       Kiểu dùng chung
   utils/       Hàm tiện ích thuần
 tests/         Unit test (Vitest)
@@ -93,7 +100,6 @@ Ghi lại trong lúc làm, chưa làm:
 - Lớp sao chi tiết theo vùng (LOD/chunk) quanh camera: cận cảnh nhánh xoắn hiện hơi thưa.
 - Bloom nhẹ cho lõi và sao sáng (đo chi phí trên GPU tích hợp trước).
 - Thiên hà xa, Mây Magellan trong lớp nền.
-- Floating origin / toạ độ tương đối camera khi xuống tầng hệ Mặt Trời (float32 không đủ ở thang đó).
 - Cảm ứng: pinch zoom, kéo 2 ngón để pan.
 - Lưu chế độ camera vào settings.
 - Toolbar: chế độ mở rộng có tên chức năng (spec §5.1); nhóm Search/Create/Layers/Effects khi có tính năng.
@@ -107,3 +113,9 @@ Ghi lại trong lúc làm, chưa làm:
 - Tìm theo chòm sao ("Orion" → các sao của chòm), lọc kết quả theo loại.
 - Nhãn tránh vùng Inspector/toolbar (hiện có thể nằm dưới bảng).
 - Ảnh thật / liên kết nguồn (NASA, ESA) trong Inspector khi có mạng.
+- Camera trong hệ có tuỳ chọn "khoá theo Mặt Trời" (hướng nhìn quay theo hành tinh) để khi tua nhanh vẫn nhìn mặt ngày.
+- Ảnh texture thật 2K (Solar System Scope, CC BY 4.0) thay texture thủ tục, nếu được phép tải.
+- Bóng vành lên Sao Thổ, nhật thực/nguyệt thực; Sao Diêm Vương, Ceres, vành đai tiểu hành tinh (Points).
+- Vệ tinh nhỏ (Phobos, Deimos, Enceladus…) hiện khi Focus hành tinh mẹ.
+- Kéo thanh thời gian (scrub) thay cho chọn ngày; đánh dấu sự kiện (xung đối, nhật thực) trên timeline.
+- Giới hạn chuẩn cho mặt Mặt Trời (limb darkening) và hạt nhiễu bề mặt.

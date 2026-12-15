@@ -1,10 +1,12 @@
 import { CameraModeHud } from '@/components/controls/CameraModeHud'
+import { HiddenUiHint } from '@/components/overlays/HiddenUiHint'
 import { SplashScreen } from '@/components/overlays/SplashScreen'
 import { ToastStack } from '@/components/overlays/ToastStack'
 import { useEffect } from 'react'
 import { FULLSCREEN_TOAST_KEY, useDisplayActions } from '@/hooks/useDisplayActions'
 import { useFullscreenState } from '@/hooks/useFullscreenState'
 import { usePresence } from '@/hooks/usePresence'
+import { useUiShortcuts } from '@/hooks/useUiShortcuts'
 import { useUiStore } from '@/stores/useUiStore'
 import { AppToolbar } from './AppToolbar'
 
@@ -23,6 +25,7 @@ export function UiLayer() {
   const splash = usePresence(phase === 'splash', SPLASH_EXIT_MS)
   const { enterFullscreen, continueWindowed } = useDisplayActions()
   const fullscreen = useFullscreenState()
+  useUiShortcuts()
   const dismissToastKey = useUiStore((s) => s.dismissToastKey)
 
   // Fullscreen vào được muộn (sau hạn chờ): bỏ thông báo "đang chạy ở chế độ cửa sổ".
@@ -38,7 +41,8 @@ export function UiLayer() {
           <CameraModeHud />
         </>
       )}
-      <ToastStack />
+      {!uiHidden && <ToastStack />}
+      {uiHidden && phase !== 'splash' && <HiddenUiHint />}
       {splash.mounted && (
         <SplashScreen
           state={splash.state}

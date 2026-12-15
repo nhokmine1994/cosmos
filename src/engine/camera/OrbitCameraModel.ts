@@ -131,6 +131,12 @@ export class OrbitCameraModel {
     this.targetGoal.add(delta)
   }
 
+  /** Nhân bán kính hiện tại và đích (vd. thiên thể đổi kích thước hiển thị) — không qua giới hạn. */
+  scaleRadius(k: number) {
+    this.radius *= k
+    this.radiusGoal *= k
+  }
+
   /** Đặt bán kính đích (vd. giữ quán tính zoom khi đổi thang đo). */
   setRadiusGoal(r: number) {
     this.radiusGoal = this.clampRadius(r)

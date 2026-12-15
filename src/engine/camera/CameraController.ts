@@ -92,6 +92,8 @@ export class CameraController {
   private scaleMode: 'galaxy' | 'system' = 'galaxy'
   private anchor = 'sun'
   private readonly anchorPos = new Vector3()
+  /** Bán kính hiển thị của neo ở frame trước: đổi thang kích thước → co giãn khoảng cách camera theo. */
+  private anchorRadius = 0
   private pendingBody: string | null = null
   private pendingGalaxy: { pose: CameraPose; seconds: number } | null = null
   /** Bán kính Orbit đích mang sang sau khi đổi thang (giữ quán tính zoom). */
@@ -283,6 +285,7 @@ export class CameraController {
     this.sysCam.position.subVectors(this.camera.position, this.origin).divideScalar(UNITS_PER_AU)
     this.sysCam.quaternion.copy(this.camera.quaternion)
     this.anchor = 'sun'
+    this.anchorRadius = 0
     this.anchorPos.set(0, 0, 0)
     this.sysOrbit.syncFrom(this.sysCam, this.anchorPos)
     if (orbiting) this.sysOrbit.setRadiusGoal(this.orbit.radiusGoal / UNITS_PER_AU)
@@ -298,13 +301,15 @@ export class CameraController {
     this.camera.position.copy(this.sysCam.position).multiplyScalar(UNITS_PER_AU).add(this.origin)
     this.camera.quaternion.copy(this.sysCam.quaternion)
     this.orbitCenter.copy(this.origin)
-    this.carriedRadius = this.anchor === 'sun' ? this.sysOrbit.radiusGoal * UNITS_PER_AU : null
+    const next = this.pendingGalaxy
+    // Rời hệ bằng cách zoom tay: giữ quán tính zoom. Rời để bay tới nơi khác: không.
+    this.carriedRadius =
+      this.anchor === 'sun' && !next ? this.sysOrbit.radiusGoal * UNITS_PER_AU : null
     this.activeMode = null
     this.sysFlight = null
     this.scaleMode = 'galaxy'
     systemViewpoint.active = false
     useAppStore.getState().setViewMode('galaxy')
-    const next = this.pendingGalaxy
     this.pendingGalaxy = null
     if (next) {
       this.flight = new CameraFlight(this.galaxyPose(), next.pose, next.seconds)
@@ -325,7 +330,18 @@ export class CameraController {
       this.sysOrbit.translate(_w)
       if (!this.sysFlight) this.sysCam.position.add(_w)
     }
-    this.sysLimits.minRadius = Math.max(nav.bodyRadius(this.anchor) * 1.08, 1e-7)
+    const anchorRadius = nav.bodyRadius(this.anchor)
+    if (this.anchor !== 'sun' && this.anchorRadius > 0 && anchorRadius !== this.anchorRadius) {
+      // Giữ kích thước biểu kiến của thiên thể khi chuyển phóng đại ↔ thật.
+      const k = anchorRadius / this.anchorRadius
+      this.sysOrbit.scaleRadius(k)
+      if (this.sysFlight)
+        this.sysFlight.to.position = this.sysFlight.to.position.map(
+          (v) => v * k,
+        ) as CameraPose['position']
+    }
+    this.anchorRadius = anchorRadius
+    this.sysLimits.minRadius = Math.max(anchorRadius * 1.08, 1e-7)
 
     const f = this.sysFlight
     if (f) {
@@ -405,6 +421,7 @@ export class CameraController {
     }
     const startDistance = Math.hypot(...from.position)
     this.anchor = anchor
+    this.anchorRadius = 0
     this.anchorPos.copy(anchorPos)
     this.sysFlight = new CameraFlight(
       from,

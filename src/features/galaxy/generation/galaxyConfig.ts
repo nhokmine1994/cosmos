@@ -34,7 +34,7 @@ export const DEFAULT_GALAXY: GalaxyConfig = {
   bulgeRadius: 55,
   bulgeFlatten: 0.6,
   diskThickness: 7,
-  armPitch: 0.22,
+  armPitch: 0.3,
   armSpread: 0.32,
   mix: { bulge: 0.17, arms: 0.55, disk: 0.28 },
 }

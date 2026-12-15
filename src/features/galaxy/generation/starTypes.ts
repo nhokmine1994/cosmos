@@ -7,13 +7,13 @@ export interface SpectralClass {
 }
 
 export const SPECTRAL_CLASSES: readonly SpectralClass[] = [
-  { id: 'O', color: [0.6, 0.7, 1.0], size: 2.6 },
-  { id: 'B', color: [0.7, 0.8, 1.0], size: 2.0 },
-  { id: 'A', color: [0.88, 0.92, 1.0], size: 1.5 },
+  { id: 'O', color: [0.45, 0.6, 1.0], size: 2.6 },
+  { id: 'B', color: [0.58, 0.72, 1.0], size: 2.0 },
+  { id: 'A', color: [0.82, 0.88, 1.0], size: 1.5 },
   { id: 'F', color: [1.0, 0.98, 0.92], size: 1.25 },
-  { id: 'G', color: [1.0, 0.92, 0.75], size: 1.1 },
-  { id: 'K', color: [1.0, 0.78, 0.52], size: 0.95 },
-  { id: 'M', color: [1.0, 0.6, 0.42], size: 0.8 },
+  { id: 'G', color: [1.0, 0.88, 0.62], size: 1.1 },
+  { id: 'K', color: [1.0, 0.7, 0.4], size: 0.95 },
+  { id: 'M', color: [1.0, 0.5, 0.32], size: 0.8 },
 ]
 
 /**

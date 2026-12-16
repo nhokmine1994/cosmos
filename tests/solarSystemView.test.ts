@@ -85,8 +85,8 @@ describe('hình học hiển thị', () => {
   it('hệ số khoảng cách vệ tinh: 1 ở thang thật, > 1 khi phóng đại', () => {
     const moon = bodyById('moon')!
     const a = 384_400 / 149_597_870.7
-    expect(moonDisplayFactor(moon, a, 0)).toBe(1)
-    expect(moonDisplayFactor(moon, a, 1)).toBeGreaterThan(1)
+    expect(moonDisplayFactor(moon, bodyById('earth')!, a, 0)).toBe(1)
+    expect(moonDisplayFactor(moon, bodyById('earth')!, a, 1)).toBeGreaterThan(1)
   })
 })
 

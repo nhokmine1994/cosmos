@@ -25,15 +25,16 @@ export function placeholderTexture(): DataTexture {
 }
 
 /**
- * Sinh lần lượt các texture trong Worker, tạo DataTexture có mipmap, tải lên GPU ngay
- * (`initTexture`) để lần đầu vào Hệ Mặt Trời không giật. Gọi `onReady(key, texture)` cho từng cái.
+ * Sinh texture trong một Worker dùng suốt vòng đời app: tạo DataTexture có mipmap, tải lên GPU ngay
+ * (`initTexture`) để lần đầu thấy không giật, rồi gọi `onReady(key, texture)`. Mỗi khoá sinh một lần
+ * (texture bề mặt hành tinh tự tạo chỉ sinh khi được dùng).
  */
-export function loadPlanetTextures(
-  keys: readonly string[],
+export function createTextureService(
   gl: WebGLRenderer,
   onReady: (key: string, texture: DataTexture) => void,
-): () => void {
+) {
   const worker = new Worker(new URL('./textureWorker.ts', import.meta.url), { type: 'module' })
+  const requested = new Set<string>()
   let cancelled = false
   worker.onmessage = (e: MessageEvent<TextureRequest & { data: Uint8ClampedArray }>) => {
     if (cancelled) return
@@ -49,12 +50,16 @@ export function loadPlanetTextures(
     gl.initTexture(t)
     onReady(key, t)
   }
-  for (const key of keys) {
-    const [width, height] = SIZES[key] ?? DEFAULT_SIZE
-    worker.postMessage({ key, width, height } satisfies TextureRequest)
-  }
-  return () => {
-    cancelled = true
-    worker.terminate()
+  return {
+    request(key: string) {
+      if (cancelled || requested.has(key)) return
+      requested.add(key)
+      const [width, height] = SIZES[key] ?? DEFAULT_SIZE
+      worker.postMessage({ key, width, height } satisfies TextureRequest)
+    },
+    dispose() {
+      cancelled = true
+      worker.terminate()
+    },
   }
 }

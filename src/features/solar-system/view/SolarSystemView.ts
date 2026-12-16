@@ -1,6 +1,7 @@
 import type { RootState } from '@react-three/fiber'
 import {
   AmbientLight,
+  Color,
   PerspectiveCamera,
   PointLight,
   Scene,
@@ -11,7 +12,14 @@ import {
 } from 'three'
 import { systemViewpoint, type SystemNavigator } from '@/engine/camera'
 import { centuriesSinceJ2000, daysSinceJ2000 } from '../ephemeris/time'
-import { BODIES, BODY_INDEX, computeSystemState, createSystemState } from '../model/solarSystem'
+import {
+  computeSystemState,
+  createSystemState,
+  SOLAR_MODEL,
+  type SystemBody,
+  type SystemModel,
+  type SystemState,
+} from '../model/solarSystem'
 import { placeholderTexture } from '../textures/textureLoader'
 import { createBodyObjects, type BodyObjects } from './bodyObjects'
 import { createOrbitLine, updateMoonOrbit, updatePlanetOrbit } from './orbitLines'
@@ -23,6 +31,7 @@ const EXAGGERATION_RATE = 1.4
 const PLANET_ORBIT_REFRESH_CENTURIES = 0.005
 /** Tốc độ hiện / ẩn cảnh hệ khi chuyển thang (phần/giây). */
 const BLEND_RATE = 2
+const RING_TEXTURE = 'saturn-rings'
 
 export interface SystemRenderInput {
   orbits: boolean
@@ -31,71 +40,122 @@ export interface SystemRenderInput {
   hoveredId: string | null
 }
 
+/** Vật thể của một thiên thể trong cảnh, giữ lại giữa các lần đổi mô hình nếu `signature` không đổi. */
+interface Slot {
+  body: SystemBody
+  objects: BodyObjects
+  line: LineLoop | null
+  signature: string
+}
+
+/** Những gì buộc phải dựng lại vật thể (texture, khí quyển, vành, màu, quầng). */
+function signature(b: SystemBody): string {
+  const c = b.created
+  return [
+    b.kind,
+    b.planet?.texture ?? '',
+    b.planet?.atmosphere ? 1 : 0,
+    b.planet?.rings ? 1 : 0,
+    c?.tint ?? b.color,
+    c?.atmosphereColor ?? '',
+    c?.glow ?? '',
+  ].join('|')
+}
+
 const _sun = new Vector3()
 
 /**
- * Cảnh Hệ Mặt Trời (không React): mesh, ánh sáng, quỹ đạo, marker. Floating origin: camera ở gốc,
- * mọi vật đặt theo (vị trí − vị trí camera) tính bằng float64 → không rung khi ở sát bề mặt.
+ * Cảnh của hệ sao đang vào (Hệ Mặt Trời hoặc hệ tự tạo; không React): mesh, ánh sáng, quỹ đạo,
+ * marker. Floating origin: camera ở gốc, mọi vật đặt theo (vị trí − vị trí camera) tính bằng
+ * float64 → không rung khi ở sát bề mặt. `setModel` đổi hệ / đối tượng: chỉ dựng lại thiên thể
+ * thay đổi.
  */
 export class SolarSystemView {
   readonly scene = new Scene()
   readonly camera = new PerspectiveCamera(60, 1, 1e-7, 1e7)
   readonly markers = new SystemMarkers()
-  readonly state = createSystemState()
   readonly navigator: SystemNavigator
+  /** Gọi khi cần texture chưa có (texture bề mặt của hành tinh tự tạo sinh khi dùng lần đầu). */
+  onNeedTexture: (key: string) => void = () => {}
+  model: SystemModel = SOLAR_MODEL
+  state: SystemState = createSystemState()
   private exaggeration = 1
   private readonly sphere = new SphereGeometry(1, 64, 32)
   private readonly placeholder = placeholderTexture()
-  private readonly objects: BodyObjects[]
-  private readonly orbitLines: (LineLoop | null)[]
+  private readonly textures = new Map<string, Texture>()
+  private slots: Slot[] = []
   private readonly light = new PointLight(0xffffff, 3.2, 0, 0)
-  private readonly relative = new Float64Array(BODIES.length * 3)
+  private relative = new Float64Array(0)
   private planetOrbitT = NaN
   private moonOrbitKey = ''
   private lastDelta = 0
 
   constructor() {
-    this.objects = BODIES.map((b) => createBodyObjects(b, this.sphere, this.placeholder))
-    this.objects.forEach((o) => this.scene.add(o.group))
-    this.orbitLines = BODIES.map((b) => {
-      if (b.kind === 'sun') return null
-      const line = createOrbitLine(b)
-      this.scene.add(line)
-      return line
-    })
     this.scene.add(this.light, new AmbientLight(0xffffff, 0.035))
+    this.setModel(SOLAR_MODEL)
     this.navigator = {
       bodyPosition: (id, out) => {
-        const i = BODY_INDEX.get(id)
+        const i = this.model.index.get(id)
         if (i === undefined) return false
         const p = this.state.positions
         out.set(p[i * 3], p[i * 3 + 1], p[i * 3 + 2])
         return true
       },
       bodyRadius: (id) => {
-        const i = BODY_INDEX.get(id)
+        const i = this.model.index.get(id)
         return i === undefined ? 0 : this.state.radii[i]
       },
-      // Mặt Trời: xa hơn để thấy quầng; Sao Thổ: đủ xa để thấy trọn vành.
-      focusDistance: (id) =>
-        this.navigator.bodyRadius(id) * (id === 'sun' ? 8 : id === 'saturn' ? 7 : 4),
+      // Sao: xa hơn để thấy quầng; hành tinh có vành: đủ xa để thấy trọn vành.
+      focusDistance: (id) => {
+        const i = this.model.index.get(id)
+        const b = i === undefined ? undefined : this.model.bodies[i]
+        const k = b?.kind === 'sun' ? 8 : b?.planet?.rings ? 7 : 4
+        return this.navigator.bodyRadius(id) * k
+      },
+      hostId: () => this.model.hostId,
     }
   }
 
-  /** Khoá texture cần sinh (mỗi khoá một lần). */
+  /** Khoá texture của mô hình hiện tại (mỗi khoá một lần). */
   textureKeys(): string[] {
-    const keys = new Set(this.objects.map((o) => o.textureKey).filter((k): k is string => !!k))
-    return [...keys, 'saturn-rings']
+    const keys = new Set<string>()
+    for (const s of this.slots) {
+      if (s.objects.textureKey) keys.add(s.objects.textureKey)
+      if (s.objects.rings) keys.add(RING_TEXTURE)
+    }
+    return [...keys]
   }
 
   setTexture(key: string, texture: Texture) {
-    for (const o of this.objects) {
-      if (o.textureKey === key) {
-        o.material.map = texture
-        o.material.needsUpdate = false
+    this.textures.set(key, texture)
+    for (const s of this.slots) this.applyTexture(s.objects, key, texture)
+  }
+
+  /** Đổi hệ / danh sách thiên thể. Thiên thể cùng id và cùng `signature` giữ nguyên vật thể. */
+  setModel(model: SystemModel) {
+    const old = new Map(this.slots.map((s) => [s.body.id, s]))
+    this.slots = model.bodies.map((body) => {
+      const sig = signature(body)
+      const prev = old.get(body.id)
+      if (prev && prev.signature === sig) {
+        old.delete(body.id)
+        return { ...prev, body }
       }
-      if (key === 'saturn-rings' && o.rings) o.rings.material.map = texture
+      return this.createSlot(body, sig)
+    })
+    for (const s of old.values()) this.disposeSlot(s)
+    this.model = model
+    if (this.state.radii.length !== model.bodies.length) {
+      this.state = createSystemState(model.bodies.length)
+      this.relative = new Float64Array(model.bodies.length * 3)
     }
+    this.markers.setBodies(model.bodies)
+    this.planetOrbitT = NaN
+    this.moonOrbitKey = ''
+    const host = model.bodies[0].created
+    this.light.color.set(
+      host ? new Color(host.tint).lerp(new Color('#ffffff'), 0.5) : new Color('#ffffff'),
+    )
   }
 
   /** Mỗi frame, trước camera: vị trí theo thời gian mô phỏng, thang kích thước, quỹ đạo. */
@@ -104,25 +164,28 @@ export class SolarSystemView {
     const target = exaggerated ? 1 : 0
     const step = EXAGGERATION_RATE * delta
     this.exaggeration += Math.max(-step, Math.min(step, target - this.exaggeration))
-    computeSystemState(ms, this.exaggeration, this.state)
+    computeSystemState(ms, this.exaggeration, this.state, this.model)
 
     const vp = systemViewpoint
     vp.blend = Math.max(0, Math.min(1, vp.blend + (vp.active ? 1 : -1) * BLEND_RATE * delta))
     if (vp.blend <= 0) return
 
+    const bodies = this.model.bodies
     const T = centuriesSinceJ2000(ms)
     if (!(Math.abs(T - this.planetOrbitT) < PLANET_ORBIT_REFRESH_CENTURIES)) {
       this.planetOrbitT = T
-      BODIES.forEach((b, i) => {
-        if (b.kind === 'planet') updatePlanetOrbit(this.orbitLines[i]!, b, T)
+      this.slots.forEach((s) => {
+        if (s.body.kind === 'planet') updatePlanetOrbit(s.line!, s.body, T)
       })
     }
     const d = daysSinceJ2000(ms)
     const key = `${Math.round(d * 4)}|${this.exaggeration.toFixed(3)}`
     if (key !== this.moonOrbitKey) {
       this.moonOrbitKey = key
-      BODIES.forEach((b, i) => {
-        if (b.kind === 'moon') updateMoonOrbit(this.orbitLines[i]!, b, d, this.exaggeration)
+      this.slots.forEach((s) => {
+        if (s.body.kind === 'moon') {
+          updateMoonOrbit(s.line!, s.body, bodies[s.body.parentIndex], d, this.exaggeration)
+        }
       })
     }
   }
@@ -142,14 +205,13 @@ export class SolarSystemView {
     const radii = this.state.radii
     const pxPerUnit = size.height / (2 * Math.tan((this.camera.fov * Math.PI) / 360))
 
-    BODIES.forEach((b, i) => {
+    this.slots.forEach(({ body: b, objects: o }, i) => {
       const rx = pos[i * 3] - cam.x
       const ry = pos[i * 3 + 1] - cam.y
       const rz = pos[i * 3 + 2] - cam.z
       this.relative[i * 3] = rx
       this.relative[i * 3 + 1] = ry
       this.relative[i * 3 + 2] = rz
-      const o = this.objects[i]
       const r = radii[i]
       o.group.position.set(rx, ry, rz)
       o.spin.scale.setScalar(r)
@@ -158,22 +220,23 @@ export class SolarSystemView {
       o.rings?.scale.setScalar(r)
       if (o.glow) {
         const dist = Math.hypot(rx, ry, rz)
-        const px = Math.max(((r * pxPerUnit) / dist) * 5, 70)
+        const glow = b.created?.glow
+        const k = glow === undefined ? 1 : 0.35 + glow * 1.3
+        const px = Math.max(((r * pxPerUnit) / dist) * 5 * k, 70 * k)
         o.glow.scale.setScalar((2 * px * Math.tan((this.camera.fov * Math.PI) / 360)) / size.height)
         o.glow.material.opacity = vp.blend
       }
     })
 
-    // Ánh sáng và khí quyển theo vị trí Mặt Trời (tương đối camera).
-    const s = BODY_INDEX.get('sun')!
-    _sun.set(this.relative[s * 3], this.relative[s * 3 + 1], this.relative[s * 3 + 2])
+    // Ánh sáng và khí quyển theo vị trí sao chủ (chỉ số 0, tương đối camera).
+    _sun.set(this.relative[0], this.relative[1], this.relative[2])
     this.light.position.copy(_sun)
-    BODIES.forEach((_, i) => {
-      const atm = this.objects[i].atmosphere
-      if (!atm) return
-      atm.material.uniforms.uSunDir.value.copy(_sun).sub(this.objects[i].group.position).normalize()
+    for (const { objects } of this.slots) {
+      const atm = objects.atmosphere
+      if (!atm) continue
+      atm.material.uniforms.uSunDir.value.copy(_sun).sub(objects.group.position).normalize()
       atm.material.uniforms.uOpacity.value = vp.blend
-    })
+    }
 
     this.placeOrbitLines(input.orbits, pxPerUnit, vp.blend)
 
@@ -201,17 +264,47 @@ export class SolarSystemView {
     this.sphere.dispose()
     this.placeholder.dispose()
     this.markers.dispose()
-    for (const o of this.objects) {
-      o.material.dispose()
-      o.atmosphere?.material.dispose()
-      o.rings?.geometry.dispose()
-      o.rings?.material.dispose()
-      o.glow?.material.map?.dispose()
-      o.glow?.material.dispose()
+    for (const s of this.slots) this.disposeSlot(s)
+    this.slots = []
+  }
+
+  private createSlot(body: SystemBody, sig: string): Slot {
+    const objects = createBodyObjects(body, this.sphere, this.placeholder)
+    this.scene.add(objects.group)
+    for (const key of [objects.textureKey, objects.rings ? RING_TEXTURE : null]) {
+      if (!key) continue
+      const t = this.textures.get(key)
+      if (t) this.applyTexture(objects, key, t)
+      else this.onNeedTexture(key)
     }
-    for (const l of this.orbitLines) {
-      l?.geometry.dispose()
-      ;(l?.material as { dispose?: () => void } | undefined)?.dispose?.()
+    let line: LineLoop | null = null
+    if (body.kind !== 'sun') {
+      line = createOrbitLine(body)
+      this.scene.add(line)
+    }
+    return { body, objects, line, signature: sig }
+  }
+
+  private applyTexture(o: BodyObjects, key: string, texture: Texture) {
+    if (o.textureKey === key && 'map' in o.material) {
+      o.material.map = texture
+      o.material.needsUpdate = false
+    }
+    if (key === RING_TEXTURE && o.rings) o.rings.material.map = texture
+  }
+
+  private disposeSlot({ objects: o, line }: Slot) {
+    this.scene.remove(o.group)
+    o.material.dispose()
+    o.atmosphere?.material.dispose()
+    o.rings?.geometry.dispose()
+    o.rings?.material.dispose()
+    o.glow?.material.map?.dispose()
+    o.glow?.material.dispose()
+    if (line) {
+      this.scene.remove(line)
+      line.geometry.dispose()
+      ;(line.material as { dispose?: () => void }).dispose?.()
     }
   }
 
@@ -228,30 +321,29 @@ export class SolarSystemView {
   }
 
   /**
-   * Quỹ đạo hành tinh: quanh Mặt Trời. Quỹ đạo vệ tinh: quanh hành tinh mẹ, chỉ hiện khi đủ lớn
+   * Quỹ đạo hành tinh: quanh sao chủ. Quỹ đạo vệ tinh: quanh hành tinh mẹ, chỉ hiện khi đủ lớn
    * trên màn hình (nhìn từ xa chỉ là một chấm rối).
    */
   private placeOrbitLines(visible: boolean, pxPerUnit: number, blend: number) {
-    const s = BODY_INDEX.get('sun')!
-    BODIES.forEach((b, i) => {
-      const line = this.orbitLines[i]
+    const rel = this.relative
+    this.slots.forEach(({ body: b, line }, i) => {
       if (!line) return
       const material = line.material as { opacity: number }
       const base = b.kind === 'planet' ? 0.38 : 0.3
       if (b.kind === 'planet') {
-        line.position.set(this.relative[s * 3], this.relative[s * 3 + 1], this.relative[s * 3 + 2])
+        line.position.set(rel[0], rel[1], rel[2])
         line.visible = visible
         material.opacity = base * blend
         return
       }
       const p = b.parentIndex
-      const px = this.relative[p * 3]
-      const py = this.relative[p * 3 + 1]
-      const pz = this.relative[p * 3 + 2]
+      const px = rel[p * 3]
+      const py = rel[p * 3 + 1]
+      const pz = rel[p * 3 + 2]
       line.position.set(px, py, pz)
-      const dx = this.relative[i * 3] - px
-      const dy = this.relative[i * 3 + 1] - py
-      const dz = this.relative[i * 3 + 2] - pz
+      const dx = rel[i * 3] - px
+      const dy = rel[i * 3 + 1] - py
+      const dz = rel[i * 3 + 2] - pz
       const orbitPx = (Math.hypot(dx, dy, dz) * pxPerUnit) / Math.max(Math.hypot(px, py, pz), 1e-12)
       const fade = Math.min(1, Math.max(0, (orbitPx - 20) / 30))
       line.visible = visible && fade > 0

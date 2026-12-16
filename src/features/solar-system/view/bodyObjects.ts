@@ -52,17 +52,27 @@ export function poleQuaternion(pole: readonly number[]): Quaternion {
   return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z))
 }
 
-/** Quầng sáng Mặt Trời: gradient tròn vẽ bằng canvas (128 px). */
-function glowTexture(): CanvasTexture {
+/** Quầng sáng sao: gradient tròn vẽ bằng canvas (128 px). `neutral` = trắng (tô theo màu sao). */
+function glowTexture(neutral = false): CanvasTexture {
   const size = 128
   const c = document.createElement('canvas')
   c.width = c.height = size
   const ctx = c.getContext('2d')!
   const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
-  g.addColorStop(0, 'rgba(255,240,210,1)')
-  g.addColorStop(0.15, 'rgba(255,214,150,0.55)')
-  g.addColorStop(0.45, 'rgba(255,170,90,0.12)')
-  g.addColorStop(1, 'rgba(255,150,60,0)')
+  const stops: [number, string][] = neutral
+    ? [
+        [0, 'rgba(255,255,255,1)'],
+        [0.15, 'rgba(255,255,255,0.55)'],
+        [0.45, 'rgba(255,255,255,0.12)'],
+        [1, 'rgba(255,255,255,0)'],
+      ]
+    : [
+        [0, 'rgba(255,240,210,1)'],
+        [0.15, 'rgba(255,214,150,0.55)'],
+        [0.45, 'rgba(255,170,90,0.12)'],
+        [1, 'rgba(255,150,60,0)'],
+      ]
+  for (const [at, color] of stops) g.addColorStop(at, color)
   ctx.fillStyle = g
   ctx.fillRect(0, 0, size, size)
   const t = new CanvasTexture(c)
@@ -94,15 +104,20 @@ export function createBodyObjects(
   tilt.quaternion.copy(poleQuaternion(body.pole))
   group.add(tilt)
 
+  const created = body.created
   if (body.kind === 'sun') {
     // Màu > 1 và không tone map → vượt ngưỡng bloom, Mặt Trời toả sáng.
-    const material = new MeshBasicMaterial({ color: new Color(1, 0.86, 0.6).multiplyScalar(2.2) })
+    const base = created
+      ? new Color(created.tint).lerp(new Color('#ffffff'), 0.25)
+      : new Color(1, 0.86, 0.6)
+    const material = new MeshBasicMaterial({ color: base.multiplyScalar(2.2) })
     material.toneMapped = false
     const spin = new Mesh(sphere, material)
     tilt.add(spin)
     const glow = new Sprite(
       new SpriteMaterial({
-        map: glowTexture(),
+        map: glowTexture(!!created),
+        color: created ? new Color(created.tint) : 0xffffff,
         blending: AdditiveBlending,
         depthWrite: false,
         sizeAttenuation: false,
@@ -120,15 +135,20 @@ export function createBodyObjects(
     map: placeholder,
     roughness: 1,
     metalness: 0,
-    // Vệ tinh dùng chung texture đá, tô theo màu riêng.
-    color: body.kind === 'moon' ? new Color(body.color).lerp(new Color('#ffffff'), 0.35) : 0xffffff,
+    // Vệ tinh dùng chung texture đá, tô theo màu riêng; hành tinh tự tạo: texture xám tô màu.
+    color:
+      body.kind === 'moon'
+        ? new Color(body.color).lerp(new Color('#ffffff'), 0.35)
+        : created
+          ? new Color(created.tint)
+          : 0xffffff,
   })
   const spin = new Mesh(sphere, material)
   tilt.add(spin)
   const objects: BodyObjects = { group, tilt, spin, material, textureKey }
 
   if (body.planet?.atmosphere) {
-    const atmosphere = new Mesh(sphere, createAtmosphereMaterial())
+    const atmosphere = new Mesh(sphere, createAtmosphereMaterial(created?.atmosphereColor))
     atmosphere.renderOrder = 1
     tilt.add(atmosphere)
     objects.atmosphere = atmosphere
@@ -143,7 +163,9 @@ export function createBodyObjects(
         side: DoubleSide,
         transparent: true,
         depthWrite: false,
-        color: new Color(0.85, 0.85, 0.85),
+        color: created
+          ? new Color(created.tint).lerp(new Color('#ffffff'), 0.4).multiplyScalar(0.9)
+          : new Color(0.85, 0.85, 0.85),
       }),
     )
     mesh.renderOrder = 1

@@ -2,7 +2,7 @@ import { BufferAttribute, BufferGeometry, Color, LineBasicMaterial, LineLoop } f
 import { eclipticToScene } from '../ephemeris/frames'
 import { orbitPathEcliptic } from '../ephemeris/kepler'
 import { moonOffset } from '../model/moons'
-import { BODIES, moonDisplayFactor, type SystemBody } from '../model/solarSystem'
+import { moonDisplayFactor, type SystemBody } from '../model/solarSystem'
 
 const PLANET_SEGMENTS = 256
 const MOON_SEGMENTS = 96
@@ -38,14 +38,20 @@ export function updatePlanetOrbit(line: LineLoop, body: SystemBody, T: number) {
  * Quỹ đạo vệ tinh quanh hành tinh mẹ (tương đối, AU) trong một chu kỳ quanh ngày `d`,
  * cùng phép nén khoảng cách với vị trí hiển thị → đường đi qua đúng vệ tinh.
  */
-export function updateMoonOrbit(line: LineLoop, body: SystemBody, d: number, exaggeration: number) {
+export function updateMoonOrbit(
+  line: LineLoop,
+  body: SystemBody,
+  parent: SystemBody,
+  d: number,
+  exaggeration: number,
+) {
   const orbit = body.moon!.orbit
   const period = 360 / Math.abs(orbit.ratePerDay)
-  const pole = BODIES[body.parentIndex].pole
+  const pole = parent.pole
   const attr = line.geometry.attributes.position as BufferAttribute
   for (let k = 0; k < MOON_SEGMENTS; k++) {
     const off = moonOffset(orbit, d + (k / MOON_SEGMENTS) * period, pole)
-    const r = moonDisplayFactor(body, Math.hypot(off[0], off[1], off[2]), exaggeration)
+    const r = moonDisplayFactor(body, parent, Math.hypot(off[0], off[1], off[2]), exaggeration)
     attr.setXYZ(k, off[0] * r, off[1] * r, off[2] * r)
   }
   attr.needsUpdate = true

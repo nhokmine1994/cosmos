@@ -1,27 +1,36 @@
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo } from 'react'
-import { registerSystemNavigator } from '@/engine/camera'
+import { useEffect, useMemo, useRef } from 'react'
+import { registerSystemNavigator, systemViewpoint } from '@/engine/camera'
 import { registerPickSource } from '@/engine/picking'
 import { registerOverlayPass, registerScenePass } from '@/engine/rendering'
 import { simClock } from '@/engine/time'
 import { useAppStore } from '@/stores/useAppStore'
+import { displayedCreations } from '@/stores/useCreationStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import { useUiStore } from '@/stores/useUiStore'
-import { loadPlanetTextures } from '../textures/textureLoader'
+import { SOLAR_MODEL } from '../model/solarSystem'
+import { buildSystemModel } from '../model/systemModel'
+import { createTextureService } from '../textures/textureLoader'
 import { SolarSystemView } from '../view/SolarSystemView'
 
 /**
- * Hệ Mặt Trời: cảnh AU riêng vẽ qua lượt vẽ cảnh của pipeline (sau thiên hà, trước bloom), marker
- * qua lượt vẽ đè. Luôn gắn (texture sinh nền + shader biên dịch sẵn) để lần đầu vào không giật.
+ * Cảnh hệ sao (Hệ Mặt Trời hoặc hệ tự tạo): cảnh AU riêng vẽ qua lượt vẽ cảnh của pipeline (sau
+ * thiên hà, trước bloom), marker qua lượt vẽ đè. Luôn gắn (texture sinh nền + shader biên dịch sẵn)
+ * để lần đầu vào không giật. Mô hình hệ dựng lại khi đổi sao chủ hoặc đối tượng tự tạo đổi.
  */
 export function SolarSystem() {
   const gl = useThree((s) => s.gl)
   const view = useMemo(() => new SolarSystemView(), [])
 
-  useEffect(
-    () => loadPlanetTextures(view.textureKeys(), gl, (key, t) => view.setTexture(key, t)),
-    [view, gl],
-  )
+  useEffect(() => {
+    const textures = createTextureService(gl, (key, t) => view.setTexture(key, t))
+    view.onNeedTexture = (key) => textures.request(key)
+    for (const key of view.textureKeys()) textures.request(key)
+    return () => {
+      view.onNeedTexture = () => {}
+      textures.dispose()
+    }
+  }, [view, gl])
   // Biên dịch shader ngay lúc khởi động (đang ở màn hình chào), không phải lúc chuyển cảnh.
   useEffect(() => {
     gl.compile(view.scene, view.camera)
@@ -61,7 +70,17 @@ export function SolarSystem() {
   }, [view])
 
   // Ưu tiên −1: sau đồng hồ mô phỏng, trước camera (camera bám theo vị trí thiên thể).
+  const modelKey = useRef({ host: '', creations: null as unknown }).current
   useFrame((_, delta) => {
+    const creations = displayedCreations()
+    const host = systemViewpoint.host
+    if (host !== modelKey.host || creations !== modelKey.creations) {
+      modelKey.host = host
+      modelKey.creations = creations
+      // Sao chủ đã bị xoá: giữ hệ rỗng của nó (camera tự ra khỏi hệ).
+      const model = buildSystemModel(host, creations) ?? SOLAR_MODEL
+      if (model !== view.model) view.setModel(model)
+    }
     view.update(simClock.ms, delta, useAppStore.getState().settings.sizeScale === 'exaggerated')
     if (!view.isVisible()) view.markers.hide()
   }, -1)

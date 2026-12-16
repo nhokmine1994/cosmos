@@ -180,9 +180,101 @@ const SHADERS: Record<string, Shader> = {
   ),
 }
 
+/**
+ * Bề mặt của hành tinh tự tạo: thang xám (độ sáng), vật liệu tô theo màu người dùng chọn.
+ * Khoá `custom-<bề mặt>`.
+ */
+const CUSTOM_SHADERS: Record<string, Shader> = {
+  'custom-rocky': rocky(
+    [
+      [0, '#404040'],
+      [0.5, '#8c8c8c'],
+      [1, '#dadada'],
+    ],
+    4,
+    201,
+  ),
+  'custom-desert': (x, y, z, lat) => {
+    const h = fbm3(x * 2.5, y * 2.5, z * 2.5, 211, 5)
+    const dunes = Math.sin((x + fbm3(x * 3, y * 3, z * 3, 213, 3)) * 40) * 0.5 + 0.5
+    const v = clamp01(h * 0.75 + dunes * 0.12 + 0.12)
+    return mix(
+      ramp(
+        [
+          [0, '#707070'],
+          [0.5, '#b8b8b8'],
+          [1, '#ececec'],
+        ],
+        v,
+      ),
+      [250, 250, 250],
+      smooth(1.3, 1.45, Math.abs(lat)),
+    )
+  },
+  'custom-ocean': (x, y, z, lat) => {
+    const h = fbm3(x * 2.2, y * 2.2, z * 2.2, 221, 7)
+    let c: Rgb =
+      h > 0.55
+        ? ramp(
+            [
+              [0.55, '#9a9a9a'],
+              [0.75, '#d4d4d4'],
+            ],
+            h,
+          )
+        : ramp(
+            [
+              [0.3, '#2a2a2a'],
+              [0.55, '#585858'],
+            ],
+            h,
+          )
+    c = mix(c, [255, 255, 255], smooth(1.15, 1.3, Math.abs(lat) + (h - 0.5) * 0.4))
+    const cloud = fbm3(x * 4 + 3, y * 4, z * 4, 227, 5)
+    return mix(c, [255, 255, 255], smooth(0.55, 0.75, cloud) * 0.7)
+  },
+  'custom-ice': (x, y, z) => {
+    const h = fbm3(x * 3, y * 3, z * 3, 241, 5)
+    const crack = Math.abs(fbm3(x * 8, y * 8, z * 8, 243, 4) - 0.5)
+    const v = ramp(
+      [
+        [0, '#b4b4b4'],
+        [0.6, '#e6e6e6'],
+        [1, '#ffffff'],
+      ],
+      h,
+    )
+    return mix(v, [120, 120, 120], (1 - smooth(0.0, 0.03, crack)) * 0.6)
+  },
+  'custom-lava': (x, y, z) => {
+    const crust = fbm3(x * 3, y * 3, z * 3, 251, 5)
+    const vein = Math.abs(fbm3(x * 5, y * 5, z * 5, 253, 5) - 0.5)
+    const base = ramp(
+      [
+        [0, '#151515'],
+        [1, '#4a4a4a'],
+      ],
+      crust,
+    )
+    return mix(base, [255, 255, 255], 1 - smooth(0.01, 0.06, vein))
+  },
+  'custom-gas': gasGiant(
+    [
+      [0, '#6e6e6e'],
+      [0.35, '#b0b0b0'],
+      [0.55, '#ececec'],
+      [0.75, '#a4a4a4'],
+      [1, '#f4f4f4'],
+    ],
+    12,
+    0.25,
+    261,
+  ),
+}
+
 /** Texture equirectangular RGBA (u = kinh độ, v = vĩ độ). Chạy trong Worker. */
 export function generatePlanetTexture({ key, width, height }: TextureRequest): Uint8ClampedArray {
-  const shader = SHADERS[key] ?? SHADERS.moon
+  const shader = SHADERS[key] ?? CUSTOM_SHADERS[key] ?? SHADERS.moon
   const data = new Uint8ClampedArray(width * height * 4)
   for (let j = 0; j < height; j++) {
     const lat = (0.5 - (j + 0.5) / height) * Math.PI

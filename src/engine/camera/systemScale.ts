@@ -20,6 +20,8 @@ export interface SystemNavigator {
   bodyRadius: (id: string) => number
   /** Khoảng cách nhìn khi Focus (AU), vd. 4 lần bán kính hiển thị. */
   focusDistance: (id: string) => number
+  /** Sao chủ của hệ đang dựng (vị trí / bán kính ở trên chỉ có cho thiên thể của hệ này). */
+  hostId: () => string
 }
 
 let navigator: SystemNavigator | null = null
@@ -38,6 +40,8 @@ export function getSystemNavigator(): SystemNavigator | null {
  */
 export const systemViewpoint = {
   active: false,
+  /** Sao chủ của hệ đang vào ('sun' hoặc id sao tự tạo). */
+  host: 'sun',
   blend: 0,
   position: new Vector3(),
   quaternion: new Quaternion(),

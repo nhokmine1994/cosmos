@@ -18,7 +18,10 @@ import { usePresence } from '@/hooks/usePresence'
 import { useUiShortcuts } from '@/hooks/useUiShortcuts'
 import { useUiStore } from '@/stores/useUiStore'
 import { useObjectShortcuts } from '@/hooks/useObjectShortcuts'
+import { ConfirmDialog } from '@/components/overlays/ConfirmDialog'
+import { useCreationShortcuts } from '@/hooks/useCreationShortcuts'
 import { AppContextMenu } from './AppContextMenu'
+import { AppCreationStudio } from './AppCreationStudio'
 import { AppInspector } from './AppInspector'
 import { AppLayersPanel } from './AppLayersPanel'
 import { AppLibraryPanel } from './AppLibraryPanel'
@@ -48,6 +51,9 @@ export function UiLayer() {
   const fullscreen = useFullscreenState()
   useUiShortcuts()
   useObjectShortcuts()
+  useCreationShortcuts()
+  const confirm = useUiStore((s) => s.confirm)
+  const closeConfirm = useUiStore((s) => s.closeConfirm)
   const dismissToastKey = useUiStore((s) => s.dismissToastKey)
   const creationObjects = useCreationStore((s) => s.objects)
   const creationDraft = useCreationStore((s) => s.draft)
@@ -81,6 +87,7 @@ export function UiLayer() {
           {openPanel === 'layers' && <AppLayersPanel />}
           {openPanel === 'search' && <AppSearch />}
           {openPanel === 'library' && <AppLibraryPanel />}
+          {openPanel === 'create' && <AppCreationStudio />}
           <AppRestorePrompt />
           <AppInspector />
           <AppContextMenu />
@@ -92,6 +99,16 @@ export function UiLayer() {
         <IntroSkipButton onSkip={() => getCameraRig()?.skipFlight()} />
       )}
       {!uiHidden && <ToastStack />}
+      {confirm && (
+        <ConfirmDialog
+          {...confirm}
+          onCancel={closeConfirm}
+          onConfirm={() => {
+            closeConfirm()
+            confirm.onConfirm()
+          }}
+        />
+      )}
       {uiHidden && phase !== 'splash' && <HiddenUiHint />}
       {splash.mounted && (
         <SplashScreen

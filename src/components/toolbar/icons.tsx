@@ -131,3 +131,12 @@ export const SavedIcon = () => (
     <path d="M9 6l1.2-2h3.6L15 6" />
   </Icon>
 )
+
+/** Creation Studio: hành tinh có vành + dấu cộng. */
+export const CreateIcon = () => (
+  <Icon>
+    <circle cx="10" cy="13" r="5" />
+    <path d="M3.5 15.5c2.5 1.6 9.5-.6 13-4" />
+    <path d="M18 3v6M15 6h6" />
+  </Icon>
+)

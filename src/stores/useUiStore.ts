@@ -22,7 +22,15 @@ export interface Toast {
 let nextToastId = 1
 
 /** Bảng nổi đang mở (mỗi lúc một bảng). */
-export type PanelId = 'settings' | 'layers' | 'search' | 'library'
+export type PanelId = 'settings' | 'layers' | 'search' | 'library' | 'create'
+
+/** Hộp thoại xác nhận (thao tác quan trọng như xoá). */
+export interface ConfirmRequest {
+  title: string
+  message: string
+  confirmLabel: string
+  onConfirm: () => void
+}
 
 interface UiState {
   phase: ScreenPhase
@@ -34,6 +42,7 @@ interface UiState {
   /** Toolbar thu gọn thành tab nhỏ (lưu). */
   toolbarCollapsed: boolean
   openPanel: PanelId | null
+  confirm: ConfirmRequest | null
 
   setPhase: (phase: ScreenPhase) => void
   setUiHidden: (hidden: boolean) => void
@@ -46,6 +55,8 @@ interface UiState {
   setToolbarCollapsed: (collapsed: boolean) => void
   togglePanel: (panel: PanelId) => void
   closePanel: () => void
+  askConfirm: (request: ConfirmRequest) => void
+  closeConfirm: () => void
 }
 
 /** Trạng thái giao diện (không phải mô phỏng). Chỉ các tuỳ chọn người dùng được lưu. */
@@ -58,6 +69,7 @@ export const useUiStore = create<UiState>()(
       toasts: [],
       toolbarCollapsed: false,
       openPanel: null,
+      confirm: null,
 
       setPhase: (phase) => set({ phase }),
       setUiHidden: (uiHidden) => set({ uiHidden }),
@@ -74,6 +86,8 @@ export const useUiStore = create<UiState>()(
       setToolbarCollapsed: (toolbarCollapsed) => set({ toolbarCollapsed }),
       togglePanel: (panel) => set((s) => ({ openPanel: s.openPanel === panel ? null : panel })),
       closePanel: () => set({ openPanel: null }),
+      askConfirm: (confirm) => set({ confirm }),
+      closeConfirm: () => set({ confirm: null }),
       dismissToastKey: (key) => set((s) => ({ toasts: s.toasts.filter((t) => t.key !== key) })),
     }),
     {

@@ -29,8 +29,17 @@ export function planetsOf(objects: readonly CreatedObject[], hostId: string): Cr
 
 const LETTERS = 'bcdefghijklmnopq'
 
-/** Tên gợi ý cho hành tinh thứ k của sao: "<sao> b", "<sao> c"… (bỏ qua tên đã dùng). */
+/**
+ * Tên gợi ý cho hành tinh mới của sao: "<sao> b", "<sao> c"… (kiểu đặt tên ngoại hành tinh); quanh
+ * Mặt Trời: "Hành tinh mới", "Hành tinh mới 2"… Bỏ qua tên đã dùng.
+ */
 export function suggestPlanetName(hostName: string, taken: readonly string[]): string {
+  if (hostName === 'Mặt Trời') {
+    for (let k = 1; ; k++) {
+      const name = k === 1 ? 'Hành tinh mới' : `Hành tinh mới ${k}`
+      if (!taken.includes(name)) return name
+    }
+  }
   for (const l of LETTERS) {
     const name = `${hostName} ${l}`
     if (!taken.includes(name)) return name

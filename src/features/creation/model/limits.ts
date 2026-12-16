@@ -16,7 +16,7 @@ export const LIMITS = {
   angleDeg: [0, 360],
   planetCount: [0, 8],
   /** Khoảng cách đặt sao tính từ camera (ly). */
-  placeLy: [2, 60_000],
+  placeLy: [2, 100_000],
 } as const satisfies Record<string, readonly [number, number] | number>
 
 /** Số sao tự tạo tối đa / hành tinh tối đa quanh một sao chủ (giữ cảnh nhẹ). */

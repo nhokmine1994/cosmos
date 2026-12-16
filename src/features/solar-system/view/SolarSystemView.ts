@@ -76,7 +76,7 @@ export class SolarSystemView {
   readonly markers = new SystemMarkers()
   readonly navigator: SystemNavigator
   /** Gọi khi cần texture chưa có (texture bề mặt của hành tinh tự tạo sinh khi dùng lần đầu). */
-  onNeedTexture: (key: string) => void = () => {}
+  private onNeedTexture: (key: string) => void = () => {}
   model: SystemModel = SOLAR_MODEL
   state: SystemState = createSystemState()
   private exaggeration = 1
@@ -114,6 +114,10 @@ export class SolarSystemView {
       },
       hostId: () => this.model.hostId,
     }
+  }
+
+  setTextureRequester(fn: (key: string) => void) {
+    this.onNeedTexture = fn
   }
 
   /** Khoá texture của mô hình hiện tại (mỗi khoá một lần). */

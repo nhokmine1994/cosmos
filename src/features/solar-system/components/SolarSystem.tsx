@@ -24,10 +24,10 @@ export function SolarSystem() {
 
   useEffect(() => {
     const textures = createTextureService(gl, (key, t) => view.setTexture(key, t))
-    view.onNeedTexture = (key) => textures.request(key)
+    view.setTextureRequester((key) => textures.request(key))
     for (const key of view.textureKeys()) textures.request(key)
     return () => {
-      view.onNeedTexture = () => {}
+      view.setTextureRequester(() => {})
       textures.dispose()
     }
   }, [view, gl])

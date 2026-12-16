@@ -30,12 +30,15 @@ export const DEFAULT_SETTINGS: AppSettings = {
 
 interface AppState {
   viewMode: ViewMode
+  /** Sao chủ của hệ đang vào / vào gần nhất ('sun' hoặc id sao tự tạo). */
+  systemHost: string
   cameraMode: CameraMode
   selected: SelectedObject | null
   hovered: SelectedObject | null
   settings: AppSettings
 
   setViewMode: (mode: ViewMode) => void
+  setSystemHost: (host: string) => void
   setCameraMode: (mode: CameraMode) => void
   toggleCameraMode: () => void
   select: (object: SelectedObject | null) => void
@@ -51,12 +54,14 @@ export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
       viewMode: 'galaxy',
+      systemHost: 'sun',
       cameraMode: 'orbit',
       selected: null,
       hovered: null,
       settings: DEFAULT_SETTINGS,
 
       setViewMode: (viewMode) => set({ viewMode, selected: null, hovered: null }),
+      setSystemHost: (systemHost) => set({ systemHost }),
       setCameraMode: (cameraMode) => set({ cameraMode }),
       toggleCameraMode: () =>
         set((s) => ({ cameraMode: s.cameraMode === 'orbit' ? 'free' : 'orbit' })),

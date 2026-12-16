@@ -26,7 +26,7 @@ export function CatalogMarkers({ objects }: CatalogMarkersProps) {
     const sel = useSelectionStore.getState()
     field.update(state, delta, {
       active: ui.phase === 'explore' && !ui.uiHidden,
-      hiddenId: app.viewMode === 'solar-system' ? 'sun' : null,
+      hiddenId: app.viewMode === 'solar-system' && app.systemHost === 'sun' ? 'sun' : null,
       layers: app.settings.layers,
       selectedId: sel.selectedId,
       hoveredId: sel.hoveredId,

@@ -61,7 +61,11 @@ export function parseCameraView(v: unknown, path = 'camera'): CameraView {
     }
   }
   if (o.scale === 'system') {
-    return { scale: 'system', anchor: id(o.anchor, `${path}.anchor`), position, target }
+    const anchor = id(o.anchor, `${path}.anchor`)
+    if (o.host === undefined || o.host === 'sun') {
+      return { scale: 'system', anchor, position, target }
+    }
+    return { scale: 'system', host: id(o.host, `${path}.host`), anchor, position, target }
   }
   return fail(`${path}.scale`, 'cần galaxy hoặc system')
 }

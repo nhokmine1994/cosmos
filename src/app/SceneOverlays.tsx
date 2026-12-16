@@ -1,5 +1,6 @@
 import { OverlayLayer } from '@/engine/rendering'
 import { DEFAULT_GALAXY, GalacticGrid } from '@/features/galaxy'
+import { CreatedStarMarkers } from '@/features/creation'
 import { CATALOG, CatalogMarkers } from '@/features/objects'
 import { useAppStore } from '@/stores/useAppStore'
 import { useUiStore } from '@/stores/useUiStore'
@@ -20,6 +21,7 @@ export function SceneOverlays() {
           <GalacticGrid radius={DEFAULT_GALAXY.radius} />
         </group>
         <CatalogMarkers objects={CATALOG} />
+        <CreatedStarMarkers />
       </OverlayLayer>
     </>
   )

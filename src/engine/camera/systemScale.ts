@@ -35,6 +35,29 @@ export function getSystemNavigator(): SystemNavigator | null {
 }
 
 /**
+ * Danh bạ hệ sao: mọi sao chủ có cảnh hệ (Mặt Trời + sao tự tạo) và sao chủ của từng thiên thể.
+ * App đăng ký; camera dùng để vào hệ gần nhất và bay chéo giữa các hệ.
+ */
+export interface SystemDirectory {
+  /** Vị trí sao chủ trong cảnh thiên hà (đv cảnh); null = không có. */
+  hostPosition: (hostId: string, out: Vector3) => boolean
+  /** Sao chủ gần `position` nhất trong bán kính `radius` (đv cảnh). */
+  nearestHost: (position: Vector3, radius: number) => string | null
+  /** Sao chủ của một thiên thể trong hệ; null = không thuộc hệ nào. */
+  hostOf: (bodyId: string) => string | null
+}
+
+let directory: SystemDirectory | null = null
+
+export function registerSystemDirectory(d: SystemDirectory | null) {
+  directory = d
+}
+
+export function getSystemDirectory(): SystemDirectory | null {
+  return directory
+}
+
+/**
  * Tư thế camera Hệ Mặt Trời (AU, float64 trong JS) do CameraRig ghi mỗi frame, cảnh hệ đọc để
  * đặt vật thể tương đối với camera. `blend` 0 → 1: mức hiện của cảnh hệ (mờ dần khi chuyển thang).
  */

@@ -2,6 +2,17 @@ import type { CameraView } from '@/engine/camera'
 import { clampSimTime, RATE_STEPS } from '@/engine/time/simClock'
 import type { LibraryData, SavedView } from '@/stores/useLibraryStore'
 import type { AppSettings, LayerVisibility, QualityLevel, SizeScale } from '@/types/app'
+import {
+  bool,
+  fail,
+  id,
+  list,
+  num,
+  obj,
+  oneOf,
+  ValidationError,
+  vec3 as vec3Of,
+} from '@/utils/validate'
 
 /** Phiên làm việc: thứ được hỏi trước khi khôi phục (camera, thời gian, đối tượng đang chọn). */
 export interface SessionSnapshot {
@@ -30,53 +41,12 @@ export type ParseResult<T> = { ok: true; value: T } | { ok: false; error: string
 
 /** File nhập tối đa (đủ rộng cho 50 góc nhìn + lịch sử; chặn file nhầm cỡ lớn). */
 export const IMPORT_MAX_BYTES = 1_000_000
-const ID_MAX = 64
 const MAX_RATE = RATE_STEPS[RATE_STEPS.length - 1]
 const QUALITIES: readonly QualityLevel[] = ['low', 'medium', 'high']
 const SIZE_SCALES: readonly SizeScale[] = ['exaggerated', 'true']
 /** Toạ độ hợp lệ: thiên hà ±10⁴ đơn vị, hệ ±10⁶ AU. */
 const COORD_MAX = 1e6
-
-class Invalid extends Error {}
-
-const fail = (path: string, what: string): never => {
-  throw new Invalid(`${path}: ${what}`)
-}
-const isObj = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v)
-
-function obj(v: unknown, path: string): Record<string, unknown> {
-  return isObj(v) ? v : fail(path, 'cần một object')
-}
-function num(v: unknown, path: string, min = -Infinity, max = Infinity): number {
-  return typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max
-    ? v
-    : fail(path, `cần số trong [${min}, ${max}]`)
-}
-function bool(v: unknown, path: string): boolean {
-  return typeof v === 'boolean' ? v : fail(path, 'cần true/false')
-}
-function id(v: unknown, path: string): string {
-  return typeof v === 'string' && v.length > 0 && v.length <= ID_MAX && /^[\w.*+-]+$/.test(v)
-    ? v
-    : fail(path, 'mã không hợp lệ')
-}
-function oneOf<T extends string>(v: unknown, options: readonly T[], path: string): T {
-  return options.includes(v as T) ? (v as T) : fail(path, `cần một trong ${options.join(', ')}`)
-}
-function vec3(v: unknown, path: string): [number, number, number] {
-  if (!Array.isArray(v) || v.length !== 3) fail(path, 'cần [x, y, z]')
-  const a = v as unknown[]
-  return [
-    num(a[0], `${path}[0]`, -COORD_MAX, COORD_MAX),
-    num(a[1], `${path}[1]`, -COORD_MAX, COORD_MAX),
-    num(a[2], `${path}[2]`, -COORD_MAX, COORD_MAX),
-  ]
-}
-function list<T>(v: unknown, path: string, max: number, item: (x: unknown, p: string) => T): T[] {
-  if (!Array.isArray(v)) fail(path, 'cần một mảng')
-  return (v as unknown[]).slice(0, max).map((x, i) => item(x, `${path}[${i}]`))
-}
+const vec3 = (v: unknown, path: string) => vec3Of(v, path, COORD_MAX)
 
 export function parseCameraView(v: unknown, path = 'camera'): CameraView {
   const o = obj(v, path)
@@ -183,7 +153,7 @@ export function parseExport(text: string, defaults: AppSettings): ParseResult<Ex
       },
     }
   } catch (e) {
-    if (e instanceof Invalid) return { ok: false, error: `Dữ liệu sai ở ${e.message}` }
+    if (e instanceof ValidationError) return { ok: false, error: `Dữ liệu sai ở ${e.message}` }
     throw e
   }
 }

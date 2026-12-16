@@ -1,0 +1,109 @@
+{
+  "format": "cosmos-export",
+  "version": 2,
+  "exportedAt": "2026-12-16T09:30:00.000Z",
+  "settings": {
+    "quality": "high",
+    "layers": {
+      "stars": true,
+      "nebulae": true,
+      "blackHoles": true,
+      "labels": true,
+      "grid": false,
+      "orbits": true
+    },
+    "timeScale": 1,
+    "sizeScale": "true",
+    "reducedMotion": false,
+    "adaptiveQuality": true
+  },
+  "library": {
+    "bookmarks": ["altair", "cs-e2e-p1"],
+    "searchHistory": ["saturn", "sun", "sirius", "titan", "jupiter", "mars"],
+    "views": [
+      {
+        "id": "vmxoypq1p0",
+        "name": "Quanh Sao Thổ",
+        "createdAt": 1797354922525,
+        "view": {
+          "scale": "system",
+          "anchor": "saturn",
+          "position": [0.0011370337346590098, 0.002454276806699518, 0.0003289446036021104],
+          "target": [0, 0, 0]
+        },
+        "simTimeMs": 1829526637784.0984
+      }
+    ]
+  },
+  "session": {
+    "savedAt": 1797354938227,
+    "camera": {
+      "scale": "system",
+      "host": "cs-e2e",
+      "anchor": "cs-e2e-p1",
+      "position": [0.0021, 0.0012, 0.0031],
+      "target": [0, 0, 0]
+    },
+    "simTimeMs": 1829526637784.0984,
+    "timeScale": 2629746,
+    "playing": false,
+    "selectedId": "cs-e2e-p1"
+  },
+  "creations": [
+    {
+      "kind": "star",
+      "id": "cs-e2e",
+      "name": "Kiểm Thử",
+      "position": [10, 0.5, 200],
+      "radiusSolar": 1.2,
+      "color": "#aabfff",
+      "luminosity": 1.6,
+      "glow": 0.6,
+      "createdAt": 1797354900000
+    },
+    {
+      "kind": "planet",
+      "id": "cs-e2e-p1",
+      "name": "Kiểm Thử b",
+      "hostId": "cs-e2e",
+      "radiusEarth": 1.4,
+      "color": "#2f6fb0",
+      "surface": "ocean",
+      "atmosphere": true,
+      "atmosphereColor": "#8fc3ff",
+      "rings": true,
+      "moons": 2,
+      "dayHours": 26,
+      "orbit": {
+        "aAu": 1.3,
+        "e": 0.05,
+        "iDeg": 2,
+        "phaseDeg": 40,
+        "nodeDeg": 15
+      },
+      "createdAt": 1797354900001
+    },
+    {
+      "kind": "planet",
+      "id": "cp-e2e-sun",
+      "name": "Hành tinh mới",
+      "hostId": "sun",
+      "radiusEarth": 2.2,
+      "color": "#c25a2a",
+      "surface": "lava",
+      "atmosphere": false,
+      "atmosphereColor": "#ffffff",
+      "rings": false,
+      "moons": 0,
+      "dayHours": 40,
+      "orbit": {
+        "aAu": 2.2,
+        "e": 0.1,
+        "iDeg": 4,
+        "phaseDeg": 120,
+        "nodeDeg": 60
+      },
+      "createdAt": 1797354900002
+    }
+  ]
+}

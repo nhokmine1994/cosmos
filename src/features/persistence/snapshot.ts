@@ -1,7 +1,9 @@
 import type { CameraView } from '@/engine/camera'
+import { parseCreations } from '@/features/creation/model/parse'
 import { clampSimTime, RATE_STEPS } from '@/engine/time/simClock'
 import type { LibraryData, SavedView } from '@/stores/useLibraryStore'
 import type { AppSettings, LayerVisibility, QualityLevel, SizeScale } from '@/types/app'
+import type { CreatedObject } from '@/types/creation'
 import {
   bool,
   fail,
@@ -25,7 +27,8 @@ export interface SessionSnapshot {
 }
 
 export const EXPORT_FORMAT = 'cosmos-export'
-export const EXPORT_VERSION = 1
+/** v2 (Phase 6): thêm `creations`. File v1 vẫn nhập được (giữ nguyên đối tượng tự tạo hiện có). */
+export const EXPORT_VERSION = 2
 
 /** File JSON xuất ra: đủ để máy khác dựng lại đúng trạng thái. */
 export interface ExportFile {
@@ -35,6 +38,8 @@ export interface ExportFile {
   settings: AppSettings
   library: LibraryData
   session: SessionSnapshot
+  /** Sao / hành tinh tự tạo (v2+); null = file v1, không đụng tới đối tượng hiện có. */
+  creations: CreatedObject[] | null
 }
 
 export type ParseResult<T> = { ok: true; value: T } | { ok: false; error: string }
@@ -154,6 +159,7 @@ export function parseExport(text: string, defaults: AppSettings): ParseResult<Ex
         settings: parseSettings(o.settings, defaults),
         library: parseLibrary(o.library),
         session: parseSession(o.session),
+        creations: version >= 2 ? parseCreations(o.creations ?? []) : null,
       },
     }
   } catch (e) {

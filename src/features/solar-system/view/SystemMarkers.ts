@@ -6,6 +6,7 @@ import {
   PerspectiveCamera,
   Points,
   Scene,
+  Sphere,
   Vector3,
 } from 'three'
 import { createMarkerMaterial, MARKER_SHAPE } from '@/engine/rendering/markers'
@@ -74,6 +75,8 @@ export class SystemMarkers {
     g.setAttribute('aShape', new BufferAttribute(shapes, 1))
     g.setAttribute('aSize', new BufferAttribute(new Float32Array(n + 2), 1))
     g.setAttribute('aAlpha', new BufferAttribute(new Float32Array(n + 2), 1))
+    // Vị trí đổi mỗi frame: đặt sẵn khối bao để three không tự tính (khi sắp xếp vật trong suốt).
+    g.boundingSphere = new Sphere(new Vector3(), Number.MAX_VALUE)
     this.geometry.dispose()
     this.geometry = g
     this.points.geometry = g
@@ -92,6 +95,13 @@ export class SystemMarkers {
       const x = s.relative[i * 3]
       const y = s.relative[i * 3 + 1]
       const z = s.relative[i * 3 + 2]
+      // Frame đầu sau khi đổi hệ: vị trí chưa tính xong (NaN) → ẩn, không đẩy NaN vào buffer.
+      if (!Number.isFinite(x + y + z)) {
+        pos.setXYZ(i, 0, 0, 0)
+        screen[i * 3] = NaN
+        screen[i * 3 + 2] = 0
+        continue
+      }
       pos.setXYZ(i, x, y, z)
       const dist = Math.hypot(x, y, z)
       _v.set(x, y, z).project(camera)

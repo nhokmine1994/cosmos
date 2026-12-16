@@ -19,6 +19,8 @@ import {
 import { SUN_POSITION } from '@/features/objects/coordinates'
 import type { CreatedPlanet, CreatedStar } from '@/types/creation'
 import { ValidationError } from '@/utils/validate'
+import { searchObjects } from '@/app/objectInfo'
+import { createdEntity, createdName, createdRows } from '@/features/creation/info'
 
 const STAR: CreatedStar = {
   ...defaultStar([10, 0, 200], []),
@@ -172,5 +174,41 @@ describe('creation parse', () => {
   it('đọc dữ liệu đã lưu: bỏ mục hỏng, giữ mục tốt', () => {
     expect(readStoredCreations([STAR, { kind: 'star' }, planets[0]])).toEqual([STAR, planets[0]])
     expect(readStoredCreations('rác')).toEqual([])
+  })
+})
+
+describe('creation info', () => {
+  const planet: CreatedPlanet = {
+    ...defaultPlanet(STAR.id, STAR.name, STAR, []),
+    id: 'cp-test',
+    name: 'Aurora b',
+    moons: 2,
+  }
+  const objects = [STAR, planet]
+
+  it('tra sao, hành tinh và vệ tinh sinh kèm theo id', () => {
+    expect(createdEntity('cs-test', objects)?.kind).toBe('star')
+    const p = createdEntity('cp-test', objects)
+    expect(p?.kind === 'planet' && p.host?.id).toBe('cs-test')
+    const m = createdEntity('cp-test-m2', objects)
+    expect(m?.kind === 'moon' && createdName(m)).toBe('Aurora b II')
+    expect(createdEntity('cp-test-m3', objects)).toBeUndefined()
+    expect(createdEntity('nope', objects)).toBeUndefined()
+  })
+
+  it('dữ kiện hành tinh có chu kỳ theo Kepler III quanh sao chủ', () => {
+    const p = createdEntity('cp-test', objects)!
+    const rows = createdRows(p, objects)
+    expect(rows.find((r) => r.label === 'Sao chủ')?.value).toBe('Aurora')
+    expect(rows.some((r) => r.label === 'Chu kỳ quỹ đạo')).toBe(true)
+    expect(createdRows(createdEntity('cs-test', objects)!, objects).at(-1)?.value).toBe('1')
+  })
+
+  it('tìm kiếm gồm đối tượng tự tạo', () => {
+    expect(searchObjects('aurora b', objects)[0].item.id).toBe('cp-test')
+    expect(searchObjects('tu tao', objects, 20).map((r) => r.item.id)).toEqual(
+      expect.arrayContaining(['cs-test', 'cp-test', 'cp-test-m1']),
+    )
+    expect(searchObjects('sao hoa', objects)[0].item.id).toBe('mars')
   })
 })

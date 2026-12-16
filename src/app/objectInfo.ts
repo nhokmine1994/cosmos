@@ -1,4 +1,5 @@
 import type { SearchItem } from '@/components/search/SearchPanel'
+import type { CreatedObject } from '@/types/creation'
 import {
   CATALOG,
   catalogSearchable,
@@ -7,6 +8,12 @@ import {
   KIND_LABEL,
   type Searchable,
 } from '@/features/objects'
+import {
+  createdEntity,
+  createdName,
+  createdSearchables,
+  createdSubtitle,
+} from '@/features/creation'
 import {
   BODIES,
   BODY_KIND_KEYWORDS,
@@ -21,14 +28,19 @@ import {
  * mục tìm kiếm. Mặt Trời có ở cả hai nguồn — dùng bản danh mục (đầy đủ dữ kiện hơn).
  */
 export function objectName(id: string): string | undefined {
-  return getCatalogObject(id)?.name ?? bodyById(id)?.name
+  const known = getCatalogObject(id)?.name ?? bodyById(id)?.name
+  if (known) return known
+  const e = createdEntity(id)
+  return e && createdName(e)
 }
 
 export function objectSubtitle(id: string): string | undefined {
   const o = getCatalogObject(id)
   if (o) return `${KIND_LABEL[o.kind]} · ${o.type}`
   const b = bodyById(id)
-  return b ? bodySubtitle(b) : undefined
+  if (b) return bodySubtitle(b)
+  const e = createdEntity(id)
+  return e && createdSubtitle(e)
 }
 
 export function toSearchItem(id: string): SearchItem | undefined {
@@ -44,7 +56,23 @@ const SYSTEM_SEARCHABLES: Searchable[] = BODIES.filter((b) => !getCatalogObject(
   prominence: bodyProminence(b),
 }))
 
-export const searchObjects = createSearchIndex<Searchable>([
+const searchBuiltIn = createSearchIndex<Searchable>([
   ...CATALOG.map(catalogSearchable),
   ...SYSTEM_SEARCHABLES,
 ])
+
+/** Chỉ mục đối tượng tự tạo — dựng lại khi danh sách đổi (tham chiếu mảng mới). */
+let createdIndex: {
+  objects: readonly CreatedObject[]
+  search: ReturnType<typeof createSearchIndex>
+} | null = null
+
+/** Tìm trong danh mục, Hệ Mặt Trời và đối tượng tự tạo; gộp theo điểm. */
+export function searchObjects(query: string, objects: readonly CreatedObject[], limit = 8) {
+  if (createdIndex?.objects !== objects) {
+    createdIndex = { objects, search: createSearchIndex(createdSearchables(objects)) }
+  }
+  return [...searchBuiltIn(query, limit), ...createdIndex.search(query, limit)]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+}

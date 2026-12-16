@@ -1,4 +1,5 @@
 import { getCameraRig } from '@/engine/camera'
+import { focusCreated } from '@/features/creation/actions'
 import { focusObject, getCatalogObject, selectObject } from '@/features/objects'
 import { BODY_INDEX } from '@/features/solar-system'
 
@@ -9,11 +10,12 @@ export function isSystemBody(id: string): boolean {
 
 /**
  * Focus mọi loại đối tượng theo id: thiên thể danh mục bay trong thang thiên hà; hành tinh / vệ tinh
- * bay vào Hệ Mặt Trời. Mặt Trời: đang ở trong hệ thì quay quanh nó trong hệ, ngoài hệ thì như sao.
+ * bay vào Hệ Mặt Trời; đối tượng tự tạo bay vào hệ của sao chủ. Mặt Trời: đang ở trong hệ thì quay quanh nó trong hệ, ngoài hệ thì như sao.
  */
 export function focusAny(id: string) {
   const rig = getCameraRig()
   if (!rig) return
+  if (focusCreated(id)) return
   const inSystem = rig.scale() === 'system'
   if (isSystemBody(id) && (id !== 'sun' || inSystem || !getCatalogObject(id))) {
     selectObject(id)

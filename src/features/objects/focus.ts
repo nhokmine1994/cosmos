@@ -18,7 +18,10 @@ const DEFAULT_DIR: Vec3 = [0, 0.45, 0.89]
  * Tư thế Focus: nhìn vào đối tượng từ phía camera hiện tại (giữ hướng tiếp cận → không quay
  * vòng), ở khoảng cách `focusDistance`.
  */
-export function focusPose(o: CatalogObject, cameraPosition: Vec3): CameraPose {
+export function focusPose(
+  o: Pick<CatalogObject, 'position' | 'kind' | 'sizeLy'>,
+  cameraPosition: Vec3,
+): CameraPose {
   const [px, py, pz] = o.position
   let dx = cameraPosition[0] - px
   let dy = cameraPosition[1] - py

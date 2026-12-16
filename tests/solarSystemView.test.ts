@@ -61,17 +61,17 @@ describe('thông tin thiên thể', () => {
 
 describe('tìm kiếm chung', () => {
   it('tìm hành tinh theo tên tiếng Việt không dấu và tiếng Anh', () => {
-    expect(searchObjects('sao hoa')[0].item.id).toBe('mars')
-    expect(searchObjects('jupiter')[0].item.id).toBe('jupiter')
+    expect(searchObjects('sao hoa', [])[0].item.id).toBe('mars')
+    expect(searchObjects('jupiter', [])[0].item.id).toBe('jupiter')
   })
   it('tìm theo loại: "vệ tinh" ra các vệ tinh, "hành tinh" ra hành tinh', () => {
-    const moons = searchObjects('vệ tinh', 20).map((r) => r.item.id)
+    const moons = searchObjects('vệ tinh', [], 20).map((r) => r.item.id)
     expect(moons).toEqual(expect.arrayContaining(['moon', 'io', 'titan']))
-    const planets = searchObjects('hanh tinh', 20).map((r) => r.item.id)
+    const planets = searchObjects('hanh tinh', [], 20).map((r) => r.item.id)
     expect(planets).toEqual(expect.arrayContaining(['earth', 'neptune']))
   })
   it('Mặt Trời chỉ xuất hiện một lần', () => {
-    expect(searchObjects('mat troi', 20).filter((r) => r.item.id === 'sun')).toHaveLength(1)
+    expect(searchObjects('mat troi', [], 20).filter((r) => r.item.id === 'sun')).toHaveLength(1)
   })
 })
 

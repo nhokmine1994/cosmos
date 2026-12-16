@@ -1,5 +1,5 @@
 import { getCameraRig } from '@/engine/camera'
-import { selectObject } from '@/features/objects'
+import { focusFlightSeconds, focusPose, selectObject } from '@/features/objects'
 import { useAppStore } from '@/stores/useAppStore'
 import { useCreationStore, type CreationDraft, type StarPlacement } from '@/stores/useCreationStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
@@ -16,6 +16,7 @@ import {
   starById,
   starPlacementError,
 } from './model/factory'
+import { createdEntity } from './info'
 import { LIMITS, MAX_STARS } from './model/limits'
 
 /** 1 đơn vị cảnh = 100 năm ánh sáng. */
@@ -229,4 +230,53 @@ export function redoCreation() {
 /** Đối tượng tự tạo (sao / hành tinh đã lưu) theo id. */
 export function createdById(id: string): CreatedObject | undefined {
   return useCreationStore.getState().objects.find((o) => o.id === id)
+}
+
+/** Khoảng cách nhìn toàn hệ sao tự tạo (AU): thấy trọn quỹ đạo ngoài cùng. */
+export function systemOverviewAu(starId: string): number {
+  const planets = planetsOf(useCreationStore.getState().objects, starId)
+  const outer = planets.reduce((m, p) => Math.max(m, p.orbit.aAu * (1 + p.orbit.e)), 0)
+  return Math.max(outer * 1.8, 3)
+}
+
+/** Bay vào hệ của sao tự tạo, dừng ở góc nhìn toàn hệ. */
+export function enterCreatedSystem(starId: string) {
+  selectObject(starId)
+  getCameraRig()?.focusSystemBody(starId, systemOverviewAu(starId))
+}
+
+/** Đang ở trong hệ của sao `starId`? */
+export function insideSystemOf(starId: string): boolean {
+  const app = useAppStore.getState()
+  return app.viewMode === 'solar-system' && app.systemHost === starId
+}
+
+/**
+ * Focus đối tượng tự tạo. Sao: trong hệ của nó thì quay quanh nó, ngoài hệ thì bay tới như một
+ * ngôi sao trong thiên hà. Hành tinh / vệ tinh: bay vào hệ của sao chủ rồi tới thiên thể.
+ * Trả false nếu `id` không phải đối tượng tự tạo.
+ */
+export function focusCreated(id: string): boolean {
+  const e = createdEntity(id)
+  const rig = getCameraRig()
+  if (!e || !rig) return !!e
+  selectObject(id)
+  if (e.kind !== 'star' || insideSystemOf(id)) {
+    rig.focusSystemBody(id)
+    return true
+  }
+  const target = { position: e.object.position, kind: 'star' as const, sizeLy: 0 }
+  const from = rig.getPose().position
+  const pose = focusPose(target, from)
+  const app = useAppStore.getState()
+  const start = Math.hypot(...from.map((v, i) => v - e.object.position[i]))
+  const seconds = app.settings.reducedMotion
+    ? 0
+    : focusFlightSeconds(
+        start,
+        Math.hypot(...pose.position.map((v, i) => v - e.object.position[i])),
+      )
+  app.setCameraMode('orbit')
+  rig.flyTo(pose, seconds)
+  return true
 }

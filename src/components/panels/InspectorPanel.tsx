@@ -8,6 +8,13 @@ export interface InspectorRow {
   dataClass?: DataClass
 }
 
+export interface InspectorAction {
+  label: string
+  onClick: () => void
+  /** Hành động phá huỷ (vd. Xoá) — tô đỏ nhẹ. */
+  danger?: boolean
+}
+
 interface InspectorPanelProps {
   name: string
   /** vd. "Sao · Sao lùn vàng (dãy chính)". */
@@ -22,8 +29,8 @@ interface InspectorPanelProps {
   onClose: () => void
   onFocus: () => void
   onToggleBookmark: () => void
-  /** Hành động riêng của đối tượng (vd. "Vào Hệ Mặt Trời"). */
-  extraAction?: { label: string; onClick: () => void }
+  /** Hành động riêng của đối tượng (vd. "Vào Hệ Mặt Trời", "Sửa", "Xoá"). */
+  extraActions?: readonly InspectorAction[]
 }
 
 const CLASS_STYLE: Record<DataClass, string> = {
@@ -85,11 +92,16 @@ export function InspectorPanel(p: InspectorPanelProps) {
               <BookmarkIcon filled={p.bookmarked} />
               {p.bookmarked ? 'Đã yêu thích' : 'Yêu thích'}
             </button>
-            {p.extraAction && (
-              <button type="button" onClick={p.extraAction.onClick} className={BUTTON}>
-                {p.extraAction.label}
+            {p.extraActions?.map((a) => (
+              <button
+                key={a.label}
+                type="button"
+                onClick={a.onClick}
+                className={`${BUTTON} ${a.danger ? 'text-rose-200 hover:bg-rose-500/20' : ''}`}
+              >
+                {a.label}
               </button>
-            )}
+            ))}
           </div>
 
           <dl className="divide-y divide-white/5">

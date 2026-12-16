@@ -21,8 +21,13 @@ import {
   type SystemState,
 } from '../model/solarSystem'
 import { placeholderTexture } from '../textures/textureLoader'
-import { createBodyObjects, type BodyObjects } from './bodyObjects'
-import { createOrbitLine, updateMoonOrbit, updatePlanetOrbit } from './orbitLines'
+import { applyBodyColors, createBodyObjects, type BodyObjects } from './bodyObjects'
+import {
+  createOrbitLine,
+  setOrbitLineColor,
+  updateMoonOrbit,
+  updatePlanetOrbit,
+} from './orbitLines'
 import { SystemMarkers } from './SystemMarkers'
 
 /** Tốc độ chuyển thang kích thước (phần/giây): ~0,7 s từ thật sang phóng đại. */
@@ -48,17 +53,20 @@ interface Slot {
   signature: string
 }
 
-/** Những gì buộc phải dựng lại vật thể (texture, khí quyển, vành, màu, quầng). */
+/**
+ * Những gì buộc phải dựng lại vật thể (loại, texture, khí quyển, vành, kích thước vành).
+ * Màu và quầng không nằm đây: đổi tại chỗ (`applyBodyColors`, quầng đọc mỗi frame).
+ */
 function signature(b: SystemBody): string {
-  const c = b.created
+  const rings = b.planet?.rings
   return [
     b.kind,
+    b.created ? 1 : 0,
     b.planet?.texture ?? '',
     b.planet?.atmosphere ? 1 : 0,
-    b.planet?.rings ? 1 : 0,
-    c?.tint ?? b.color,
-    c?.atmosphereColor ?? '',
-    c?.glow ?? '',
+    rings
+      ? `${(rings.innerKm / b.planet!.radiusKm).toFixed(3)}:${(rings.outerKm / b.planet!.radiusKm).toFixed(3)}`
+      : '',
   ].join('|')
 }
 
@@ -143,6 +151,10 @@ export class SolarSystemView {
       const prev = old.get(body.id)
       if (prev && prev.signature === sig) {
         old.delete(body.id)
+        if (prev.body !== body) {
+          applyBodyColors(prev.objects, body)
+          if (prev.line) setOrbitLineColor(prev.line, body)
+        }
         return { ...prev, body }
       }
       return this.createSlot(body, sig)

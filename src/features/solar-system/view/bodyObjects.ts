@@ -21,7 +21,7 @@ import {
 } from 'three'
 import { equatorialToScene, raDecToScene } from '../ephemeris/frames'
 import type { SystemBody } from '../model/solarSystem'
-import { createAtmosphereMaterial } from './atmosphere'
+import { createAtmosphereMaterial, setAtmosphereColor } from './atmosphere'
 
 /** Vật thể three.js của một thiên thể. `group` mang vị trí, `tilt` mang hướng trục, `spin` tự quay. */
 export interface BodyObjects {
@@ -107,17 +107,13 @@ export function createBodyObjects(
   const created = body.created
   if (body.kind === 'sun') {
     // Màu > 1 và không tone map → vượt ngưỡng bloom, Mặt Trời toả sáng.
-    const base = created
-      ? new Color(created.tint).lerp(new Color('#ffffff'), 0.25)
-      : new Color(1, 0.86, 0.6)
-    const material = new MeshBasicMaterial({ color: base.multiplyScalar(2.2) })
+    const material = new MeshBasicMaterial()
     material.toneMapped = false
     const spin = new Mesh(sphere, material)
     tilt.add(spin)
     const glow = new Sprite(
       new SpriteMaterial({
         map: glowTexture(!!created),
-        color: created ? new Color(created.tint) : 0xffffff,
         blending: AdditiveBlending,
         depthWrite: false,
         sizeAttenuation: false,
@@ -127,7 +123,9 @@ export function createBodyObjects(
     )
     glow.renderOrder = 2
     group.add(glow)
-    return { group, tilt, spin, material, textureKey: null, glow }
+    const sun: BodyObjects = { group, tilt, spin, material, textureKey: null, glow }
+    applyBodyColors(sun, body)
+    return sun
   }
 
   const textureKey = body.planet?.texture ?? 'moon'
@@ -135,13 +133,6 @@ export function createBodyObjects(
     map: placeholder,
     roughness: 1,
     metalness: 0,
-    // Vệ tinh dùng chung texture đá, tô theo màu riêng; hành tinh tự tạo: texture xám tô màu.
-    color:
-      body.kind === 'moon'
-        ? new Color(body.color).lerp(new Color('#ffffff'), 0.35)
-        : created
-          ? new Color(created.tint)
-          : 0xffffff,
   })
   const spin = new Mesh(sphere, material)
   tilt.add(spin)
@@ -163,14 +154,41 @@ export function createBodyObjects(
         side: DoubleSide,
         transparent: true,
         depthWrite: false,
-        color: created
-          ? new Color(created.tint).lerp(new Color('#ffffff'), 0.4).multiplyScalar(0.9)
-          : new Color(0.85, 0.85, 0.85),
       }),
     )
     mesh.renderOrder = 1
     tilt.add(mesh)
     objects.rings = mesh
   }
+  applyBodyColors(objects, body)
   return objects
+}
+
+const WHITE = new Color('#ffffff')
+
+/**
+ * Màu của vật thể theo dữ liệu thiên thể — gọi lúc dựng và mỗi khi đổi màu (kéo bảng màu khi xem
+ * trước) mà không dựng lại mesh / material.
+ */
+export function applyBodyColors(o: BodyObjects, body: SystemBody) {
+  const created = body.created
+  const material = o.material as MeshBasicMaterial | MeshStandardMaterial
+  if (body.kind === 'sun') {
+    // Màu > 1 và không tone map → vượt ngưỡng bloom, Mặt Trời toả sáng.
+    if (created) material.color.set(created.tint).lerp(WHITE, 0.25)
+    else material.color.setRGB(1, 0.86, 0.6)
+    material.color.multiplyScalar(2.2)
+    o.glow?.material.color.set(created ? created.tint : 0xffffff)
+    return
+  }
+  // Vệ tinh dùng chung texture đá, tô theo màu riêng; hành tinh tự tạo: texture xám tô màu.
+  if (body.kind === 'moon') material.color.set(body.color).lerp(WHITE, 0.35)
+  else material.color.set(created ? created.tint : 0xffffff)
+  const atm = o.atmosphere?.material
+  if (atm && created?.atmosphereColor) setAtmosphereColor(atm, created.atmosphereColor)
+  const ring = o.rings?.material as MeshBasicMaterial | undefined
+  if (ring) {
+    if (created) ring.color.set(created.tint).lerp(WHITE, 0.4).multiplyScalar(0.9)
+    else ring.color.setRGB(0.85, 0.85, 0.85)
+  }
 }

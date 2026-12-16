@@ -13,7 +13,7 @@ export function createOrbitLine(body: SystemBody): LineLoop<BufferGeometry, Line
   const g = new BufferGeometry()
   g.setAttribute('position', new BufferAttribute(new Float32Array(n * 3), 3))
   const m = new LineBasicMaterial({
-    color: new Color(body.color).lerp(new Color('#9fb7d9'), 0.5),
+    color: orbitColor(body, new Color()),
     transparent: true,
     opacity: body.kind === 'planet' ? 0.38 : 0.3,
     depthWrite: false,
@@ -21,6 +21,14 @@ export function createOrbitLine(body: SystemBody): LineLoop<BufferGeometry, Line
   const line = new LineLoop(g, m)
   line.frustumCulled = false
   return line
+}
+
+const ORBIT_BLUE = new Color('#9fb7d9')
+const orbitColor = (body: SystemBody, out: Color) => out.set(body.color).lerp(ORBIT_BLUE, 0.5)
+
+/** Đổi màu đường quỹ đạo theo màu thiên thể (tại chỗ). */
+export function setOrbitLineColor(line: LineLoop, body: SystemBody) {
+  orbitColor(body, (line.material as LineBasicMaterial).color)
 }
 
 /** Elip quỹ đạo hành tinh (quanh Mặt Trời, trục cảnh, AU) theo phần tử tại T. */

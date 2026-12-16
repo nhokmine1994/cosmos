@@ -93,8 +93,9 @@ describe('file xuất / nhập', () => {
     if (!newer.ok) expect(newer.error).toMatch(/mới hơn/)
   })
   it('file v1 (chưa có đối tượng tự tạo) vẫn nhập được, không đụng đối tượng hiện có', () => {
-    const { creations: _, ...v1 } = FILE
-    const r = parse({ ...v1, version: 1 })
+    const v1: Partial<ExportFile> = { ...FILE, version: 1 }
+    delete v1.creations
+    const r = parse(v1)
     expect(r.ok && r.value.creations).toBeNull()
   })
   it('v2: hành tinh mồ côi bị bỏ, dữ liệu sai báo đúng chỗ', () => {

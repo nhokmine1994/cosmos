@@ -258,6 +258,8 @@ export class CameraController {
           return
         }
         this.exitSystem()
+        // Tới góc nhìn đã chọn: không mang quán tính zoom của hệ (sẽ kéo camera quay lại sao).
+        this.carriedRadius = null
       }
       this.orbitCenter.set(...view.target)
       if (seconds > 0) {

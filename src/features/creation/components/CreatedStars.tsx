@@ -20,7 +20,7 @@ function useCreatedStars(): CreatedStar[] {
 }
 
 /**
- * Sao tự tạo ở thang thiên hà: một điểm sáng (sprite cộng sáng, vượt ngưỡng bloom) mỗi sao, kích
+ * Sao tự tạo ở thang thiên hà: một điểm sáng (cộng sáng, vượt ngưỡng bloom) mỗi sao, chung một draw call, kích
  * thước theo quầng và độ sáng, mờ dần khi ở xa. Đăng ký danh bạ hệ sao cho camera. Đặt trong cảnh
  * chính (trước bloom).
  */
@@ -35,11 +35,11 @@ export function CreatedStarGlows() {
   useEffect(() => field.setStars(stars), [field, stars])
   useEffect(() => () => field.dispose(), [field])
 
-  useFrame(({ camera, size }) => {
+  useFrame(({ camera, gl }) => {
     const app = useAppStore.getState()
     field.update(
       camera,
-      size.height,
+      gl.getPixelRatio(),
       app.viewMode === 'solar-system' ? app.systemHost : null,
       app.settings.layers.stars,
     )

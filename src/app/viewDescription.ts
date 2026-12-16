@@ -34,7 +34,11 @@ export function suggestViewName(view: CameraView): string {
 export function describeView(view: CameraView, simTimeMs: number): string {
   if (view.scale === 'system') {
     const day = new Date(simTimeMs).toLocaleDateString('vi-VN', { timeZone: 'UTC' })
-    return `Hệ Mặt Trời · ${objectName(view.anchor) ?? view.anchor} · ${day}`
+    const host =
+      view.host && view.host !== 'sun'
+        ? `Hệ ${objectName(view.host) ?? 'sao tự tạo'}`
+        : 'Hệ Mặt Trời'
+    return `${host} · ${objectName(view.anchor) ?? view.anchor} · ${day}`
   }
   return `Thiên hà · cách Mặt Trời ${formatLightYears(dist(view.position, SUN_POSITION) * LY_PER_UNIT)}`
 }

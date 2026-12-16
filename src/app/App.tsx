@@ -7,6 +7,7 @@ import { useMemo } from 'react'
 import { DEFAULT_GALAXY, Galaxy, STAR_COUNT_BY_QUALITY } from '@/features/galaxy'
 import { SUN_POSITION } from '@/features/objects'
 import { SolarSystem } from '@/features/solar-system'
+import { CreatedStarGlows } from '@/features/creation'
 import { useAppStore } from '@/stores/useAppStore'
 import { SceneOverlays } from './SceneOverlays'
 import { UiLayer } from './UiLayer'
@@ -40,6 +41,7 @@ export default function App() {
         <SimClockDriver />
         <SolarSystem />
         <Galaxy config={galaxy} showStars={showStars} showNebulae={showNebulae} />
+        <CreatedStarGlows />
         <SceneOverlays />
         <CameraRig
           bounds={GALAXY_BOUNDS}

@@ -2,6 +2,7 @@ import type { RootState } from '@react-three/fiber'
 import { BufferAttribute, BufferGeometry, Color, PerspectiveCamera, Vector3 } from 'three'
 import type { LayerVisibility } from '@/types/app'
 import type { CatalogObject } from '@/types/celestial'
+import type { ElementRegistry } from '@/utils/elementRegistry'
 import { KIND_LAYER } from './kindLayer'
 import type { LabelCandidate } from '@/utils/screen/labelLayout'
 import { placeLabels } from '@/utils/screen/placeLabels'
@@ -17,11 +18,17 @@ const LABEL_HEIGHT_PX = 18
 
 const _v = new Vector3()
 
+/** Đủ thông tin để vẽ marker (thiên thể danh mục, sao tự tạo). */
+export type MarkerObject = Pick<
+  CatalogObject,
+  'id' | 'name' | 'kind' | 'position' | 'color' | 'prominence' | 'sizeLy'
+>
+
 /** Trạng thái đọc từ store mỗi frame. */
 export interface MarkerFrameInput {
   /** false = ẩn hết (chưa vào khám phá, hoặc đang ẩn giao diện). */
   active: boolean
-  /** Đối tượng không vẽ marker (vd. Mặt Trời khi đã vào Hệ Mặt Trời — cảnh hệ vẽ thay). */
+  /** Đối tượng không vẽ marker (vd. sao chủ của hệ đang vào — cảnh hệ vẽ thay). */
   hiddenId: string | null
   layers: LayerVisibility
   selectedId: string | null
@@ -38,11 +45,13 @@ export class MarkerField {
   readonly material = createMarkerMaterial()
   /** Ứng viên chọn của frame gần nhất (toạ độ cửa sổ). */
   candidates: ScreenCandidate[] = []
-  private readonly objects: readonly CatalogObject[]
+  private readonly objects: readonly MarkerObject[]
   private readonly index: Map<string, number>
+  private readonly labels: ElementRegistry
 
-  constructor(objects: readonly CatalogObject[]) {
+  constructor(objects: readonly MarkerObject[], labels: ElementRegistry = catalogLabels) {
     this.objects = objects
+    this.labels = labels
     this.index = new Map(objects.map((o, i) => [o.id, i]))
     const n = objects.length
     const positions = new Float32Array((n + 2) * 3)
@@ -110,7 +119,7 @@ export class MarkerField {
     sizes.needsUpdate = alphas.needsUpdate = true
     this.geometry.attributes.position.needsUpdate = true
 
-    placeLabels(catalogLabels, labels, s.selectedId)
+    placeLabels(this.labels, labels, s.selectedId)
     this.material.uniforms.uPixelRatio.value = gl.getPixelRatio()
     this.material.uniforms.uTime.value += delta
   }

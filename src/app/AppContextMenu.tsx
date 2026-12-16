@@ -1,12 +1,23 @@
 import { focusAny } from '@/app/navigation'
 import { useCallback } from 'react'
 import { ContextMenu } from '@/components/overlays/ContextMenu'
+import { createdEntity } from '@/features/creation'
+import {
+  duplicateCreated,
+  enterCreatedSystem,
+  insideSystemOf,
+  openEdit,
+  requestDelete,
+} from '@/features/creation/actions'
 import { toggleBookmark } from '@/features/objects'
 import { useLibraryStore } from '@/stores/useLibraryStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import { objectName } from './objectInfo'
 
-/** Menu chuột phải trên một thiên thể: Focus, Xem chi tiết, Yêu thích. */
+/**
+ * Menu chuột phải trên một thiên thể: Focus, Xem chi tiết, Yêu thích; đối tượng tự tạo thêm
+ * Vào hệ (sao), Sửa, Nhân bản, Xoá.
+ */
 export function AppContextMenu() {
   const menu = useSelectionStore((s) => s.contextMenu)
   const close = useSelectionStore((s) => s.closeContextMenu)
@@ -15,6 +26,39 @@ export function AppContextMenu() {
   const name = menu ? objectName(menu.objectId) : undefined
   if (!menu || !name) return null
   const object = { id: menu.objectId, name }
+  const created = createdEntity(object.id)
+  const ownerId = created?.object.id
+  const run = (fn: () => void) => () => {
+    close()
+    fn()
+  }
+  const createdItems = !created
+    ? []
+    : [
+        ...(created.kind === 'star' && !insideSystemOf(created.object.id)
+          ? [{ id: 'enter', label: 'Vào hệ', onSelect: run(() => enterCreatedSystem(object.id)) }]
+          : []),
+        {
+          id: 'edit',
+          label: created.kind === 'moon' ? `Sửa ${created.object.name}` : 'Sửa',
+          onSelect: run(() => openEdit(ownerId!)),
+        },
+        ...(created.kind === 'moon'
+          ? []
+          : [
+              {
+                id: 'duplicate',
+                label: 'Nhân bản',
+                onSelect: run(() => duplicateCreated(object.id)),
+              },
+              {
+                id: 'delete',
+                label: 'Xoá…',
+                shortcut: 'Del',
+                onSelect: run(() => requestDelete(object.id)),
+              },
+            ]),
+      ]
 
   return (
     <ContextMenu
@@ -47,6 +91,7 @@ export function AppContextMenu() {
           label: bookmarks.includes(object.id) ? 'Bỏ yêu thích' : 'Yêu thích',
           onSelect: () => toggleBookmark(object.id, object.name),
         },
+        ...createdItems,
       ]}
     />
   )

@@ -34,6 +34,15 @@ export interface SystemBody {
   rotation: BodyRotation
   planet?: PlanetEntry
   moon?: MoonEntry
+  /** Đối tượng tự tạo (Creation Studio): màu tô texture, màu khí quyển, quầng sao, độ sáng. */
+  created?: {
+    /** Đối tượng gốc (so tham chiếu để biết có đổi không). */
+    source: object
+    tint: string
+    atmosphereColor?: string
+    glow?: number
+    luminosity?: number
+  }
 }
 
 function buildBodies(): SystemBody[] {
@@ -91,6 +100,18 @@ function buildBodies(): SystemBody[] {
 export const BODIES: readonly SystemBody[] = buildBodies()
 export const BODY_INDEX = new Map(BODIES.map((b, i) => [b.id, i]))
 
+/**
+ * Một hệ sao để vẽ / tính vị trí: sao chủ luôn ở chỉ số 0 (gốc toạ độ), hành tinh mẹ đứng trước
+ * vệ tinh. Hệ Mặt Trời gốc = `SOLAR_MODEL`; có đối tượng tự tạo thì dựng mô hình mới.
+ */
+export interface SystemModel {
+  hostId: string
+  bodies: readonly SystemBody[]
+  index: ReadonlyMap<string, number>
+}
+
+export const SOLAR_MODEL: SystemModel = { hostId: 'sun', bodies: BODIES, index: BODY_INDEX }
+
 /** Trạng thái của cả hệ tại một thời điểm, mảng phẳng float64 [x, y, z] theo thứ tự `BODIES`. */
 export interface SystemState {
   /** Vị trí thật (AU, trục cảnh, gốc = Mặt Trời). */
@@ -103,8 +124,7 @@ export interface SystemState {
   spin: Float64Array
 }
 
-export function createSystemState(): SystemState {
-  const n = BODIES.length
+export function createSystemState(n = BODIES.length): SystemState {
   return {
     truePositions: new Float64Array(n * 3),
     positions: new Float64Array(n * 3),
@@ -118,21 +138,27 @@ export function createSystemState(): SystemState {
  * nhảy tới ngày bất kỳ là có kết quả ngay.
  * `exaggeration`: 0 = thang thật, 1 = thang phóng đại (giữa = đang chuyển, nội suy logarit).
  */
-export function computeSystemState(ms: number, exaggeration: number, out: SystemState) {
+export function computeSystemState(
+  ms: number,
+  exaggeration: number,
+  out: SystemState,
+  model: SystemModel = SOLAR_MODEL,
+) {
+  const bodies = model.bodies
   const T = centuriesSinceJ2000(ms)
   const d = daysSinceJ2000(ms)
   const { truePositions: tp, positions: pos, radii, spin } = out
   const offsets = new Map<number, Vec3>()
 
-  BODIES.forEach((b, i) => {
+  bodies.forEach((b, i) => {
     radii[i] = logLerp(b.radiusAu, b.exaggeratedRadiusAu, exaggeration)
     spin[i] = (((b.rotation.w0 + b.rotation.wPerDay * d) % 360) * DEG) as number
     if (b.kind === 'sun') {
-      tp.set([0, 0, 0], 0)
+      tp.set([0, 0, 0], i * 3)
     } else if (b.kind === 'planet') {
       tp.set(eclipticToScene(planetPositionEcliptic(b.planet!.orbit, T)), i * 3)
     } else {
-      const parent = BODIES[b.parentIndex]
+      const parent = bodies[b.parentIndex]
       const off = moonOffset(b.moon!.orbit, d, parent.pole)
       offsets.set(i, off)
       for (let k = 0; k < 3; k++) tp[i * 3 + k] = tp[b.parentIndex * 3 + k] + off[k]
@@ -144,13 +170,14 @@ export function computeSystemState(ms: number, exaggeration: number, out: System
     }
   })
 
-  BODIES.forEach((b, i) => {
+  bodies.forEach((b, i) => {
     const off = offsets.get(i)
     if (!off) {
       for (let k = 0; k < 3; k++) pos[i * 3 + k] = tp[i * 3 + k]
       return
     }
-    const r = moonDisplayFactor(b, Math.hypot(off[0], off[1], off[2]), exaggeration)
+    const parent = bodies[b.parentIndex]
+    const r = moonDisplayFactor(b, parent, Math.hypot(off[0], off[1], off[2]), exaggeration)
     for (let k = 0; k < 3; k++) pos[i * 3 + k] = tp[b.parentIndex * 3 + k] + off[k] * r
   })
 }
@@ -159,9 +186,13 @@ export function computeSystemState(ms: number, exaggeration: number, out: System
  * Hệ số nhân khoảng cách vệ tinh – hành tinh mẹ để ra khoảng cách hiển thị (1 ở thang thật).
  * Giữ biến thiên do quỹ đạo dẹt (r / a), nén khoảng cách trung bình theo `exaggeratedMoonDistanceFactor`.
  */
-export function moonDisplayFactor(moon: SystemBody, trueDistance: number, exaggeration: number) {
+export function moonDisplayFactor(
+  moon: SystemBody,
+  parent: SystemBody,
+  trueDistance: number,
+  exaggeration: number,
+) {
   if (exaggeration <= 0) return 1
-  const parent = BODIES[moon.parentIndex]
   const a = moon.moon!.orbit.aKm / KM_PER_AU
   const shown =
     parent.exaggeratedRadiusAu *

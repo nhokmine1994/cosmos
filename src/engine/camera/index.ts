@@ -4,9 +4,11 @@ export { getCameraRig, type CameraView } from './rigApi'
 export { OVERVIEW_POSE, type CameraPose } from './cinematicPoses'
 export { registerPointerHandlers, type PointerHandlers } from './pointerBus'
 export {
+  registerSystemDirectory,
   registerSystemNavigator,
   systemViewpoint,
   SYSTEM_EXIT_AU,
   UNITS_PER_AU,
+  type SystemDirectory,
   type SystemNavigator,
 } from './systemScale'

@@ -6,6 +6,7 @@ import {
   PerspectiveCamera,
   Points,
   Scene,
+  Sphere,
   Vector3,
 } from 'three'
 import { createMarkerMaterial, MARKER_SHAPE } from '@/engine/rendering/markers'
@@ -13,7 +14,7 @@ import { createElementRegistry } from '@/utils/elementRegistry'
 import type { LabelCandidate } from '@/utils/screen/labelLayout'
 import type { ScreenCandidate } from '@/utils/screen/picking'
 import { placeLabels } from '@/utils/screen/placeLabels'
-import { BODIES } from '../model/solarSystem'
+import type { SystemBody } from '../model/solarSystem'
 
 /** Nhãn DOM của thiên thể Hệ Mặt Trời. */
 export const systemLabels = createElementRegistry()
@@ -28,7 +29,7 @@ const smoothstep = (a: number, b: number, x: number) => {
 }
 
 export interface SystemMarkerInput {
-  /** Vị trí hiển thị tương đối camera (AU, float64), theo thứ tự BODIES. */
+  /** Vị trí hiển thị tương đối camera (AU, float64), theo thứ tự thiên thể của mô hình. */
   relative: Float64Array
   radii: Float64Array
   /** Mức hiện của cảnh hệ (0–1). */
@@ -45,30 +46,45 @@ export interface SystemMarkerInput {
 export class SystemMarkers {
   readonly scene = new Scene()
   candidates: ScreenCandidate[] = []
-  private readonly geometry = new BufferGeometry()
+  private geometry = new BufferGeometry()
   private readonly material = createMarkerMaterial()
+  private readonly points = new Points(this.geometry, this.material)
+  private bodies: readonly SystemBody[] = []
 
   constructor() {
-    const n = BODIES.length
+    this.points.frustumCulled = false
+    this.scene.add(this.points)
+  }
+
+  /** Đổi danh sách thiên thể (đổi hệ / đối tượng tự tạo): dựng lại buffer (vài chục điểm). */
+  setBodies(bodies: readonly SystemBody[]) {
+    this.bodies = bodies
+    const n = bodies.length
     const colors = new Float32Array((n + 2) * 3)
     const shapes = new Float32Array(n + 2).fill(MARKER_SHAPE.planet)
     const c = new Color()
-    BODIES.forEach((b, i) => colors.set(c.set(b.color).toArray(), i * 3))
-    shapes[BODIES.findIndex((b) => b.kind === 'sun')] = MARKER_SHAPE.star
+    bodies.forEach((b, i) => {
+      colors.set(c.set(b.color).toArray(), i * 3)
+      if (b.kind === 'sun') shapes[i] = MARKER_SHAPE.star
+    })
     shapes[n] = MARKER_SHAPE.selection
     shapes[n + 1] = MARKER_SHAPE.hover
-    this.geometry.setAttribute('position', new BufferAttribute(new Float32Array((n + 2) * 3), 3))
-    this.geometry.setAttribute('aColor', new BufferAttribute(colors, 3))
-    this.geometry.setAttribute('aShape', new BufferAttribute(shapes, 1))
-    this.geometry.setAttribute('aSize', new BufferAttribute(new Float32Array(n + 2), 1))
-    this.geometry.setAttribute('aAlpha', new BufferAttribute(new Float32Array(n + 2), 1))
-    const points = new Points(this.geometry, this.material)
-    points.frustumCulled = false
-    this.scene.add(points)
+    const g = new BufferGeometry()
+    g.setAttribute('position', new BufferAttribute(new Float32Array((n + 2) * 3), 3))
+    g.setAttribute('aColor', new BufferAttribute(colors, 3))
+    g.setAttribute('aShape', new BufferAttribute(shapes, 1))
+    g.setAttribute('aSize', new BufferAttribute(new Float32Array(n + 2), 1))
+    g.setAttribute('aAlpha', new BufferAttribute(new Float32Array(n + 2), 1))
+    // Vị trí đổi mỗi frame: đặt sẵn khối bao để three không tự tính (khi sắp xếp vật trong suốt).
+    g.boundingSphere = new Sphere(new Vector3(), Number.MAX_VALUE)
+    this.geometry.dispose()
+    this.geometry = g
+    this.points.geometry = g
   }
 
   update({ size, gl }: RootState, camera: PerspectiveCamera, delta: number, s: SystemMarkerInput) {
-    const n = BODIES.length
+    const bodies = this.bodies
+    const n = bodies.length
     const pos = this.geometry.attributes.position as BufferAttribute
     const sizes = this.geometry.attributes.aSize as BufferAttribute
     const alphas = this.geometry.attributes.aAlpha as BufferAttribute
@@ -79,6 +95,13 @@ export class SystemMarkers {
       const x = s.relative[i * 3]
       const y = s.relative[i * 3 + 1]
       const z = s.relative[i * 3 + 2]
+      // Frame đầu sau khi đổi hệ: vị trí chưa tính xong (NaN) → ẩn, không đẩy NaN vào buffer.
+      if (!Number.isFinite(x + y + z)) {
+        pos.setXYZ(i, 0, 0, 0)
+        screen[i * 3] = NaN
+        screen[i * 3 + 2] = 0
+        continue
+      }
       pos.setXYZ(i, x, y, z)
       const dist = Math.hypot(x, y, z)
       _v.set(x, y, z).project(camera)
@@ -92,7 +115,7 @@ export class SystemMarkers {
     const labels: LabelCandidate[] = []
     let selectedPx = 0
     let hoveredPx = 0
-    BODIES.forEach((b, i) => {
+    bodies.forEach((b, i) => {
       const sx = screen[i * 3]
       const sy = screen[i * 3 + 1]
       const radiusPx = screen[i * 3 + 2]
@@ -166,7 +189,7 @@ export class SystemMarkers {
     s: SystemMarkerInput,
   ) {
     const sizes = this.geometry.attributes.aSize as BufferAttribute
-    const i = id ? BODIES.findIndex((b) => b.id === id) : -1
+    const i = id ? this.bodies.findIndex((b) => b.id === id) : -1
     if (i < 0 || shownPx === 0) {
       sizes.setX(slot, 0)
       return

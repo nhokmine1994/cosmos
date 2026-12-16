@@ -3,6 +3,7 @@ import { getCameraRig } from './camera/rigApi'
 import { renderFrame } from './rendering/frameRenderer'
 import { useRenderQuality } from './quality/renderQualityStore'
 import { useAppStore } from '@/stores/useAppStore'
+import { useCreationStore } from '@/stores/useCreationStore'
 import type { AppSettings } from '@/types/app'
 
 interface GpuStats {
@@ -34,6 +35,10 @@ interface DevHandle {
   forceQuality: (level: number | null) => void
   /** Đọc/ghi cài đặt người dùng của app đang chạy (vd. `settings({ quality: 'low' })`). */
   settings: (patch?: Partial<AppSettings>) => AppSettings
+  /** Store Creation Studio của app đang chạy (thử tạo / hoàn tác từ console). */
+  creation: typeof useCreationStore
+  /** API camera (focusSystemBody, getView…). */
+  rig: typeof getCameraRig
 }
 
 declare global {
@@ -124,6 +129,8 @@ export function exposeDevHandle(state: RootState) {
       return { level, ...step, fps: Math.round(fps), frameCostMs: +frameCostMs.toFixed(2), dpr }
     },
     forceQuality: (level) => useRenderQuality.getState().setOverride(level),
+    creation: useCreationStore,
+    rig: getCameraRig,
     settings: (patch) => {
       if (patch) useAppStore.getState().updateSettings(patch)
       return useAppStore.getState().settings

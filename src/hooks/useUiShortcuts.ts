@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useCreationStore } from '@/stores/useCreationStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import { useUiStore } from '@/stores/useUiStore'
 
@@ -7,11 +8,17 @@ function isTyping(e: KeyboardEvent): boolean {
   return !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
 }
 
-/** ESC đóng lớp trên cùng: menu chuột phải → bảng đang mở → bỏ chọn đối tượng. */
+/**
+ * ESC đóng lớp trên cùng: hộp xác nhận → menu chuột phải → form Creation Studio (về danh sách)
+ * → bảng đang mở → bỏ chọn đối tượng.
+ */
 function closeTopmost() {
   const sel = useSelectionStore.getState()
   const ui = useUiStore.getState()
-  if (sel.contextMenu) sel.closeContextMenu()
+  const creation = useCreationStore.getState()
+  if (ui.confirm) ui.closeConfirm()
+  else if (sel.contextMenu) sel.closeContextMenu()
+  else if (ui.openPanel === 'create' && creation.draft) creation.setDraft(null)
   else if (ui.openPanel) ui.closePanel()
   else if (sel.selectedId) sel.select(null)
 }

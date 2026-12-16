@@ -46,6 +46,35 @@ const FILE: ExportFile = {
     ],
   },
   session: SESSION as ExportFile['session'],
+  creations: [
+    {
+      kind: 'star',
+      id: 'cs-a',
+      name: 'Aurora',
+      position: [10, 0.5, 200],
+      radiusSolar: 1.2,
+      color: '#aabfff',
+      luminosity: 1.6,
+      glow: 0.6,
+      createdAt: 1,
+    },
+    {
+      kind: 'planet',
+      id: 'cs-a-p1',
+      name: 'Aurora b',
+      hostId: 'cs-a',
+      radiusEarth: 1.1,
+      color: '#3366aa',
+      surface: 'ocean',
+      atmosphere: true,
+      atmosphereColor: '#88bbff',
+      rings: false,
+      moons: 1,
+      dayHours: 24,
+      orbit: { aAu: 1.2, e: 0.05, iDeg: 2, phaseDeg: 30, nodeDeg: 10 },
+      createdAt: 2,
+    },
+  ],
 }
 
 const parse = (v: unknown) => parseExport(JSON.stringify(v), DEFAULT_SETTINGS)
@@ -62,6 +91,22 @@ describe('file xuất / nhập', () => {
     const newer = parse({ ...FILE, version: EXPORT_VERSION + 1 })
     expect(newer.ok).toBe(false)
     if (!newer.ok) expect(newer.error).toMatch(/mới hơn/)
+  })
+  it('file v1 (chưa có đối tượng tự tạo) vẫn nhập được, không đụng đối tượng hiện có', () => {
+    const { creations: _, ...v1 } = FILE
+    const r = parse({ ...v1, version: 1 })
+    expect(r.ok && r.value.creations).toBeNull()
+  })
+  it('v2: hành tinh mồ côi bị bỏ, dữ liệu sai báo đúng chỗ', () => {
+    const orphan = { ...FILE.creations![1], id: 'cs-x-p1', hostId: 'cs-x' }
+    const r = parse({ ...FILE, creations: [...FILE.creations!, orphan] })
+    expect(r.ok && r.value.creations?.map((o) => o.id)).toEqual(['cs-a', 'cs-a-p1'])
+    const bad = parse({ ...FILE, creations: [{ ...FILE.creations![0], radiusSolar: 'x' }] })
+    expect(!bad.ok && bad.error).toContain('creations[0].radiusSolar')
+  })
+  it('góc nhìn trong hệ sao tự tạo mô tả theo tên sao chủ khi biết tên', () => {
+    const view = { ...SESSION.camera, host: 'cs-unknown' } as ExportFile['session']['camera']
+    expect(describeView(view, Date.UTC(2027, 11, 23))).toMatch(/^Hệ sao tự tạo · /)
   })
   it('báo đúng chỗ sai', () => {
     const bad = parse({
@@ -141,5 +186,20 @@ describe('mô tả góc nhìn', () => {
     expect(relativeTime(now - 5 * 60_000, now)).toBe('5 phút trước')
     expect(relativeTime(now - 2 * 3_600_000, now)).toBe('2 giờ trước')
     expect(relativeTime(now - 3 * 86_400_000, now)).toBe('3 ngày trước')
+  })
+})
+
+describe('file mẫu dùng cho kiểm thử trình duyệt', () => {
+  it('v1 và v2 đều hợp lệ', async () => {
+    const { readFileSync } = await import('node:fs')
+    for (const name of ['cosmos-export.json', 'cosmos-export-v2.json']) {
+      const r = parseExport(readFileSync(`tests/fixtures/${name}`, 'utf8'), DEFAULT_SETTINGS)
+      expect(r.ok, name).toBe(true)
+    }
+    const v2 = parseExport(
+      readFileSync('tests/fixtures/cosmos-export-v2.json', 'utf8'),
+      DEFAULT_SETTINGS,
+    )
+    expect(v2.ok && v2.value.creations?.length).toBe(3)
   })
 })

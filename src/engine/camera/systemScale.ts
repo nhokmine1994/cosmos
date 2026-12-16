@@ -20,6 +20,8 @@ export interface SystemNavigator {
   bodyRadius: (id: string) => number
   /** Khoảng cách nhìn khi Focus (AU), vd. 4 lần bán kính hiển thị. */
   focusDistance: (id: string) => number
+  /** Sao chủ của hệ đang dựng (vị trí / bán kính ở trên chỉ có cho thiên thể của hệ này). */
+  hostId: () => string
 }
 
 let navigator: SystemNavigator | null = null
@@ -33,11 +35,36 @@ export function getSystemNavigator(): SystemNavigator | null {
 }
 
 /**
+ * Danh bạ hệ sao: mọi sao chủ có cảnh hệ (Mặt Trời + sao tự tạo) và sao chủ của từng thiên thể.
+ * App đăng ký; camera dùng để vào hệ gần nhất và bay chéo giữa các hệ.
+ */
+export interface SystemDirectory {
+  /** Vị trí sao chủ trong cảnh thiên hà (đv cảnh); null = không có. */
+  hostPosition: (hostId: string, out: Vector3) => boolean
+  /** Sao chủ gần `position` nhất trong bán kính `radius` (đv cảnh). */
+  nearestHost: (position: Vector3, radius: number) => string | null
+  /** Sao chủ của một thiên thể trong hệ; null = không thuộc hệ nào. */
+  hostOf: (bodyId: string) => string | null
+}
+
+let directory: SystemDirectory | null = null
+
+export function registerSystemDirectory(d: SystemDirectory | null) {
+  directory = d
+}
+
+export function getSystemDirectory(): SystemDirectory | null {
+  return directory
+}
+
+/**
  * Tư thế camera Hệ Mặt Trời (AU, float64 trong JS) do CameraRig ghi mỗi frame, cảnh hệ đọc để
  * đặt vật thể tương đối với camera. `blend` 0 → 1: mức hiện của cảnh hệ (mờ dần khi chuyển thang).
  */
 export const systemViewpoint = {
   active: false,
+  /** Sao chủ của hệ đang vào ('sun' hoặc id sao tự tạo). */
+  host: 'sun',
   blend: 0,
   position: new Vector3(),
   quaternion: new Quaternion(),

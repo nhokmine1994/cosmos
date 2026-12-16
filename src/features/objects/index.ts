@@ -12,5 +12,6 @@ export {
   type SearchResult,
 } from './search'
 export { DATA_CLASS_LABEL, formatLightYears, KIND_LABEL } from './format'
-export { focusDistance } from './focus'
+export { focusDistance, focusFlightSeconds, focusPose } from './focus'
 export { SUN_POSITION } from './coordinates'
+export { MarkerField, type MarkerObject } from './MarkerField'

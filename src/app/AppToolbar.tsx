@@ -1,5 +1,6 @@
 import { FloatingToolbar } from '@/components/toolbar/FloatingToolbar'
 import {
+  CreateIcon,
   EnterFullscreenIcon,
   ExploreIcon,
   ExitFullscreenIcon,
@@ -52,6 +53,13 @@ export function AppToolbar() {
         shortcut="B"
         pressed={openPanel === 'library'}
         onClick={() => togglePanel('library')}
+      />
+      <ToolbarButton
+        icon={<CreateIcon />}
+        label="Creation Studio (tạo hành tinh, ngôi sao, hệ sao)"
+        shortcut="N"
+        pressed={openPanel === 'create'}
+        onClick={() => togglePanel('create')}
       />
       <ToolbarButton
         icon={<SettingsIcon />}

@@ -4,17 +4,26 @@ interface PanelProps {
   title: string
   onClose: () => void
   children: ReactNode
+  /** Nút phụ cạnh tiêu đề (vd. Hoàn tác / Làm lại). */
+  actions?: ReactNode
+  /** Bảng rộng hơn, nội dung dài cuộn bên trong (Creation Studio). */
+  wide?: boolean
 }
 
 /** Khung bảng nổi cạnh toolbar. Đóng bằng nút × hoặc ESC (xem useUiShortcuts). */
-export function Panel({ title, onClose, children }: PanelProps) {
+export function Panel({ title, onClose, children, actions, wide }: PanelProps) {
   return (
     <section
       aria-label={title}
-      className="cosmos-rise fixed top-1/2 left-20 z-30 w-80 max-w-[calc(100vw-6rem)] -translate-y-1/2 rounded-2xl border border-white/10 bg-black/70 p-4 text-sm text-white/85 shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
+      className={`cosmos-rise fixed top-1/2 left-20 z-30 max-w-[calc(100vw-6rem)] -translate-y-1/2 rounded-2xl border border-white/10 bg-black/70 p-4 text-sm text-white/85 shadow-[0_8px_32px_rgba(0,0,0,0.5)] ${
+        wide ? 'flex max-h-[calc(100vh-2rem)] w-[23rem] flex-col' : 'w-80'
+      }`}
     >
-      <header className="mb-3 flex items-center justify-between">
-        <h2 className="text-xs font-semibold tracking-[0.2em] text-white/60 uppercase">{title}</h2>
+      <header className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="flex-1 text-xs font-semibold tracking-[0.2em] text-white/60 uppercase">
+          {title}
+        </h2>
+        {actions}
         <button
           type="button"
           onClick={onClose}
@@ -24,7 +33,7 @@ export function Panel({ title, onClose, children }: PanelProps) {
           ×
         </button>
       </header>
-      {children}
+      {wide ? <div className="-mr-2 min-h-0 overflow-y-auto pr-2">{children}</div> : children}
     </section>
   )
 }

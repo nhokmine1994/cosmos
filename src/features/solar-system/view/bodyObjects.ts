@@ -21,7 +21,7 @@ import {
 } from 'three'
 import { equatorialToScene, raDecToScene } from '../ephemeris/frames'
 import type { SystemBody } from '../model/solarSystem'
-import { createAtmosphereMaterial } from './atmosphere'
+import { createAtmosphereMaterial, setAtmosphereColor } from './atmosphere'
 
 /** Vật thể three.js của một thiên thể. `group` mang vị trí, `tilt` mang hướng trục, `spin` tự quay. */
 export interface BodyObjects {
@@ -52,17 +52,27 @@ export function poleQuaternion(pole: readonly number[]): Quaternion {
   return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z))
 }
 
-/** Quầng sáng Mặt Trời: gradient tròn vẽ bằng canvas (128 px). */
-function glowTexture(): CanvasTexture {
+/** Quầng sáng sao: gradient tròn vẽ bằng canvas (128 px). `neutral` = trắng (tô theo màu sao). */
+function glowTexture(neutral = false): CanvasTexture {
   const size = 128
   const c = document.createElement('canvas')
   c.width = c.height = size
   const ctx = c.getContext('2d')!
   const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
-  g.addColorStop(0, 'rgba(255,240,210,1)')
-  g.addColorStop(0.15, 'rgba(255,214,150,0.55)')
-  g.addColorStop(0.45, 'rgba(255,170,90,0.12)')
-  g.addColorStop(1, 'rgba(255,150,60,0)')
+  const stops: [number, string][] = neutral
+    ? [
+        [0, 'rgba(255,255,255,1)'],
+        [0.15, 'rgba(255,255,255,0.55)'],
+        [0.45, 'rgba(255,255,255,0.12)'],
+        [1, 'rgba(255,255,255,0)'],
+      ]
+    : [
+        [0, 'rgba(255,240,210,1)'],
+        [0.15, 'rgba(255,214,150,0.55)'],
+        [0.45, 'rgba(255,170,90,0.12)'],
+        [1, 'rgba(255,150,60,0)'],
+      ]
+  for (const [at, color] of stops) g.addColorStop(at, color)
   ctx.fillStyle = g
   ctx.fillRect(0, 0, size, size)
   const t = new CanvasTexture(c)
@@ -94,15 +104,16 @@ export function createBodyObjects(
   tilt.quaternion.copy(poleQuaternion(body.pole))
   group.add(tilt)
 
+  const created = body.created
   if (body.kind === 'sun') {
     // Màu > 1 và không tone map → vượt ngưỡng bloom, Mặt Trời toả sáng.
-    const material = new MeshBasicMaterial({ color: new Color(1, 0.86, 0.6).multiplyScalar(2.2) })
+    const material = new MeshBasicMaterial()
     material.toneMapped = false
     const spin = new Mesh(sphere, material)
     tilt.add(spin)
     const glow = new Sprite(
       new SpriteMaterial({
-        map: glowTexture(),
+        map: glowTexture(!!created),
         blending: AdditiveBlending,
         depthWrite: false,
         sizeAttenuation: false,
@@ -112,7 +123,9 @@ export function createBodyObjects(
     )
     glow.renderOrder = 2
     group.add(glow)
-    return { group, tilt, spin, material, textureKey: null, glow }
+    const sun: BodyObjects = { group, tilt, spin, material, textureKey: null, glow }
+    applyBodyColors(sun, body)
+    return sun
   }
 
   const textureKey = body.planet?.texture ?? 'moon'
@@ -120,15 +133,13 @@ export function createBodyObjects(
     map: placeholder,
     roughness: 1,
     metalness: 0,
-    // Vệ tinh dùng chung texture đá, tô theo màu riêng.
-    color: body.kind === 'moon' ? new Color(body.color).lerp(new Color('#ffffff'), 0.35) : 0xffffff,
   })
   const spin = new Mesh(sphere, material)
   tilt.add(spin)
   const objects: BodyObjects = { group, tilt, spin, material, textureKey }
 
   if (body.planet?.atmosphere) {
-    const atmosphere = new Mesh(sphere, createAtmosphereMaterial())
+    const atmosphere = new Mesh(sphere, createAtmosphereMaterial(created?.atmosphereColor))
     atmosphere.renderOrder = 1
     tilt.add(atmosphere)
     objects.atmosphere = atmosphere
@@ -143,12 +154,41 @@ export function createBodyObjects(
         side: DoubleSide,
         transparent: true,
         depthWrite: false,
-        color: new Color(0.85, 0.85, 0.85),
       }),
     )
     mesh.renderOrder = 1
     tilt.add(mesh)
     objects.rings = mesh
   }
+  applyBodyColors(objects, body)
   return objects
+}
+
+const WHITE = new Color('#ffffff')
+
+/**
+ * Màu của vật thể theo dữ liệu thiên thể — gọi lúc dựng và mỗi khi đổi màu (kéo bảng màu khi xem
+ * trước) mà không dựng lại mesh / material.
+ */
+export function applyBodyColors(o: BodyObjects, body: SystemBody) {
+  const created = body.created
+  const material = o.material as MeshBasicMaterial | MeshStandardMaterial
+  if (body.kind === 'sun') {
+    // Màu > 1 và không tone map → vượt ngưỡng bloom, Mặt Trời toả sáng.
+    if (created) material.color.set(created.tint).lerp(WHITE, 0.25)
+    else material.color.setRGB(1, 0.86, 0.6)
+    material.color.multiplyScalar(2.2)
+    o.glow?.material.color.set(created ? created.tint : 0xffffff)
+    return
+  }
+  // Vệ tinh dùng chung texture đá, tô theo màu riêng; hành tinh tự tạo: texture xám tô màu.
+  if (body.kind === 'moon') material.color.set(body.color).lerp(WHITE, 0.35)
+  else material.color.set(created ? created.tint : 0xffffff)
+  const atm = o.atmosphere?.material
+  if (atm && created?.atmosphereColor) setAtmosphereColor(atm, created.atmosphereColor)
+  const ring = o.rings?.material as MeshBasicMaterial | undefined
+  if (ring) {
+    if (created) ring.color.set(created.tint).lerp(WHITE, 0.4).multiplyScalar(0.9)
+    else ring.color.setRGB(0.85, 0.85, 0.85)
+  }
 }

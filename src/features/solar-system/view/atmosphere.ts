@@ -49,3 +49,8 @@ export function createAtmosphereMaterial(color = '#5d9bff'): ShaderMaterial {
     depthWrite: false,
   })
 }
+
+/** Đổi màu khí quyển tại chỗ (xem trước khi chỉnh màu). */
+export function setAtmosphereColor(material: ShaderMaterial, color: string) {
+  ;(material.uniforms.uColor.value as Color).set(color).multiplyScalar(1.4)
+}

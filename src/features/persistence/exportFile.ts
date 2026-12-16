@@ -1,4 +1,5 @@
 import { DEFAULT_SETTINGS, useAppStore } from '@/stores/useAppStore'
+import { useCreationStore } from '@/stores/useCreationStore'
 import { useLibraryStore } from '@/stores/useLibraryStore'
 import { applySession, captureSession } from './session'
 import {
@@ -10,7 +11,7 @@ import {
   type ParseResult,
 } from './snapshot'
 
-/** Gom cài đặt, thư viện và phiên hiện tại thành file xuất. */
+/** Gom cài đặt, thư viện, đối tượng tự tạo và phiên hiện tại thành file xuất. */
 export function buildExport(): ExportFile | null {
   const session = captureSession()
   if (!session) return null
@@ -22,6 +23,7 @@ export function buildExport(): ExportFile | null {
     settings: { ...useAppStore.getState().settings, timeScale: DEFAULT_SETTINGS.timeScale },
     library: { bookmarks, searchHistory, views },
     session,
+    creations: [...useCreationStore.getState().objects],
   }
 }
 
@@ -50,9 +52,17 @@ export async function readImportFile(file: File): Promise<ParseResult<ExportFile
   return parseExport(await file.text(), DEFAULT_SETTINGS)
 }
 
-/** Áp dụng file đã kiểm tra: thay cài đặt và thư viện, khôi phục phiên. */
+/**
+ * Áp dụng file đã kiểm tra: thay cài đặt và thư viện, thay đối tượng tự tạo (một bước hoàn tác
+ * được), rồi khôi phục phiên — sau cùng, để camera vào được hệ của sao tự tạo trong file.
+ */
 export function applyImport(data: ExportFile) {
   useAppStore.getState().updateSettings(data.settings)
   useLibraryStore.getState().replaceLibrary(data.library)
+  if (data.creations) {
+    const creation = useCreationStore.getState()
+    creation.setDraft(null)
+    creation.replaceAll(data.creations, 'Nhập file')
+  }
   applySession(data.session)
 }

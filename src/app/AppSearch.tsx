@@ -2,6 +2,7 @@ import { focusAny } from '@/app/navigation'
 import { useMemo, useState } from 'react'
 import { SearchPanel, type SearchItem, type SearchSection } from '@/components/search/SearchPanel'
 import { CATALOG, popularObjects } from '@/features/objects'
+import { useCreationStore } from '@/stores/useCreationStore'
 import { useLibraryStore } from '@/stores/useLibraryStore'
 import { useUiStore } from '@/stores/useUiStore'
 import { searchObjects, toSearchItem } from './objectInfo'
@@ -23,10 +24,13 @@ export function AppSearch() {
   const pushHistory = useLibraryStore((s) => s.pushSearchHistory)
   const clearHistory = useLibraryStore((s) => s.clearSearchHistory)
   const close = useUiStore((s) => s.closePanel)
+  const created = useCreationStore((s) => s.objects)
 
   const sections = useMemo<SearchSection[]>(() => {
     if (query.trim()) {
-      return [{ title: 'Kết quả', items: lookup(searchObjects(query).map((r) => r.item.id)) }]
+      return [
+        { title: 'Kết quả', items: lookup(searchObjects(query, created).map((r) => r.item.id)) },
+      ]
     }
     return [
       {
@@ -37,14 +41,14 @@ export function AppSearch() {
       { title: 'Yêu thích', items: lookup(bookmarks) },
       { title: 'Phổ biến', items: lookup(POPULAR) },
     ]
-  }, [query, history, bookmarks, clearHistory])
+  }, [query, history, bookmarks, clearHistory, created])
 
   return (
     <SearchPanel
       query={query}
       onQueryChange={setQuery}
       sections={sections}
-      emptyText="Không tìm thấy thiên thể nào. Thử tên khác hoặc loại (sao, tinh vân, lỗ đen, hành tinh, vệ tinh)."
+      emptyText="Không tìm thấy thiên thể nào. Thử tên khác hoặc loại (sao, tinh vân, lỗ đen, hành tinh, vệ tinh, tự tạo)."
       onClose={close}
       onPick={(id) => {
         pushHistory(id)

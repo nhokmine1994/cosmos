@@ -1,12 +1,15 @@
 // Kiểm thử lưu/khôi phục/nhập của COSMOS trên Chrome hoặc Edge headless qua DevTools Protocol.
-// node scripts/persistence-e2e.mjs <chrome-or-edge.exe> <thư mục profile tạm> <cổng debug> <url> tests/fixtures/cosmos-export.json
+// node scripts/persistence-e2e.mjs <chrome-or-edge.exe> <thư mục profile tạm> <cổng debug> <url> tests/fixtures/cosmos-export.json tests/fixtures/cosmos-export-v2.json
+// File v1: không có đối tượng tự tạo. File v2 (Phase 6): có sao / hành tinh tự tạo, phiên ở trong hệ sao tự tạo.
 // Chạy với bản build đang phục vụ (vd. `npm run preview`). Firefox không hỗ trợ DevTools Protocol: thử tay.
 import { spawn } from 'node:child_process'
 import { readFileSync, rmSync } from 'node:fs'
 
-const [, , exe, profile, port, url, exportPath] = process.argv
+const [, , exe, profile, port, url, exportPath, exportV2Path] = process.argv
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const errors = []
+/** Bước đang chạy — gắn vào lỗi console để biết lỗi xuất hiện ở đâu. */
+let step = 'start'
 
 function launch(dir) {
   rmSync(dir, { recursive: true, force: true })
@@ -24,6 +27,28 @@ function launch(dir) {
     ],
     { stdio: 'ignore' },
   )
+}
+
+/** Đợi trình duyệt cũ đóng hẳn (cổng debug được nhả) — Edge đóng chậm, dễ nối nhầm vào phiên cũ. */
+async function stop(proc) {
+  // Edge: tiến trình khởi chạy thoát sớm, kill không đóng trình duyệt → đóng qua DevTools.
+  try {
+    const { webSocketDebuggerUrl } = await (
+      await fetch(`http://127.0.0.1:${port}/json/version`)
+    ).json()
+    const ws = new WebSocket(webSocketDebuggerUrl)
+    await new Promise((r) => ws.addEventListener('open', r, { once: true }))
+    ws.send(JSON.stringify({ id: 1, method: 'Browser.close' }))
+  } catch {}
+  proc.kill()
+  for (let i = 0; i < 80; i++) {
+    try {
+      await fetch(`http://127.0.0.1:${port}/json/version`)
+    } catch {
+      return
+    }
+    await sleep(250)
+  }
 }
 
 async function connect() {
@@ -47,11 +72,13 @@ async function connect() {
       pending.delete(m.id)
     }
     if (m.method === 'Runtime.exceptionThrown')
-      errors.push('exception: ' + m.params.exceptionDetails.exception?.description)
+      errors.push(`[${step}] exception: ` + m.params.exceptionDetails.exception?.description)
     if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error')
-      errors.push('console.error: ' + m.params.args.map((a) => a.value ?? a.description).join(' '))
+      errors.push(
+        `[${step}] console.error: ` + m.params.args.map((a) => a.value ?? a.description).join(' '),
+      )
     if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error')
-      errors.push('log: ' + m.params.entry.text + ' ' + (m.params.entry.url ?? ''))
+      errors.push(`[${step}] log: ` + m.params.entry.text + ' ' + (m.params.entry.url ?? ''))
   })
   const send = (method, params = {}) =>
     new Promise((r) => {
@@ -94,6 +121,7 @@ window.__t = {
 true`
 
 async function open(cdp) {
+  step = `open (after: ${step})`
   await cdp.send('Page.navigate', { url })
   await sleep(3000)
   await cdp.evaluate(HELPERS)
@@ -104,10 +132,12 @@ async function open(cdp) {
 
 const dist = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]))
 function compare(tag, before, after) {
+  step = `after ${tag}`
   const camDiff = dist(before.camera.position, after.camera.position)
   const ok =
     camDiff < 1e-9 &&
     before.camera.scale === after.camera.scale &&
+    (before.camera.host ?? 'sun') === (after.camera.host ?? 'sun') &&
     (before.camera.anchor ?? '') === (after.camera.anchor ?? '') &&
     Math.abs(before.simTimeMs - after.simTimeMs) < 1 &&
     before.timeScale === after.timeScale &&
@@ -118,6 +148,7 @@ function compare(tag, before, after) {
     JSON.stringify({
       camDiff,
       scale: after.camera.scale,
+      host: after.camera.host,
       anchor: after.camera.anchor,
       sel: after.selectedId,
       dt: after.simTimeMs - before.simTimeMs,
@@ -167,16 +198,16 @@ async function restoreFlow() {
     ok &&= compare('galaxy session restore', c, d)
   } finally {
     cdp.close()
-    proc.kill()
+    await stop(proc)
   }
   return ok
 }
 
-async function importFlow() {
-  const proc = launch(profile + '-b')
+async function importFlow(path, suffix) {
+  const proc = launch(profile + suffix)
   const cdp = await connect()
   let ok = true
-  const text = readFileSync(exportPath, 'utf8')
+  const text = readFileSync(path, 'utf8')
   const file = JSON.parse(text)
   try {
     await open(cdp)
@@ -191,7 +222,7 @@ async function importFlow() {
     await sleep(15000)
     await sleep(4000)
     const s = await cdp.evaluate(`__t.idb('cosmos-session')`)
-    ok &&= compare('import from file (fresh profile)', file.session, s)
+    ok &&= compare(`import v${file.version} from file (fresh profile)`, file.session, s)
     const lib = JSON.parse(await cdp.evaluate(`__t.idb('cosmos-library')`)).state
     const libOk =
       JSON.stringify(lib.bookmarks) === JSON.stringify(file.library.bookmarks) &&
@@ -211,15 +242,36 @@ async function importFlow() {
       JSON.stringify({ sizeScale: app.sizeScale, quality: app.quality }),
     )
     ok &&= setOk
+    if (file.creations) ok &&= await checkCreations(cdp, file)
   } finally {
     cdp.close()
-    proc.kill()
+    await stop(proc)
   }
   return ok
 }
 
+/** v2: đối tượng tự tạo được lưu, hoàn tác được; tải lại → khôi phục phiên trong hệ sao tự tạo. */
+async function checkCreations(cdp, file) {
+  const stored = JSON.parse(await cdp.evaluate(`__t.idb('cosmos-creations')`)).state.objects
+  const ids = (list) => list.map((o) => o.id).join(',')
+  const savedOk = ids(stored) === ids(file.creations)
+  console.log(savedOk ? 'PASS' : 'FAIL', 'creations imported', ids(stored))
+  const labelOk = await cdp.evaluate(
+    `document.body.innerText.includes(${JSON.stringify(file.creations[1].name)})`,
+  )
+  console.log(labelOk ? 'PASS' : 'FAIL', 'created planet shown (label / inspector)')
+  const before = await cdp.evaluate(`__t.idb('cosmos-session')`)
+  await open(cdp)
+  await cdp.evaluate(`__t.btn('Khôi phục').click()`)
+  await sleep(13000)
+  const after = await cdp.evaluate(`__t.idb('cosmos-session')`)
+  const restoreOk = compare('restore session inside created system', before, after)
+  return savedOk && labelOk && restoreOk
+}
+
 const a = await restoreFlow()
-const b = await importFlow()
+const b = await importFlow(exportPath, '-b')
+const c = exportV2Path ? await importFlow(exportV2Path, '-c') : true
 console.log('console errors:', errors.length ? errors : 'none')
-console.log(a && b && errors.length === 0 ? 'ALL PASS' : 'SOME FAILED')
+console.log(a && b && c && errors.length === 0 ? 'ALL PASS' : 'SOME FAILED')
 process.exit(0)

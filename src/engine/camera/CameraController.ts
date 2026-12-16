@@ -12,6 +12,7 @@ import { OrbitCameraModel, type OrbitLimits } from './OrbitCameraModel'
 import { emitPointerClick, emitPointerHover } from './pointerBus'
 import type { CameraRigApi, CameraView } from './rigApi'
 import {
+  getSystemDirectory,
   getSystemNavigator,
   SYSTEM_ENTER_UNITS,
   SYSTEM_EXIT_AU,
@@ -23,7 +24,7 @@ import {
 const MAX_DT = 0.1
 /** Thời gian bay vào sau màn hình chào (giây). */
 const INTRO_SECONDS = 4.5
-/** Bay từ thiên hà về sát Mặt Trời (trước khi vào hệ): dừng ở nửa ngưỡng vào. */
+/** Bay từ thiên hà về sát sao chủ (trước khi vào hệ): dừng ở nửa ngưỡng vào. */
 const SUN_APPROACH_UNITS = SYSTEM_ENTER_UNITS * 0.5
 /** Bay ra khỏi hệ: dừng ở 1,3 lần ngưỡng ra. */
 const SYSTEM_LEAVE_AU = SYSTEM_EXIT_AU * 1.3
@@ -31,6 +32,9 @@ const SYSTEM_LEAVE_AU = SYSTEM_EXIT_AU * 1.3
 const _v = new Vector3()
 const _w = new Vector3()
 const _dir = new Vector3()
+
+/** Việc làm sau khi ra khỏi hệ: bay tới tư thế, hoặc tiến về một sao chủ khác. */
+type GalaxyNext = { pose: CameraPose; seconds: number } | { approach: string; seconds?: number }
 
 function applyPose(camera: Camera, pose: CameraPose, offset?: Vector3) {
   camera.position.set(...pose.position)
@@ -65,13 +69,18 @@ function flightSeconds(from: number, to: number, max = 4.5): number {
  *
  * Thang `galaxy`: điều khiển camera của canvas (đơn vị 100 ly).
  * Thang `system`: điều khiển một camera ảo theo AU quanh "neo" (thiên thể đang Focus, bám theo nó
- * khi nó chuyển động); camera canvas được đặt tại Mặt Trời + vị trí đó (thiên hà làm bầu trời nền),
- * còn cảnh Hệ Mặt Trời đọc `systemViewpoint` để vẽ với floating origin.
+ * khi nó chuyển động); camera canvas được đặt tại sao chủ + vị trí đó (thiên hà làm bầu trời nền),
+ * còn cảnh hệ đọc `systemViewpoint` để vẽ với floating origin. Sao chủ: Mặt Trời hoặc sao tự tạo
+ * (danh bạ hệ — `SystemDirectory`); vào hệ của sao chủ gần nhất, bay chéo giữa các hệ qua thiên hà.
  */
 export class CameraController {
   readonly input = new InputController()
   private readonly camera: Camera
-  private readonly origin: Vector3
+  /** Vị trí Mặt Trời (dự phòng khi chưa có danh bạ hệ). */
+  private readonly sunOrigin: Vector3
+  /** Vị trí sao chủ của hệ đang vào / vừa ra (đv cảnh thiên hà). */
+  private readonly origin = new Vector3()
+  private host = 'sun'
   private readonly free: FreeCameraModel
   private readonly orbit: OrbitCameraModel
   private readonly sysLimits: OrbitLimits = {
@@ -96,14 +105,15 @@ export class CameraController {
   private anchorRadius = 0
   /** Việc cần làm ngay khi đã vào hệ (bay tới thiên thể / góc nhìn đã lưu). */
   private pendingSystem: (() => void) | null = null
-  private pendingGalaxy: { pose: CameraPose; seconds: number } | null = null
+  private pendingGalaxy: GalaxyNext | null = null
   /** Bán kính Orbit đích mang sang sau khi đổi thang (giữ quán tính zoom). */
   private carriedRadius: number | null = null
   private freeNoticeShown = false
 
   constructor(camera: Camera, bounds: GalaxyBounds, maxDistance: number, origin: Vector3) {
     this.camera = camera
-    this.origin = origin
+    this.sunOrigin = origin
+    this.origin.copy(origin)
     this.free = new FreeCameraModel(bounds, maxDistance)
     // minRadius nhỏ (0,4 ly) để zoom tới ngưỡng vào Hệ Mặt Trời và quay quanh một ngôi sao.
     this.orbit = new OrbitCameraModel({
@@ -127,9 +137,9 @@ export class CameraController {
       },
       flyTo: (pose, seconds) => {
         if (this.scaleMode === 'system') {
-          // Ra khỏi hệ trước (bay lùi về phía Mặt Trời), rồi bay tiếp trong thiên hà.
+          // Ra khỏi hệ trước (bay ra xa sao chủ), rồi bay tiếp trong thiên hà.
           this.pendingGalaxy = { pose, seconds }
-          this.startSystemFlight('sun', SYSTEM_LEAVE_AU, 2)
+          this.startSystemFlight(this.host, SYSTEM_LEAVE_AU, 2)
           return
         }
         this.flight = new CameraFlight(this.galaxyPose(), pose, seconds)
@@ -143,13 +153,8 @@ export class CameraController {
       },
       getPose: () => this.galaxyPose(),
       focusSystemBody: (id, distanceAu) => {
-        this.pendingGalaxy = null
-        if (this.scaleMode === 'system') {
-          this.startBodyFlight(id, distanceAu)
-          return
-        }
-        this.pendingSystem = () => this.startBodyFlight(id, distanceAu)
-        this.approachSun()
+        const host = getSystemDirectory()?.hostOf(id) ?? 'sun'
+        this.goToHost(host, () => this.startBodyFlight(id, distanceAu))
       },
       scale: () => this.scaleMode,
       getView: () => this.getView(),
@@ -157,28 +162,66 @@ export class CameraController {
     }
   }
 
-  /** Bay từ thiên hà tới sát Mặt Trời (theo hướng hiện tại); tới ngưỡng thì vào hệ. */
-  private approachSun(seconds?: number) {
+  /** Vị trí sao chủ trong cảnh thiên hà. */
+  private hostPosition(host: string, out: Vector3): boolean {
+    const d = getSystemDirectory()
+    if (d) return d.hostPosition(host, out)
+    if (host !== 'sun') return false
+    out.copy(this.sunOrigin)
+    return true
+  }
+
+  /**
+   * Tới hệ của `host` rồi làm `then` (bay tới thiên thể / góc nhìn) khi cảnh hệ đã sẵn sàng.
+   * Cùng hệ → làm ngay; khác hệ → bay ra, băng qua thiên hà, vào hệ kia.
+   */
+  private goToHost(host: string, then: () => void, seconds?: number) {
+    this.pendingGalaxy = null
+    if (this.scaleMode === 'system' && this.host === host) {
+      if (getSystemNavigator()?.hostId() === host) {
+        this.pendingSystem = null
+        then()
+      } else this.pendingSystem = then
+      return
+    }
+    this.pendingSystem = then
+    if (this.scaleMode === 'system') {
+      this.pendingGalaxy = { approach: host, seconds }
+      this.startSystemFlight(this.host, SYSTEM_LEAVE_AU, 2)
+      return
+    }
+    this.approachHost(host, seconds)
+  }
+
+  /** Bay từ thiên hà tới sát sao chủ (theo hướng hiện tại); tới ngưỡng thì vào hệ. */
+  private approachHost(host: string, seconds?: number) {
+    const center = new Vector3()
+    if (!this.hostPosition(host, center)) {
+      this.pendingSystem = null
+      return
+    }
     const from = this.galaxyPose()
-    _dir.subVectors(this.camera.position, this.origin)
+    _dir.subVectors(this.camera.position, center)
     const dist = _dir.length()
     if (dist < 1e-9) _dir.set(0, 0.45, 0.89)
     _dir.normalize()
     const to: CameraPose = {
-      position: _v.copy(this.origin).addScaledVector(_dir, SUN_APPROACH_UNITS).toArray(),
-      target: this.origin.toArray(),
+      position: _v.copy(center).addScaledVector(_dir, SUN_APPROACH_UNITS).toArray(),
+      target: center.toArray(),
     }
     useAppStore.getState().setCameraMode('orbit')
     this.flight = new CameraFlight(from, to, seconds ?? this.flightTime(dist, SUN_APPROACH_UNITS))
-    this.orbitCenter.copy(this.origin)
+    this.orbitCenter.copy(center)
   }
 
   private getView(): CameraView {
     if (this.scaleMode === 'system') {
       const f = this.sysFlight
+      const host = this.host === 'sun' ? {} : { host: this.host }
       if (f && !this.pendingGalaxy) {
         return {
           scale: 'system',
+          ...host,
           anchor: this.anchor,
           position: [...f.to.position],
           target: [...f.to.target],
@@ -186,6 +229,7 @@ export class CameraController {
       }
       return {
         scale: 'system',
+        ...host,
         anchor: this.anchor,
         position: _v.subVectors(this.sysCam.position, this.anchorPos).toArray(),
         target: _w.subVectors(this.sysOrbit.target, this.anchorPos).toArray(),
@@ -210,10 +254,12 @@ export class CameraController {
       if (this.scaleMode === 'system') {
         if (seconds > 0) {
           this.pendingGalaxy = { pose, seconds }
-          this.startSystemFlight('sun', SYSTEM_LEAVE_AU, Math.min(2, seconds))
+          this.startSystemFlight(this.host, SYSTEM_LEAVE_AU, Math.min(2, seconds))
           return
         }
         this.exitSystem()
+        // Tới góc nhìn đã chọn: không mang quán tính zoom của hệ (sẽ kéo camera quay lại sao).
+        this.carriedRadius = null
       }
       this.orbitCenter.set(...view.target)
       if (seconds > 0) {
@@ -235,25 +281,26 @@ export class CameraController {
         seconds,
       )
     }
-    if (this.scaleMode === 'system') {
-      go()
-      return
-    }
+    const host = view.host ?? 'sun'
     if (seconds > 0) {
-      this.pendingSystem = go
-      this.approachSun(Math.min(seconds, 3))
+      this.goToHost(host, go, Math.min(seconds, 3))
       return
     }
-    // Tức thì: đặt camera thiên hà sát Mặt Trời, vào hệ, rồi tới góc nhìn.
+    if (this.scaleMode === 'system' && this.host === host) {
+      this.goToHost(host, go)
+      return
+    }
+    // Tức thì: đặt camera thiên hà sát sao chủ, vào hệ, rồi tới góc nhìn (khi cảnh hệ sẵn sàng).
+    const center = new Vector3()
+    if (!this.hostPosition(host, center)) return
+    if (this.scaleMode === 'system') this.exitSystem()
     this.flight = null
-    this.camera.position
-      .copy(this.origin)
-      .add(_v.set(0, 0.45, 0.89).multiplyScalar(SUN_APPROACH_UNITS))
-    this.camera.lookAt(this.origin)
+    this.camera.position.copy(center).add(_v.set(0, 0.45, 0.89).multiplyScalar(SUN_APPROACH_UNITS))
+    this.camera.lookAt(center)
     this.activeMode = null
     if (!getSystemNavigator()) return
-    this.enterSystem()
-    go()
+    this.enterSystem(host)
+    this.pendingSystem = go
   }
 
   update(state: RootState, delta: number) {
@@ -365,19 +412,26 @@ export class CameraController {
     }
   }
 
-  /** Đủ gần Mặt Trời (và không đang bay) → vào thang hệ. */
+  /** Đủ gần một sao chủ (và không đang bay) → vào thang hệ của sao đó. */
   private checkEnterSystem() {
     if (this.flight || !getSystemNavigator()) return
-    if (this.camera.position.distanceTo(this.origin) >= SYSTEM_ENTER_UNITS) return
-    this.enterSystem()
+    const d = getSystemDirectory()
+    const host = d
+      ? d.nearestHost(this.camera.position, SYSTEM_ENTER_UNITS)
+      : this.camera.position.distanceTo(this.sunOrigin) < SYSTEM_ENTER_UNITS
+        ? 'sun'
+        : null
+    if (host) this.enterSystem(host)
   }
 
-  private enterSystem() {
+  private enterSystem(host = 'sun') {
     const store = useAppStore.getState()
+    if (!this.hostPosition(host, this.origin)) return
     const orbiting = this.activeMode === 'orbit' && this.orbitCenter.distanceTo(this.origin) < 1e-6
     this.sysCam.position.subVectors(this.camera.position, this.origin).divideScalar(UNITS_PER_AU)
     this.sysCam.quaternion.copy(this.camera.quaternion)
-    this.anchor = 'sun'
+    this.host = host
+    this.anchor = host
     this.anchorRadius = 0
     this.anchorPos.set(0, 0, 0)
     this.sysOrbit.syncFrom(this.sysCam, this.anchorPos)
@@ -386,8 +440,10 @@ export class CameraController {
     this.scaleMode = 'system'
     this.writeViewpoint()
     systemViewpoint.active = true
+    systemViewpoint.host = host
     store.setCameraMode('orbit')
     store.setViewMode('solar-system')
+    store.setSystemHost(host)
   }
 
   private exitSystem() {
@@ -397,14 +453,15 @@ export class CameraController {
     const next = this.pendingGalaxy
     // Rời hệ bằng cách zoom tay: giữ quán tính zoom. Rời để bay tới nơi khác: không.
     this.carriedRadius =
-      this.anchor === 'sun' && !next ? this.sysOrbit.radiusGoal * UNITS_PER_AU : null
+      this.anchor === this.host && !next ? this.sysOrbit.radiusGoal * UNITS_PER_AU : null
     this.activeMode = null
     this.sysFlight = null
     this.scaleMode = 'galaxy'
     systemViewpoint.active = false
     useAppStore.getState().setViewMode('galaxy')
     this.pendingGalaxy = null
-    if (next) {
+    if (next && 'approach' in next) this.approachHost(next.approach, next.seconds)
+    else if (next) {
       this.flight = new CameraFlight(this.galaxyPose(), next.pose, next.seconds)
       this.orbitCenter.set(...next.pose.target)
     }
@@ -412,8 +469,16 @@ export class CameraController {
 
   private updateSystem(frame: FrameInput, dt: number, view: ViewInfo) {
     const nav = getSystemNavigator()
-    if (!nav) {
+    // Sao chủ bị xoá → ra thiên hà.
+    if (!nav || !this.hostPosition(this.host, _v)) {
+      this.pendingSystem = null
       this.exitSystem()
+      return
+    }
+    this.origin.copy(_v)
+    // Cảnh hệ dựng lại cho sao chủ mới ở frame sau: chờ một frame.
+    if (nav.hostId() !== this.host) {
+      this.writeViewpoint()
       return
     }
     // Bám theo neo: neo dịch chuyển bao nhiêu, camera và điểm nhìn dịch bấy nhiêu.
@@ -424,7 +489,7 @@ export class CameraController {
       if (!this.sysFlight) this.sysCam.position.add(_w)
     }
     const anchorRadius = nav.bodyRadius(this.anchor)
-    if (this.anchor !== 'sun' && this.anchorRadius > 0 && anchorRadius !== this.anchorRadius) {
+    if (this.anchor !== this.host && this.anchorRadius > 0 && anchorRadius !== this.anchorRadius) {
       // Giữ kích thước biểu kiến của thiên thể khi chuyển phóng đại ↔ thật.
       const k = anchorRadius / this.anchorRadius
       this.sysOrbit.scaleRadius(k)
@@ -454,10 +519,7 @@ export class CameraController {
         if (!this.freeNoticeShown) {
           useUiStore
             .getState()
-            .notify(
-              'Trong Hệ Mặt Trời camera luôn ở chế độ Orbit quanh thiên thể đang chọn.',
-              'free',
-            )
+            .notify('Trong hệ sao camera luôn ở chế độ Orbit quanh thiên thể đang chọn.', 'free')
           this.freeNoticeShown = true
         }
       }
@@ -465,7 +527,7 @@ export class CameraController {
         this.sysOrbit.update(frame, dt, view)
         this.sysOrbit.applyTo(this.sysCam)
       }
-      if (this.pendingSystem) {
+      if (this.pendingSystem && !this.pendingGalaxy) {
         const next = this.pendingSystem
         this.pendingSystem = null
         next()
@@ -477,7 +539,7 @@ export class CameraController {
     this.writeViewpoint()
   }
 
-  /** Bay tới thiên thể, nhìn từ phía camera hơi lệch về phía Mặt Trời (thấy mặt được chiếu sáng). */
+  /** Bay tới thiên thể, nhìn từ phía camera hơi lệch về phía sao chủ (thấy mặt được chiếu sáng). */
   private startBodyFlight(id: string, distanceAu?: number) {
     const nav = getSystemNavigator()
     if (!nav || !nav.bodyPosition(id, _v)) return
@@ -485,7 +547,7 @@ export class CameraController {
     _dir.subVectors(this.sysCam.position, body)
     if (_dir.lengthSq() < 1e-20) _dir.set(0, 0.45, 0.89)
     _dir.normalize()
-    if (id !== 'sun' && body.lengthSq() > 0) {
+    if (id !== this.host && body.lengthSq() > 0) {
       // Nghiêng mạnh về phía Mặt Trời → thấy mặt ngày (pha khuyết lồi), hơi lệch để có bóng.
       _dir.addScaledVector(_w.copy(body).negate().normalize(), 2.2).normalize()
     }
@@ -496,7 +558,7 @@ export class CameraController {
     })
   }
 
-  /** Bay ra xa Mặt Trời theo hướng hiện tại (rời hệ). */
+  /** Bay ra xa sao chủ theo hướng hiện tại (rời hệ). */
   private startSystemFlight(anchor: string, distance: number, seconds: number) {
     _dir.copy(this.sysCam.position)
     if (_dir.lengthSq() < 1e-20) _dir.set(0, 0.45, 0.89)
@@ -526,7 +588,7 @@ export class CameraController {
   private writeViewpoint() {
     systemViewpoint.position.copy(this.sysCam.position)
     systemViewpoint.quaternion.copy(this.sysCam.quaternion)
-    // Camera thiên hà đứng tại Mặt Trời + vị trí camera hệ (thiên hà làm bầu trời nền).
+    // Camera thiên hà đứng tại sao chủ + vị trí camera hệ (thiên hà làm bầu trời nền).
     this.camera.position.copy(this.sysCam.position).multiplyScalar(UNITS_PER_AU).add(this.origin)
     this.camera.quaternion.copy(this.sysCam.quaternion)
   }

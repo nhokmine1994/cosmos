@@ -31,7 +31,9 @@ npm run format       # Prettier
 
 **Hệ Mặt Trời:** zoom sát Mặt Trời (dưới 0,5 năm ánh sáng) là vào hệ; zoom ra là về thiên hà — không có nút chuyển. Hoặc Inspector của Mặt Trời → **Vào Hệ Mặt Trời**, hoặc tìm thẳng tên hành tinh/vệ tinh ("sao hoả", "jupiter", "vệ tinh"). Trong hệ: Orbit quanh thiên thể đang Focus (bám theo khi nó chuyển động); timeline dưới đáy: chậm hơn / chạy-dừng / nhanh hơn, preset 1 ngày · 1 tháng · 1 năm mỗi giây, chọn ngày (1800–2050) + Tới, Về hiện tại, "Phóng to hành tinh" (tắt = đúng tỉ lệ thật). Lớp "Quỹ đạo" bật/tắt đường quỹ đạo.
 
-**Giao diện:** **H** ẩn/hiện toàn bộ giao diện · **ESC** đóng lớp trên cùng: menu → bảng → bỏ chọn (khi đang Fullscreen, ESC của trình duyệt thoát Fullscreen trước). Toolbar bên trái: về toàn cảnh, Tìm kiếm, Lớp hiển thị (Sao, Tinh vân, Lỗ đen, Nhãn, Lưới, Quỹ đạo, Khôi phục mặc định), Cài đặt (chất lượng Thấp/Trung bình/Cao, tự giảm chất lượng, giảm chuyển động), bật/thoát Fullscreen, ẩn giao diện, thu gọn toolbar.
+**Creation Studio:** **N** hoặc nút trên toolbar. **+ Hành tinh** (quanh Mặt Trời hoặc sao tự tạo), **+ Ngôi sao**, **+ Hệ sao** (sao + tối đa 8 hành tinh sinh tự động). Form có xem trước ngay trong cảnh: hành tinh (sao chủ, quỹ đạo, kích thước, màu, bề mặt, khí quyển, vành, vệ tinh, ngày dài), sao (khoảng cách theo hướng nhìn, kích thước, màu theo lớp phổ, độ sáng, quầng). **Tạo/Lưu** · **Huỷ** · **Đặt lại**. Danh sách theo hệ: Sửa · Nhân bản · Xoá (luôn hỏi; xoá sao xoá cả hành tinh). **Ctrl+Z** hoàn tác, **Ctrl+Shift+Z** / **Ctrl+Y** làm lại, **Delete** xoá đối tượng tự tạo đang chọn. Đối tượng tự tạo có trong Inspector (số liệu Mô phỏng, Vào hệ / Sửa / Nhân bản / Xoá), menu chuột phải, tìm kiếm ("tự tạo"); zoom sát sao tự tạo là vào hệ của nó như Hệ Mặt Trời. Tự lưu và có trong file xuất JSON.
+
+**Giao diện:** **H** ẩn/hiện toàn bộ giao diện · **ESC** đóng lớp trên cùng: hộp xác nhận → menu → form đang sửa → bảng → bỏ chọn (khi đang Fullscreen, ESC của trình duyệt thoát Fullscreen trước). Toolbar bên trái: về toàn cảnh, Tìm kiếm, Lớp hiển thị (Sao, Tinh vân, Lỗ đen, Nhãn, Lưới, Quỹ đạo, Khôi phục mặc định), Cài đặt (chất lượng Thấp/Trung bình/Cao, tự giảm chất lượng, giảm chuyển động), bật/thoát Fullscreen, ẩn giao diện, thu gọn toolbar.
 
 **Lưu:** cài đặt, lớp hiển thị, yêu thích, góc nhìn đã lưu tự lưu vào IndexedDB của trình duyệt. Camera, thời điểm mô phỏng, tốc độ và đối tượng đang chọn tự lưu mỗi vài giây; mở lại app thì hỏi **Khôi phục** / **Bắt đầu mới**. **B** hoặc nút "Đã lưu" trên toolbar: lưu góc nhìn hiện tại có tên (bấm để bay lại, ✎ đổi tên, × xoá), danh sách Yêu thích, **Xuất JSON** (một file mang theo mọi thứ trên) / **Nhập JSON…** (mở lại y hệt trên máy hoặc trình duyệt khác; file sai báo lỗi kèm vị trí).
 
@@ -56,9 +58,11 @@ src/
     solar-system/  ephemeris/ (Kepler, hệ toạ độ) · model/ (vị trí theo thời gian, thang kích thước, thông tin) ·
                textures/ (thủ tục, Web Worker) · view/ (cảnh AU, floating origin) · components/
     persistence/   snapshot.ts (kiểu + kiểm tra file, thuần) · session (chụp/áp dụng phiên, tự lưu) · exportFile (xuất/nhập)
+    creation/  model/ (giới hạn, vật lý, sinh hệ, lịch sử Undo, đọc dữ liệu — thuần) · actions · info · directory (hệ sao cho camera) ·
+               view/ + components/ (sao tự tạo ở thang thiên hà)
   stores/      Zustand: useAppStore (mô phỏng + cài đặt + lớp), useUiStore (giai đoạn, ẩn UI, bảng, thông báo),
                useSelectionStore (chọn, rê chuột, menu), useLibraryStore (yêu thích, lịch sử tìm kiếm, góc nhìn đã lưu),
-               useSimStore (chạy/dừng, nhảy ngày)
+               useSimStore (chạy/dừng, nhảy ngày), useCreationStore (đối tượng tự tạo, lịch sử, nháp xem trước)
   data/        Dữ liệu thiên văn tĩnh (celestial-objects.json: 27 đối tượng, mỗi thông số có nguồn Quan sát/Suy ra/Mô phỏng;
                solar-system.json: phần tử quỹ đạo JPL 1800–2050, trục quay IAU, 9 vệ tinh)
   types/       Kiểu dùng chung
@@ -126,3 +130,9 @@ Ghi lại trong lúc làm, chưa làm:
 - Ảnh thu nhỏ cho góc nhìn đã lưu (chụp canvas lúc lưu).
 - Nhập JSON: chọn gộp hay thay thư viện hiện có.
 - Chia sẻ góc nhìn qua liên kết (mã hoá góc nhìn + thời điểm trong URL hash).
+- Creation Studio: vệ tinh, tiểu hành tinh, sao chổi, lỗ đen, tinh vân tự tạo như đối tượng riêng (spec §4.4).
+- Kéo thả sao tự tạo trong không gian 3D (hiện: khoảng cách theo hướng nhìn); kéo hành tinh trên quỹ đạo.
+- Lưu lịch sử Undo qua lần mở app; danh sách lịch sử bấm để nhảy tới một bước.
+- Mẫu hệ sao (giống Hệ Mặt Trời, sao lùn đỏ nhiều hành tinh đá, sao khổng lồ…) và "ngẫu nhiên" có hạt giống.
+- Vùng ở được vẽ thành vành mờ quanh sao khi sửa quỹ đạo; cảnh báo hành tinh quá gần sao.
+- Texture bề mặt theo hạt giống riêng từng hành tinh (hiện cùng bề mặt thì cùng hoa văn, khác màu).

@@ -31,21 +31,22 @@ export function AdaptiveQuality({ enabled, baseScale }: AdaptiveQualityProps) {
   const notifiedReduced = useRef(false)
 
   const apply = useMemo(
-    () => (level: number, notifyUser = false) => {
-      const step = QUALITY_STEPS[level]
-      setDpr(baseDpr() * baseScale * step.resolutionScale)
-      setLevel(level)
-      if (!notifyUser) return
-      if (step.detail === 'reduced' && !notifiedReduced.current) {
-        notifiedReduced.current = true
-        useUiStore
-          .getState()
-          .notify('GPU đang tải cao — đã tự giảm chi tiết để giữ 60 FPS.', ADAPTIVE_TOAST_KEY)
-      } else if (level === 0 && notifiedReduced.current) {
-        notifiedReduced.current = false
-        useUiStore.getState().dismissToastKey(ADAPTIVE_TOAST_KEY)
-      }
-    },
+    () =>
+      (level: number, notifyUser = false) => {
+        const step = QUALITY_STEPS[level]
+        setDpr(baseDpr() * baseScale * step.resolutionScale)
+        setLevel(level)
+        if (!notifyUser) return
+        if (step.detail === 'reduced' && !notifiedReduced.current) {
+          notifiedReduced.current = true
+          useUiStore
+            .getState()
+            .notify('GPU đang tải cao — đã tự giảm chi tiết để giữ 60 FPS.', ADAPTIVE_TOAST_KEY)
+        } else if (level === 0 && notifiedReduced.current) {
+          notifiedReduced.current = false
+          useUiStore.getState().dismissToastKey(ADAPTIVE_TOAST_KEY)
+        }
+      },
     [setDpr, setLevel, baseScale],
   )
 

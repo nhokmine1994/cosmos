@@ -1,6 +1,7 @@
 # Phase 7 — Hoàn thiện hình ảnh: kế hoạch và tiêu chí nghiệm thu
 
 Phạm vi Phase 7:
+
 - **Bloom có kiểm soát** (không cháy sáng ở lõi thiên hà và cận cảnh Mặt Trời, có điều chỉnh cường độ trong ngưỡng an toàn).
 - **Bật/tắt từng nhóm hiệu ứng** (bảng Hiệu ứng trên toolbar, lưu vào cài đặt và file xuất).
 - **Cinematic Mode** (hành trình khám phá tự động qua các điểm nổi bật ở cả thiên hà và Hệ Mặt Trời).
@@ -59,12 +60,12 @@ Phạm vi Phase 7:
 
 ## Đầu việc (commit sau mỗi đầu việc)
 
-| # | Việc | Kết quả kiểm được |
-| - | ---- | ----------------- |
-| 1 | Lập kế hoạch và tiêu chí nghiệm thu (`docs/phase-7-plan.md`) | — |
-| 2 | Bloom có kiểm soát (soft highlight roll-off, cường độ chỉnh được) + cài đặt `effects` trong store/persistence + `LowResLayer` bỏ qua khi ẩn + bảng `EffectsPanel` trên toolbar + unit test | unit test + bật/tắt từng hiệu ứng |
-| 3 | Chế độ camera `Follow`, `Top`, `Side` trong `CameraController` / `OrbitCameraModel`, cập nhật `CameraModeHud`, nút Follow ở Inspector & Context Menu + unit test | unit test + đổi chế độ mượt |
-| 4 | `Cinematic Mode`: định nghĩa hành trình đa chặng (thiên hà ↔ Hệ Mặt Trời), bộ điều phối hành trình, thanh điều khiển tối giản `CinematicOverlay`, nút toolbar + phím tắt + unit test | unit test + chạy hành trình tự động |
-| 5 | Hoàn thiện tự giảm chi tiết khi GPU quá tải (mip bloom, `LowResLayer` scale, chỉ báo trạng thái trong Cài đặt + toast khi hạ mức `reduced`) + unit test `AdaptiveQualityController` | unit test + thử `forceQuality` |
-| 6 | Tự kiểm tra toàn diện: lint, typecheck, unit test, build, chạy thử + đo benchmark trên Chrome | 0 lỗi console, FPS đạt |
-| 7 | Viết `docs/phase-7-summary.md`, gộp `phase-7` vào `dev`, push và kiểm tra `/cosmos/dev/` | trang `/cosmos/dev/` chạy sạch |
+| #   | Việc                                                                                                                                                                                       | Kết quả kiểm được                   |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| 1   | Lập kế hoạch và tiêu chí nghiệm thu (`docs/phase-7-plan.md`)                                                                                                                               | —                                   |
+| 2   | Bloom có kiểm soát (soft highlight roll-off, cường độ chỉnh được) + cài đặt `effects` trong store/persistence + `LowResLayer` bỏ qua khi ẩn + bảng `EffectsPanel` trên toolbar + unit test | unit test + bật/tắt từng hiệu ứng   |
+| 3   | Chế độ camera `Follow`, `Top`, `Side` trong `CameraController` / `OrbitCameraModel`, cập nhật `CameraModeHud`, nút Follow ở Inspector & Context Menu + unit test                           | unit test + đổi chế độ mượt         |
+| 4   | `Cinematic Mode`: định nghĩa hành trình đa chặng (thiên hà ↔ Hệ Mặt Trời), bộ điều phối hành trình, thanh điều khiển tối giản `CinematicOverlay`, nút toolbar + phím tắt + unit test       | unit test + chạy hành trình tự động |
+| 5   | Hoàn thiện tự giảm chi tiết khi GPU quá tải (mip bloom, `LowResLayer` scale, chỉ báo trạng thái trong Cài đặt + toast khi hạ mức `reduced`) + unit test `AdaptiveQualityController`        | unit test + thử `forceQuality`      |
+| 6   | Tự kiểm tra toàn diện: lint, typecheck, unit test, build, chạy thử + đo benchmark trên Chrome                                                                                              | 0 lỗi console, FPS đạt              |
+| 7   | Viết `docs/phase-7-summary.md`, gộp `phase-7` vào `dev`, push và kiểm tra `/cosmos/dev/`                                                                                                   | trang `/cosmos/dev/` chạy sạch      |

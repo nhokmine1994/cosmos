@@ -588,7 +588,9 @@ export class CameraController {
           const prevR2 = prevX * prevX + prevZ * prevZ
           const currR2 = _v.x * _v.x + _v.z * _v.z
           if (prevR2 > 1e-12 && currR2 > 1e-12) {
-            this.sysOrbit.rotateAzimuth(wrapAngle(Math.atan2(_v.x, _v.z) - Math.atan2(prevX, prevZ)))
+            this.sysOrbit.rotateAzimuth(
+              wrapAngle(Math.atan2(_v.x, _v.z) - Math.atan2(prevX, prevZ)),
+            )
           }
         }
       }
@@ -624,7 +626,10 @@ export class CameraController {
         if (!this.freeNoticeShown) {
           useUiStore
             .getState()
-            .notify('Trong hệ sao không hỗ trợ chế độ bay tự do (Free); dùng Orbit, Follow, Top hoặc Side.', 'free')
+            .notify(
+              'Trong hệ sao không hỗ trợ chế độ bay tự do (Free); dùng Orbit, Follow, Top hoặc Side.',
+              'free',
+            )
           this.freeNoticeShown = true
         }
       }

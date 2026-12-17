@@ -55,8 +55,8 @@ describe('EffectSettings & persistence', () => {
       atmosphereGlow: true,
     })
 
-    expect(() =>
-      parseSettings({ effects: { bloomIntensity: 3.0 } }, DEFAULT_SETTINGS),
-    ).toThrow(/bloomIntensity/)
+    expect(() => parseSettings({ effects: { bloomIntensity: 3.0 } }, DEFAULT_SETTINGS)).toThrow(
+      /bloomIntensity/,
+    )
   })
 })

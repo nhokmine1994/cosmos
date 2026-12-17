@@ -243,7 +243,9 @@ export class SolarSystemView {
           const glow = b.created?.glow
           const k = glow === undefined ? 1 : 0.35 + glow * 1.3
           const px = Math.max(((r * pxPerUnit) / dist) * 5 * k, 70 * k)
-          o.glow.scale.setScalar((2 * px * Math.tan((this.camera.fov * Math.PI) / 360)) / size.height)
+          o.glow.scale.setScalar(
+            (2 * px * Math.tan((this.camera.fov * Math.PI) / 360)) / size.height,
+          )
           o.glow.material.opacity = vp.blend
         }
       }

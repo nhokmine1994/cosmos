@@ -48,7 +48,7 @@ export function EffectsPanel({
           <div className="mt-2.5 pl-7">
             <div className="flex items-center justify-between text-xs text-white/60">
               <label htmlFor="cosmos-bloom-intensity">Cường độ</label>
-              <span className="tabular-nums text-white/80">{pct}%</span>
+              <span className="text-white/80 tabular-nums">{pct}%</span>
             </div>
             <input
               id="cosmos-bloom-intensity"
@@ -61,7 +61,9 @@ export function EffectsPanel({
               onChange={(e) => onBloomIntensityChange(Number(e.target.value) / 100)}
               className="mt-1 h-1.5 w-full cursor-pointer accent-sky-400 disabled:cursor-not-allowed disabled:opacity-40"
             />
-            {bloomStatusNote && <p className="mt-1.5 text-[11px] text-amber-300/85">{bloomStatusNote}</p>}
+            {bloomStatusNote && (
+              <p className="mt-1.5 text-[11px] text-amber-300/85">{bloomStatusNote}</p>
+            )}
           </div>
         </div>
 

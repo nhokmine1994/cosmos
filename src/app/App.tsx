@@ -35,7 +35,12 @@ export default function App() {
   // Chất lượng thích ứng hạ bậc khi GPU quá tải: giảm mức mip bloom (bậc 2), tắt hẳn ở bậc reduced.
   const step = useRenderQuality((s) => s.step)
   const bloom = useMemo(() => {
-    if (step.bloomMaxLevels <= 0 || !preset.bloom || !effects.bloom || effects.bloomIntensity <= 0) {
+    if (
+      step.bloomMaxLevels <= 0 ||
+      !preset.bloom ||
+      !effects.bloom ||
+      effects.bloomIntensity <= 0
+    ) {
       return null
     }
     return {

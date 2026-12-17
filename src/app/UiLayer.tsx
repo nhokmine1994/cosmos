@@ -22,6 +22,7 @@ import { ConfirmDialog } from '@/components/overlays/ConfirmDialog'
 import { useCreationShortcuts } from '@/hooks/useCreationShortcuts'
 import { AppContextMenu } from './AppContextMenu'
 import { AppCreationStudio } from './AppCreationStudio'
+import { AppEffectsPanel } from './AppEffectsPanel'
 import { AppInspector } from './AppInspector'
 import { AppLayersPanel } from './AppLayersPanel'
 import { AppLibraryPanel } from './AppLibraryPanel'
@@ -85,6 +86,7 @@ export function UiLayer() {
           <AppToolbar />
           {openPanel === 'settings' && <AppSettingsPanel />}
           {openPanel === 'layers' && <AppLayersPanel />}
+          {openPanel === 'effects' && <AppEffectsPanel />}
           {openPanel === 'search' && <AppSearch />}
           {openPanel === 'library' && <AppLibraryPanel />}
           {openPanel === 'create' && <AppCreationStudio />}

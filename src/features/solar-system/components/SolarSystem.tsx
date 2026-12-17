@@ -47,10 +47,13 @@ export function SolarSystem() {
       render: (state) => {
         const sel = useSelectionStore.getState()
         const ui = useUiStore.getState()
-        const layers = useAppStore.getState().settings.layers
+        const settings = useAppStore.getState().settings
+        const { layers, effects } = settings
         view.render(state, {
           orbits: layers.orbits && !ui.uiHidden,
           labels: layers.labels && !ui.uiHidden && ui.phase === 'explore',
+          starGlow: effects.starGlow,
+          atmosphereGlow: effects.atmosphereGlow,
           selectedId: sel.selectedId,
           hoveredId: sel.hoveredId,
         })

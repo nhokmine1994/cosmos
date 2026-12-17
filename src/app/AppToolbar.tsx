@@ -1,6 +1,7 @@
 import { FloatingToolbar } from '@/components/toolbar/FloatingToolbar'
 import {
   CreateIcon,
+  EffectsIcon,
   EnterFullscreenIcon,
   ExploreIcon,
   ExitFullscreenIcon,
@@ -46,6 +47,12 @@ export function AppToolbar() {
         label="Lớp hiển thị"
         pressed={openPanel === 'layers'}
         onClick={() => togglePanel('layers')}
+      />
+      <ToolbarButton
+        icon={<EffectsIcon />}
+        label="Hiệu ứng hình ảnh"
+        pressed={openPanel === 'effects'}
+        onClick={() => togglePanel('effects')}
       />
       <ToolbarButton
         icon={<SavedIcon />}

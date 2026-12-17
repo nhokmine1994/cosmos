@@ -71,8 +71,10 @@ void main() {
 }`
 
 /**
- * Ghép ra màn hình (không chuyển màu: shader cảnh cũng xuất thô):
- * (cảnh + ánh sáng lớp phủ + bloom · cường độ) · độ truyền qua của lớp phủ.
+ * Ghép ra màn hình:
+ * (cảnh + ánh sáng lớp phủ + bloom · cường độ) · độ truyền qua của lớp phủ, sau đó nén mềm vùng
+ * sáng cao (> 0.85) để không cháy trắng ở lõi thiên hà hay cận cảnh Mặt Trời mà vẫn giữ nguyên
+ * vùng tối/trung tính và bảo toàn sắc độ.
  * Lớp phủ (rgb = ánh sáng, a = truyền qua) là lớp sprite mềm độ phân giải thấp; không có thì
  * tOverlay là texture đen alpha 1.
  */
@@ -82,8 +84,19 @@ uniform sampler2D tBloom;
 uniform sampler2D tOverlay;
 uniform float uIntensity;
 varying vec2 vUv;
+
+vec3 softRollOff(vec3 c) {
+  float peak = max(c.r, max(c.g, c.b));
+  float knee = 0.85;
+  if (peak <= knee) return c;
+  float over = peak - knee;
+  float head = 1.0 - knee;
+  float mapped = knee + head * (over / (over + head));
+  return c * (mapped / peak);
+}
+
 void main() {
   vec4 o = texture2D(tOverlay, vUv);
-  vec3 c = texture2D(tScene, vUv).rgb + texture2D(tBloom, vUv).rgb * uIntensity + o.rgb;
-  gl_FragColor = vec4(c * o.a, 1.0);
+  vec3 c = (texture2D(tScene, vUv).rgb + texture2D(tBloom, vUv).rgb * uIntensity + o.rgb) * o.a;
+  gl_FragColor = vec4(softRollOff(c), 1.0);
 }`

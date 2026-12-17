@@ -41,6 +41,8 @@ const RING_TEXTURE = 'saturn-rings'
 export interface SystemRenderInput {
   orbits: boolean
   labels: boolean
+  starGlow: boolean
+  atmosphereGlow: boolean
   selectedId: string | null
   hoveredId: string | null
 }
@@ -235,12 +237,15 @@ export class SolarSystemView {
       o.atmosphere?.scale.setScalar(r * 1.035)
       o.rings?.scale.setScalar(r)
       if (o.glow) {
-        const dist = Math.hypot(rx, ry, rz)
-        const glow = b.created?.glow
-        const k = glow === undefined ? 1 : 0.35 + glow * 1.3
-        const px = Math.max(((r * pxPerUnit) / dist) * 5 * k, 70 * k)
-        o.glow.scale.setScalar((2 * px * Math.tan((this.camera.fov * Math.PI) / 360)) / size.height)
-        o.glow.material.opacity = vp.blend
+        o.glow.visible = input.starGlow
+        if (input.starGlow) {
+          const dist = Math.hypot(rx, ry, rz)
+          const glow = b.created?.glow
+          const k = glow === undefined ? 1 : 0.35 + glow * 1.3
+          const px = Math.max(((r * pxPerUnit) / dist) * 5 * k, 70 * k)
+          o.glow.scale.setScalar((2 * px * Math.tan((this.camera.fov * Math.PI) / 360)) / size.height)
+          o.glow.material.opacity = vp.blend
+        }
       }
     })
 
@@ -250,6 +255,8 @@ export class SolarSystemView {
     for (const { objects } of this.slots) {
       const atm = objects.atmosphere
       if (!atm) continue
+      atm.visible = input.atmosphereGlow
+      if (!input.atmosphereGlow) continue
       atm.material.uniforms.uSunDir.value.copy(_sun).sub(objects.group.position).normalize()
       atm.material.uniforms.uOpacity.value = vp.blend
     }

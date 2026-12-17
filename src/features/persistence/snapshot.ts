@@ -2,7 +2,13 @@ import type { CameraView } from '@/engine/camera'
 import { parseCreations } from '@/features/creation/model/parse'
 import { clampSimTime, RATE_STEPS } from '@/engine/time/simClock'
 import type { LibraryData, SavedView } from '@/stores/useLibraryStore'
-import type { AppSettings, LayerVisibility, QualityLevel, SizeScale } from '@/types/app'
+import type {
+  AppSettings,
+  EffectSettings,
+  LayerVisibility,
+  QualityLevel,
+  SizeScale,
+} from '@/types/app'
 import type { CreatedObject } from '@/types/creation'
 import {
   bool,
@@ -96,6 +102,23 @@ function parseLayers(v: unknown, defaults: LayerVisibility, path: string): Layer
   return out
 }
 
+function parseEffects(v: unknown, defaults: EffectSettings, path: string): EffectSettings {
+  const o = obj(v, path)
+  return {
+    bloom: 'bloom' in o ? bool(o.bloom, `${path}.bloom`) : defaults.bloom,
+    bloomIntensity:
+      'bloomIntensity' in o
+        ? num(o.bloomIntensity, `${path}.bloomIntensity`, 0, 1.5)
+        : defaults.bloomIntensity,
+    starGlow: 'starGlow' in o ? bool(o.starGlow, `${path}.starGlow`) : defaults.starGlow,
+    cosmicDust: 'cosmicDust' in o ? bool(o.cosmicDust, `${path}.cosmicDust`) : defaults.cosmicDust,
+    atmosphereGlow:
+      'atmosphereGlow' in o
+        ? bool(o.atmosphereGlow, `${path}.atmosphereGlow`)
+        : defaults.atmosphereGlow,
+  }
+}
+
 /** Cài đặt: khoá thiếu lấy mặc định (file cũ hơn vẫn nhập được), khoá lạ bỏ qua. */
 export function parseSettings(v: unknown, defaults: AppSettings, path = 'settings'): AppSettings {
   const o = obj(v, path)
@@ -106,6 +129,7 @@ export function parseSettings(v: unknown, defaults: AppSettings, path = 'setting
   return {
     quality: pick('quality', (x, p) => oneOf(x, QUALITIES, p)),
     layers: pick('layers', (x, p) => parseLayers(x, defaults.layers, p)),
+    effects: pick('effects', (x, p) => parseEffects(x, defaults.effects, p)),
     timeScale: defaults.timeScale,
     sizeScale: pick('sizeScale', (x, p) => oneOf(x, SIZE_SCALES, p)),
     reducedMotion: pick('reducedMotion', bool),

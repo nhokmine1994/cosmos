@@ -14,6 +14,10 @@ interface GalaxyProps {
   showStars?: boolean
   /** Lớp Nebulae: các đám tinh vân sinh thủ tục. */
   showNebulae?: boolean
+  /** Hiệu ứng Star Glow: lớp sáng khuếch tán của đĩa và nhánh xoắn. */
+  showStarGlow?: boolean
+  /** Hiệu ứng Cosmic Dust: dải bụi tối dọc các nhánh xoắn. */
+  showCosmicDust?: boolean
 }
 
 /**
@@ -24,8 +28,11 @@ export function Galaxy({
   config = DEFAULT_GALAXY,
   showStars = true,
   showNebulae = true,
+  showStarGlow = true,
+  showCosmicDust = true,
 }: GalaxyProps) {
   const stars = useMemo(() => generateStars(config), [config])
+  const lowResActive = showStarGlow || showNebulae || showCosmicDust
   return (
     <>
       <group visible={showStars}>
@@ -36,13 +43,17 @@ export function Galaxy({
         <group visible={showStars}>
           <GalaxyStars field={stars} radius={config.radius} minCount={MIN_STAR_COUNT} />
         </group>
-        {/* Lớp mềm, tần số thấp: vẽ ở 1/2 độ phân giải (1/4 số pixel) rồi ghép. */}
-        <LowResLayer scale={0.5}>
-          <DiffuseGlow config={config} />
+        {/* Lớp mềm, tần số thấp: vẽ ở 1/2 độ phân giải (1/4 số pixel) rồi ghép; bỏ qua khi cả 3 tắt. */}
+        <LowResLayer scale={0.5} active={lowResActive}>
+          <group visible={showStarGlow}>
+            <DiffuseGlow config={config} />
+          </group>
           <group visible={showNebulae}>
             <Nebulae config={config} />
           </group>
-          <DustLanes config={config} />
+          <group visible={showCosmicDust}>
+            <DustLanes config={config} />
+          </group>
         </LowResLayer>
       </group>
     </>

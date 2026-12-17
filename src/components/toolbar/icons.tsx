@@ -156,3 +156,11 @@ export const CinematicIcon = () => (
     <path d="m16 10 4.5-2.5v9L16 14" />
   </Icon>
 )
+
+/** Giới thiệu / nguồn dữ liệu. */
+export const InfoIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5M12 8h.01" />
+  </Icon>
+)

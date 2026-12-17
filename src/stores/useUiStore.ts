@@ -22,7 +22,7 @@ export interface Toast {
 let nextToastId = 1
 
 /** Bảng nổi đang mở (mỗi lúc một bảng). */
-export type PanelId = 'settings' | 'layers' | 'effects' | 'search' | 'library' | 'create'
+export type PanelId = 'settings' | 'layers' | 'effects' | 'search' | 'library' | 'create' | 'about'
 
 /** Hộp thoại xác nhận (thao tác quan trọng như xoá). */
 export interface ConfirmRequest {

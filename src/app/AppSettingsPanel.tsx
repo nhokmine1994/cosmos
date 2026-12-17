@@ -1,5 +1,5 @@
 import { SettingsPanel, type QualityOption } from '@/components/panels/SettingsPanel'
-import { QUALITY_PRESETS } from '@/engine/quality'
+import { QUALITY_PRESETS, QUALITY_STEPS, useRenderQuality } from '@/engine/quality'
 import { STAR_COUNT_BY_QUALITY } from '@/features/galaxy'
 import { useAppStore } from '@/stores/useAppStore'
 import { useUiStore } from '@/stores/useUiStore'
@@ -25,12 +25,22 @@ export function AppSettingsPanel() {
   const settings = useAppStore((s) => s.settings)
   const update = useAppStore((s) => s.updateSettings)
   const close = useUiStore((s) => s.closePanel)
+  const level = useRenderQuality((s) => s.level)
+  const step = useRenderQuality((s) => s.step)
+  const maxLevel = QUALITY_STEPS.length - 1
+
+  const adaptiveStatus = settings.adaptiveQuality
+    ? level === 0
+      ? 'Chất lượng thích ứng: Đang ở mức tối đa (100%).'
+      : `Chất lượng thích ứng: Đang tự giảm (bậc ${level}/${maxLevel} · ${Math.round(step.resolutionScale * 100)}% độ phân giải${step.detail === 'reduced' ? ' · tạm tắt bloom & giảm sao' : ''}).`
+    : undefined
 
   return (
     <SettingsPanel
       quality={settings.quality}
       qualityOptions={QUALITY_OPTIONS}
       onQualityChange={(quality) => update({ quality })}
+      adaptiveStatus={adaptiveStatus}
       onClose={close}
       toggles={[
         {

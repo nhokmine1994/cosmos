@@ -18,6 +18,8 @@ interface GalaxyProps {
   showStarGlow?: boolean
   /** Hiệu ứng Cosmic Dust: dải bụi tối dọc các nhánh xoắn. */
   showCosmicDust?: boolean
+  /** Tỉ lệ độ phân giải của LowResLayer (chất lượng thích ứng giảm khi GPU quá tải). */
+  lowResScale?: number
 }
 
 /**
@@ -30,6 +32,7 @@ export function Galaxy({
   showNebulae = true,
   showStarGlow = true,
   showCosmicDust = true,
+  lowResScale = 0.5,
 }: GalaxyProps) {
   const stars = useMemo(() => generateStars(config), [config])
   const lowResActive = showStarGlow || showNebulae || showCosmicDust
@@ -43,8 +46,8 @@ export function Galaxy({
         <group visible={showStars}>
           <GalaxyStars field={stars} radius={config.radius} minCount={MIN_STAR_COUNT} />
         </group>
-        {/* Lớp mềm, tần số thấp: vẽ ở 1/2 độ phân giải (1/4 số pixel) rồi ghép; bỏ qua khi cả 3 tắt. */}
-        <LowResLayer scale={0.5} active={lowResActive}>
+        {/* Lớp mềm, tần số thấp: vẽ ở độ phân giải thấp rồi ghép; bỏ qua khi cả 3 tắt. */}
+        <LowResLayer scale={lowResScale} active={lowResActive}>
           <group visible={showStarGlow}>
             <DiffuseGlow config={config} />
           </group>

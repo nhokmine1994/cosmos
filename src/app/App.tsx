@@ -32,12 +32,18 @@ export default function App() {
     [quality],
   )
   const preset = QUALITY_PRESETS[quality]
-  // Chất lượng thích ứng ở bậc "reduced" (GPU quá tải kéo dài) thì bỏ bloom trước.
-  const reduced = useRenderQuality((s) => s.step.detail === 'reduced')
+  // Chất lượng thích ứng hạ bậc khi GPU quá tải: giảm mức mip bloom (bậc 2), tắt hẳn ở bậc reduced.
+  const step = useRenderQuality((s) => s.step)
   const bloom = useMemo(() => {
-    if (reduced || !preset.bloom || !effects.bloom || effects.bloomIntensity <= 0) return null
-    return { ...preset.bloom, intensity: preset.bloom.intensity * effects.bloomIntensity }
-  }, [reduced, preset.bloom, effects.bloom, effects.bloomIntensity])
+    if (step.bloomMaxLevels <= 0 || !preset.bloom || !effects.bloom || effects.bloomIntensity <= 0) {
+      return null
+    }
+    return {
+      ...preset.bloom,
+      levels: Math.min(preset.bloom.levels, step.bloomMaxLevels),
+      intensity: preset.bloom.intensity * effects.bloomIntensity,
+    }
+  }, [step.bloomMaxLevels, preset.bloom, effects.bloom, effects.bloomIntensity])
 
   return (
     <>
@@ -50,6 +56,7 @@ export default function App() {
           showNebulae={showNebulae}
           showStarGlow={effects.starGlow}
           showCosmicDust={effects.cosmicDust}
+          lowResScale={step.lowResScale}
         />
         <CreatedStarGlows />
         <SceneOverlays />

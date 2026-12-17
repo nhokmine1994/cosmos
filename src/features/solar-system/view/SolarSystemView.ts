@@ -173,6 +173,8 @@ export class SolarSystemView {
     this.model = model
     if (this.state.radii.length !== model.bodies.length) {
       this.state = createSystemState(model.bodies.length)
+    }
+    if (this.relative.length !== model.bodies.length * 3) {
       this.relative = new Float64Array(model.bodies.length * 3)
     }
     this.markers.setBodies(model.bodies)

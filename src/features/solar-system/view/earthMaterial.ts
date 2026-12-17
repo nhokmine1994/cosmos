@@ -28,8 +28,8 @@ void main() {
   vec3 n = normalize(vWorldNormal);
   float ndl = dot(n, uSunDir);
   float lit = max(ndl, 0.0);
-  // Đèn đô thị hiện mượt qua đường chạng vạng và tắt hẳn ở mặt ngày.
-  float nightMask = smoothstep(0.08, -0.22, ndl);
+  // Đèn đô thị hiện mượt qua đường chạng vạng và tắt hẳn ở mặt ngày (GLSL yêu cầu edge0 < edge1).
+  float nightMask = 1.0 - smoothstep(-0.22, 0.08, ndl);
 
   vec3 day = texture2D(uDayMap, vUv).rgb;
   float cloud = texture2D(uCloudsMap, vec2(vUv.x + uCloudOffset, vUv.y)).r;

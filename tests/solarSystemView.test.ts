@@ -36,6 +36,7 @@ import {
   resolveTextureUrl,
 } from '@/features/solar-system/textures/textureLoader'
 import { poleQuaternion } from '@/features/solar-system/view/bodyObjects'
+import { createEarthMaterial } from '@/features/solar-system/view/earthMaterial'
 
 describe('thang đo camera', () => {
   it('1 AU theo đơn vị cảnh (100 ly) khớp số AU trong một năm ánh sáng', () => {
@@ -161,6 +162,13 @@ describe('texture ảnh thật & dự phòng', () => {
     for (const file of Object.values(IMAGE_TEXTURE_FILES)) {
       expect(existsSync(resolve(process.cwd(), 'public', 'textures', file))).toBe(true)
     }
+  })
+  it('shader Trái Đất dùng smoothstep đúng thứ tự edge0 < edge1 (chuẩn GLSL ES)', () => {
+    const m = createEarthMaterial(undefined as unknown as never, undefined as unknown as never)
+    const calls = [...m.fragmentShader.matchAll(/smoothstep\(\s*([-0-9.]+)\s*,\s*([-0-9.]+)/g)]
+    expect(calls.length).toBeGreaterThan(0)
+    for (const [, e0, e1] of calls) expect(Number(e0)).toBeLessThan(Number(e1))
+    m.dispose()
   })
 })
 

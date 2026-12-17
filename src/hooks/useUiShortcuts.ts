@@ -34,7 +34,11 @@ export function useUiShortcuts() {
       const ui = useUiStore.getState()
       if (ui.phase === 'splash') return
       if (e.code === 'KeyH') ui.toggleUiHidden()
-      else if (e.code === 'KeyV' && ui.phase === 'explore' && !ui.uiHidden) {
+      else if (
+        e.code === 'KeyV' &&
+        ui.phase === 'explore' &&
+        (!ui.uiHidden || useCinematicStore.getState().active)
+      ) {
         useCinematicStore.getState().toggle()
       } else if (e.code === 'Escape') closeTopmost()
     }

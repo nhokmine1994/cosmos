@@ -48,6 +48,40 @@ function applyPose(camera: Camera, pose: CameraPose, offset?: Vector3) {
   camera.lookAt(_v)
 }
 
+/** Các phím điều khiển camera (dùng để ngắt Cinematic Mode; bỏ qua phím UI như V, H, Tab, Space). */
+const CAMERA_INTERRUPT_KEYS = new Set([
+  'KeyW',
+  'KeyA',
+  'KeyS',
+  'KeyD',
+  'KeyQ',
+  'KeyE',
+  'KeyR',
+  'KeyC',
+  'KeyF',
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+])
+
+/** Người dùng đang thao tác camera (kéo, lăn, bấm phím di chuyển) — ngắt Cinematic Mode. */
+export function hasCameraInterrupt(frame: FrameInput): boolean {
+  if (
+    frame.rotateX !== 0 ||
+    frame.rotateY !== 0 ||
+    frame.panX !== 0 ||
+    frame.panY !== 0 ||
+    frame.wheel !== 0
+  ) {
+    return true
+  }
+  for (const code of frame.pressed) {
+    if (CAMERA_INTERRUPT_KEYS.has(code)) return true
+  }
+  return false
+}
+
 /** Người dùng đang tự điều khiển (kéo, lăn, bấm phím) → nhường quyền, huỷ chuyến bay. */
 function hasUserInput(frame: FrameInput): boolean {
   return (
@@ -159,6 +193,8 @@ export class CameraController {
       setPose: (position, target = [0, 0, 0]) => {
         if (this.scaleMode === 'system') this.exitSystem()
         this.flight = null
+        this.cinematicStopIndex = -1
+        this.cinematicDwell = 0
         this.camera.position.set(...position)
         this.camera.lookAt(_v.set(...target))
         this.orbitCenter.set(...target)
@@ -278,6 +314,8 @@ export class CameraController {
   private setView(view: CameraView, seconds: number) {
     this.pendingSystem = null
     this.pendingGalaxy = null
+    this.cinematicStopIndex = -1
+    this.cinematicDwell = 0
     if (view.scale === 'galaxy') {
       useAppStore.getState().setCameraMode(view.mode)
       const pose: CameraPose = { position: view.position, target: view.target }
@@ -374,7 +412,7 @@ export class CameraController {
 
     const f = this.flight
     if (f) {
-      if (hasUserInput(frame)) {
+      if (this.cinematicStopIndex === -1 && hasUserInput(frame)) {
         // Người dùng cầm lái giữa chừng: dừng tại chỗ, model nhận camera hiện tại.
         this.pendingSystem = null
         this.finishFlight()
@@ -411,26 +449,28 @@ export class CameraController {
     this.checkEnterSystem()
   }
 
+  /** Huỷ chuyến bay / chuyển thang đang dở khi thoát Cinematic Mode, giữ camera tại chỗ. */
+  private cancelCinematicFlight() {
+    this.cinematicStopIndex = -1
+    this.cinematicDwell = 0
+    this.pendingSystem = null
+    this.pendingGalaxy = null
+    if (this.flight) this.finishFlight()
+    if (this.sysFlight) this.finishSystemFlight()
+  }
+
   /** Điều phối hành trình tự động Cinematic Mode: bay giữa chặng, trôi nhẹ khi dừng, thoát khi người dùng thao tác. */
   private stepCinematic(frame: FrameInput, dt: number, reducedMotion: boolean) {
     const mode = useAppStore.getState().cameraMode
     const cin = useCinematicStore.getState()
     if (mode !== 'cinematic' || !cin.active) {
-      if (this.cinematicStopIndex !== -1) {
-        this.cinematicStopIndex = -1
-        this.cinematicDwell = 0
-      }
+      if (this.cinematicStopIndex !== -1) this.cancelCinematicFlight()
       if (cin.active && mode !== 'cinematic') cin.stop()
       return
     }
 
-    if (hasUserInput(frame)) {
-      this.cinematicStopIndex = -1
-      this.cinematicDwell = 0
-      this.pendingSystem = null
-      this.pendingGalaxy = null
-      if (this.flight) this.finishFlight()
-      if (this.sysFlight) this.finishSystemFlight()
+    if (hasCameraInterrupt(frame)) {
+      this.cancelCinematicFlight()
       cin.stop()
       return
     }
@@ -439,6 +479,8 @@ export class CameraController {
     if (cin.stopIndex !== this.cinematicStopIndex) {
       this.cinematicStopIndex = cin.stopIndex
       this.cinematicDwell = 0
+      this.pendingSystem = null
+      this.pendingGalaxy = null
       const dest = stop.destination
       if (dest.kind === 'galaxy') {
         this.api().flyTo(dest.pose, reducedMotion ? 0 : dest.flightSeconds)
@@ -610,7 +652,7 @@ export class CameraController {
 
     const f = this.sysFlight
     if (f) {
-      if (hasUserInput(frame)) {
+      if (this.cinematicStopIndex === -1 && hasUserInput(frame)) {
         this.pendingSystem = null
         this.pendingGalaxy = null
         this.finishSystemFlight()

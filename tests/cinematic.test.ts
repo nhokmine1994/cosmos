@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { hasCameraInterrupt } from '@/engine/camera/CameraController'
 import { CINEMATIC_STOPS, wrapStopIndex } from '@/engine/camera/cinematicTour'
 import { useAppStore } from '@/stores/useAppStore'
 import { useCinematicStore } from '@/stores/useCinematicStore'
@@ -44,5 +45,24 @@ describe('Cinematic Mode tour & store', () => {
     expect(useCinematicStore.getState().active).toBe(false)
     expect(useCinematicStore.getState().paused).toBe(false)
     expect(useAppStore.getState().cameraMode).toBe('orbit')
+  })
+
+  it('ignores UI-only keys (V, H, Space, Tab) when checking cinematic camera interrupt', () => {
+    const base = {
+      rotateX: 0,
+      rotateY: 0,
+      panX: 0,
+      panY: 0,
+      wheel: 0,
+      keys: new Set<string>(),
+      pressed: new Set<string>(),
+    }
+    expect(hasCameraInterrupt({ ...base, pressed: new Set(['KeyV']) })).toBe(false)
+    expect(hasCameraInterrupt({ ...base, pressed: new Set(['KeyH']) })).toBe(false)
+    expect(hasCameraInterrupt({ ...base, pressed: new Set(['Space', 'Tab', 'Enter']) })).toBe(false)
+    expect(hasCameraInterrupt({ ...base, pressed: new Set(['KeyW']) })).toBe(true)
+    expect(hasCameraInterrupt({ ...base, pressed: new Set(['ArrowLeft']) })).toBe(true)
+    expect(hasCameraInterrupt({ ...base, rotateX: 4 })).toBe(true)
+    expect(hasCameraInterrupt({ ...base, wheel: 120 })).toBe(true)
   })
 })

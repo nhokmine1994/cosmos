@@ -8,6 +8,7 @@ import {
   SphereGeometry,
   Vector3,
   type LineLoop,
+  type ShaderMaterial,
   type Texture,
 } from 'three'
 import { systemViewpoint, type SystemNavigator } from '@/engine/camera'
@@ -20,7 +21,7 @@ import {
   type SystemModel,
   type SystemState,
 } from '../model/solarSystem'
-import { placeholderTexture } from '../textures/textureLoader'
+import { blackPlaceholderTexture, colorPlaceholderTexture } from '../textures/textureLoader'
 import { applyBodyColors, createBodyObjects, type BodyObjects } from './bodyObjects'
 import {
   createOrbitLine,
@@ -36,7 +37,8 @@ const EXAGGERATION_RATE = 1.4
 const PLANET_ORBIT_REFRESH_CENTURIES = 0.005
 /** Tốc độ hiện / ẩn cảnh hệ khi chuyển thang (phần/giây). */
 const BLEND_RATE = 2
-const RING_TEXTURE = 'saturn-rings'
+/** Tốc độ trôi lớp mây Trái Đất theo hướng Đông (vòng/ngày mô phỏng). */
+const CLOUD_DRIFT_PER_DAY = 0.012
 
 export interface SystemRenderInput {
   orbits: boolean
@@ -91,13 +93,16 @@ export class SolarSystemView {
   state: SystemState = createSystemState()
   private exaggeration = 1
   private readonly sphere = new SphereGeometry(1, 64, 32)
-  private readonly placeholder = placeholderTexture()
+  private readonly placeholders = new Map<string, Texture>()
+  private readonly blackPlaceholder = blackPlaceholderTexture()
+  private readonly ringPlaceholder = colorPlaceholderTexture('#c9b591', 120)
   private readonly textures = new Map<string, Texture>()
   private slots: Slot[] = []
   private readonly light = new PointLight(0xffffff, 3.2, 0, 0)
   private relative = new Float64Array(0)
   private planetOrbitT = NaN
   private moonOrbitKey = ''
+  private simDays = 0
   private lastDelta = 0
 
   constructor() {
@@ -135,7 +140,10 @@ export class SolarSystemView {
     const keys = new Set<string>()
     for (const s of this.slots) {
       if (s.objects.textureKey) keys.add(s.objects.textureKey)
-      if (s.objects.rings) keys.add(RING_TEXTURE)
+      if (s.objects.extraTextureKeys) {
+        for (const k of s.objects.extraTextureKeys) keys.add(k)
+      }
+      if (s.objects.ringTextureKey) keys.add(s.objects.ringTextureKey)
     }
     return [...keys]
   }
@@ -197,6 +205,7 @@ export class SolarSystemView {
       })
     }
     const d = daysSinceJ2000(ms)
+    this.simDays = d
     const key = `${Math.round(d * 4)}|${this.exaggeration.toFixed(3)}`
     if (key !== this.moonOrbitKey) {
       this.moonOrbitKey = key
@@ -251,10 +260,16 @@ export class SolarSystemView {
       }
     })
 
-    // Ánh sáng và khí quyển theo vị trí sao chủ (chỉ số 0, tương đối camera).
+    // Ánh sáng, khí quyển và shader ngày/đêm/mây Trái Đất theo vị trí sao chủ (chỉ số 0).
     _sun.set(this.relative[0], this.relative[1], this.relative[2])
     this.light.position.copy(_sun)
+    const cloudOffset = (((-this.simDays * CLOUD_DRIFT_PER_DAY) % 1) + 1) % 1
     for (const { objects } of this.slots) {
+      if (objects.isEarthShader) {
+        const u = (objects.material as ShaderMaterial).uniforms
+        ;(u.uSunDir.value as Vector3).copy(_sun).sub(objects.group.position).normalize()
+        u.uCloudOffset.value = cloudOffset
+      }
       const atm = objects.atmosphere
       if (!atm) continue
       atm.visible = input.atmosphereGlow
@@ -287,16 +302,44 @@ export class SolarSystemView {
 
   dispose() {
     this.sphere.dispose()
-    this.placeholder.dispose()
+    this.blackPlaceholder.dispose()
+    this.ringPlaceholder.dispose()
+    for (const t of this.placeholders.values()) t.dispose()
+    this.placeholders.clear()
+    for (const t of this.textures.values()) t.dispose()
+    this.textures.clear()
     this.markers.dispose()
     for (const s of this.slots) this.disposeSlot(s)
     this.slots = []
   }
 
+  private getPlaceholder(body: SystemBody): Texture {
+    // Vật thể tự tạo và vệ tinh ngoài đã tô màu qua `material.color` → dùng nền xám tránh tối kép.
+    const hex =
+      body.created || (body.kind === 'moon' && body.id !== 'moon') ? '#808080' : body.color
+    let t = this.placeholders.get(hex)
+    if (!t) {
+      t = colorPlaceholderTexture(hex)
+      this.placeholders.set(hex, t)
+    }
+    return t
+  }
+
   private createSlot(body: SystemBody, sig: string): Slot {
-    const objects = createBodyObjects(body, this.sphere, this.placeholder)
+    const objects = createBodyObjects(
+      body,
+      this.sphere,
+      this.getPlaceholder(body),
+      this.blackPlaceholder,
+      this.ringPlaceholder,
+    )
     this.scene.add(objects.group)
-    for (const key of [objects.textureKey, objects.rings ? RING_TEXTURE : null]) {
+    const needed = [
+      objects.textureKey,
+      ...(objects.extraTextureKeys ?? []),
+      objects.ringTextureKey ?? null,
+    ]
+    for (const key of needed) {
       if (!key) continue
       const t = this.textures.get(key)
       if (t) this.applyTexture(objects, key, t)
@@ -311,11 +354,18 @@ export class SolarSystemView {
   }
 
   private applyTexture(o: BodyObjects, key: string, texture: Texture) {
+    if (o.isEarthShader) {
+      const u = (o.material as ShaderMaterial).uniforms
+      if (key === 'earth') u.uDayMap.value = texture
+      else if (key === 'earth-night') u.uNightMap.value = texture
+      else if (key === 'earth-clouds') u.uCloudsMap.value = texture
+      return
+    }
     if (o.textureKey === key && 'map' in o.material) {
       o.material.map = texture
       o.material.needsUpdate = false
     }
-    if (key === RING_TEXTURE && o.rings) o.rings.material.map = texture
+    if (o.ringTextureKey === key && o.rings) o.rings.material.map = texture
   }
 
   private disposeSlot({ objects: o, line }: Slot) {

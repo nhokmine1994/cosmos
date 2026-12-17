@@ -1,4 +1,5 @@
 import { CameraModeHud } from '@/components/controls/CameraModeHud'
+import { CinematicOverlay } from '@/components/overlays/CinematicOverlay'
 import { HiddenUiHint } from '@/components/overlays/HiddenUiHint'
 import { IntroSkipButton } from '@/components/overlays/IntroSkipButton'
 import { getCameraRig } from '@/engine/camera'
@@ -20,6 +21,7 @@ import { useUiStore } from '@/stores/useUiStore'
 import { useObjectShortcuts } from '@/hooks/useObjectShortcuts'
 import { ConfirmDialog } from '@/components/overlays/ConfirmDialog'
 import { useCreationShortcuts } from '@/hooks/useCreationShortcuts'
+import { useCinematicStore } from '@/stores/useCinematicStore'
 import { AppContextMenu } from './AppContextMenu'
 import { AppCreationStudio } from './AppCreationStudio'
 import { AppEffectsPanel } from './AppEffectsPanel'
@@ -46,6 +48,7 @@ export function UiLayer() {
   const uiHidden = useUiStore((s) => s.uiHidden)
   const openPanel = useUiStore((s) => s.openPanel)
   const inSystem = useAppStore((s) => s.viewMode === 'solar-system')
+  const cinematic = useCinematicStore((s) => s.active)
   const exploring = phase === 'explore' && !uiHidden
   const splash = usePresence(phase === 'splash', SPLASH_EXIT_MS)
   const { enterFullscreen, continueWindowed } = useDisplayActions()
@@ -81,7 +84,7 @@ export function UiLayer() {
       <ObjectLabels items={CATALOG} register={registerLabelElement} />
       <ObjectLabels items={systemLabelItems} register={systemLabels.register} />
       <ObjectLabels items={starLabelItems} register={createdStarLabels.register} />
-      {exploring && (
+      {exploring && !cinematic && (
         <>
           <AppToolbar />
           {openPanel === 'settings' && <AppSettingsPanel />}
@@ -97,6 +100,7 @@ export function UiLayer() {
           <CameraModeHud />
         </>
       )}
+      {exploring && cinematic && <CinematicOverlay />}
       {phase === 'intro' && !uiHidden && (
         <IntroSkipButton onSkip={() => getCameraRig()?.skipFlight()} />
       )}

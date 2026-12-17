@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useCinematicStore } from '@/stores/useCinematicStore'
 import { useCreationStore } from '@/stores/useCreationStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import { useUiStore } from '@/stores/useUiStore'
@@ -13,17 +14,19 @@ function isTyping(e: KeyboardEvent): boolean {
  * → bảng đang mở → bỏ chọn đối tượng.
  */
 function closeTopmost() {
+  const cin = useCinematicStore.getState()
   const sel = useSelectionStore.getState()
   const ui = useUiStore.getState()
   const creation = useCreationStore.getState()
-  if (ui.confirm) ui.closeConfirm()
+  if (cin.active) cin.stop()
+  else if (ui.confirm) ui.closeConfirm()
   else if (sel.contextMenu) sel.closeContextMenu()
   else if (ui.openPanel === 'create' && creation.draft) creation.setDraft(null)
   else if (ui.openPanel) ui.closePanel()
   else if (sel.selectedId) sel.select(null)
 }
 
-/** Phím tắt giao diện (không phải camera): H ẩn/hiện toàn bộ UI, ESC đóng lớp trên cùng. */
+/** Phím tắt giao diện (không phải camera): H ẩn/hiện UI, V bật/tắt Cinematic, ESC đóng lớp trên cùng. */
 export function useUiShortcuts() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -31,7 +34,9 @@ export function useUiShortcuts() {
       const ui = useUiStore.getState()
       if (ui.phase === 'splash') return
       if (e.code === 'KeyH') ui.toggleUiHidden()
-      else if (e.code === 'Escape') closeTopmost()
+      else if (e.code === 'KeyV' && ui.phase === 'explore' && !ui.uiHidden) {
+        useCinematicStore.getState().toggle()
+      } else if (e.code === 'Escape') closeTopmost()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)

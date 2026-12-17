@@ -1,11 +1,13 @@
 import type { RootState } from '@react-three/fiber'
 import { PerspectiveCamera, Vector3, type Camera } from 'three'
 import { useAppStore } from '@/stores/useAppStore'
+import { useCinematicStore } from '@/stores/useCinematicStore'
 import { useUiStore } from '@/stores/useUiStore'
 import type { CameraMode } from '@/types/app'
 import { REDUCED_MOTION_RESPONSIVENESS, type GalaxyBounds } from './cameraConfig'
 import { CameraFlight } from './cameraFlight'
 import { OVERVIEW_POSE, splashPose, type CameraPose } from './cinematicPoses'
+import { CINEMATIC_STOPS } from './cinematicTour'
 import { FreeCameraModel, type ViewInfo } from './FreeCameraModel'
 import { InputController, type FrameInput } from './InputController'
 import { OrbitCameraModel, SIDE_PHI, TOP_PHI, type OrbitLimits } from './OrbitCameraModel'
@@ -132,6 +134,10 @@ export class CameraController {
   /** Bán kính Orbit đích mang sang sau khi đổi thang (giữ quán tính zoom). */
   private carriedRadius: number | null = null
   private freeNoticeShown = false
+  /** Chỉ số chặng Cinematic đang lái (-1 = không ở chế độ Cinematic). */
+  private cinematicStopIndex = -1
+  /** Thời gian đã trôi tại chặng Cinematic hiện tại (giây). */
+  private cinematicDwell = 0
 
   constructor(camera: Camera, bounds: GalaxyBounds, maxDistance: number, origin: Vector3) {
     this.camera = camera
@@ -359,6 +365,8 @@ export class CameraController {
       responsiveness: store.settings.reducedMotion ? REDUCED_MOTION_RESPONSIVENESS : 1,
     }
 
+    this.stepCinematic(frame, dt, store.settings.reducedMotion)
+
     if (this.scaleMode === 'system') {
       this.updateSystem(frame, dt, view)
       return
@@ -401,6 +409,60 @@ export class CameraController {
     model.update(frame, dt, view)
     model.applyTo(camera)
     this.checkEnterSystem()
+  }
+
+  /** Điều phối hành trình tự động Cinematic Mode: bay giữa chặng, trôi nhẹ khi dừng, thoát khi người dùng thao tác. */
+  private stepCinematic(frame: FrameInput, dt: number, reducedMotion: boolean) {
+    const mode = useAppStore.getState().cameraMode
+    const cin = useCinematicStore.getState()
+    if (mode !== 'cinematic' || !cin.active) {
+      if (this.cinematicStopIndex !== -1) {
+        this.cinematicStopIndex = -1
+        this.cinematicDwell = 0
+      }
+      if (cin.active && mode !== 'cinematic') cin.stop()
+      return
+    }
+
+    if (hasUserInput(frame)) {
+      this.cinematicStopIndex = -1
+      this.cinematicDwell = 0
+      this.pendingSystem = null
+      this.pendingGalaxy = null
+      if (this.flight) this.finishFlight()
+      if (this.sysFlight) this.finishSystemFlight()
+      cin.stop()
+      return
+    }
+
+    const stop = CINEMATIC_STOPS[cin.stopIndex] ?? CINEMATIC_STOPS[0]
+    if (cin.stopIndex !== this.cinematicStopIndex) {
+      this.cinematicStopIndex = cin.stopIndex
+      this.cinematicDwell = 0
+      const dest = stop.destination
+      if (dest.kind === 'galaxy') {
+        this.api().flyTo(dest.pose, reducedMotion ? 0 : dest.flightSeconds)
+      } else {
+        this.api().focusSystemBody(dest.bodyId, dest.distanceAu)
+      }
+      return
+    }
+
+    const inTransit =
+      this.flight !== null ||
+      this.sysFlight !== null ||
+      this.pendingSystem !== null ||
+      this.pendingGalaxy !== null
+    if (inTransit || cin.paused) return
+
+    const drift = stop.driftSpeed * (reducedMotion ? 0.35 : 1) * dt
+    if (this.scaleMode === 'system') this.sysOrbit.driftAzimuth(drift)
+    else this.orbit.driftAzimuth(drift)
+
+    this.cinematicDwell += dt
+    if (this.cinematicDwell >= stop.dwellSeconds) {
+      cin.nextStop()
+    }
   }
 
   /** Kết thúc chuyến bay thiên hà: model nhận lại camera, intro chuyển sang explore. */

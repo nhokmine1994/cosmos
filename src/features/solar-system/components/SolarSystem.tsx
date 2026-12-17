@@ -10,7 +10,7 @@ import { useSelectionStore } from '@/stores/useSelectionStore'
 import { useUiStore } from '@/stores/useUiStore'
 import { SOLAR_MODEL } from '../model/solarSystem'
 import { buildSystemModel } from '../model/systemModel'
-import { createTextureService } from '../textures/textureLoader'
+import { createTextureService, type TextureService } from '../textures/textureLoader'
 import { SolarSystemView } from '../view/SolarSystemView'
 
 /**
@@ -21,12 +21,19 @@ import { SolarSystemView } from '../view/SolarSystemView'
 export function SolarSystem() {
   const gl = useThree((s) => s.gl)
   const view = useMemo(() => new SolarSystemView(), [])
+  const texturesRef = useRef<TextureService | null>(null)
+  /** Chỉ tải ảnh / sinh texture khi người dùng đang ở trong hoặc đang bay vào một hệ sao. */
+  const canLoadRef = useRef(false)
 
   useEffect(() => {
     const textures = createTextureService(gl, (key, t) => view.setTexture(key, t))
-    view.setTextureRequester((key) => textures.request(key))
-    for (const key of view.textureKeys()) textures.request(key)
+    texturesRef.current = textures
+    view.setTextureRequester((key) => {
+      if (canLoadRef.current) textures.request(key)
+    })
     return () => {
+      texturesRef.current = null
+      canLoadRef.current = false
       view.setTextureRequester(() => {})
       textures.dispose()
     }
@@ -77,14 +84,25 @@ export function SolarSystem() {
   useFrame((_, delta) => {
     const creations = displayedCreations()
     const host = systemViewpoint.host
+    let modelChanged = false
     if (host !== modelKey.host || creations !== modelKey.creations) {
       modelKey.host = host
       modelKey.creations = creations
       // Sao chủ đã bị xoá: giữ hệ rỗng của nó (camera tự ra khỏi hệ).
       const model = buildSystemModel(host, creations) ?? SOLAR_MODEL
-      if (model !== view.model) view.setModel(model)
+      if (model !== view.model) {
+        view.setModel(model)
+        modelChanged = true
+      }
     }
     view.update(simClock.ms, delta, useAppStore.getState().settings.sizeScale === 'exaggerated')
+    const inSystem = systemViewpoint.active || view.isVisible()
+    const enteredNow = inSystem && !canLoadRef.current
+    canLoadRef.current = inSystem
+    if (enteredNow || (inSystem && modelChanged)) {
+      const svc = texturesRef.current
+      if (svc) for (const key of view.textureKeys()) svc.request(key)
+    }
     if (!view.isVisible()) view.markers.hide()
   }, -1)
 

@@ -7,6 +7,7 @@ import {
   ExploreIcon,
   ExitFullscreenIcon,
   HideUiIcon,
+  InfoIcon,
   LayersIcon,
   SavedIcon,
   SearchIcon,
@@ -84,6 +85,12 @@ export function AppToolbar() {
         label="Cài đặt"
         pressed={openPanel === 'settings'}
         onClick={() => togglePanel('settings')}
+      />
+      <ToolbarButton
+        icon={<InfoIcon />}
+        label="Giới thiệu & nguồn ảnh"
+        pressed={openPanel === 'about'}
+        onClick={() => togglePanel('about')}
       />
       <ToolbarButton
         icon={fullscreen ? <ExitFullscreenIcon /> : <EnterFullscreenIcon />}

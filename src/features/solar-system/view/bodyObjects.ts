@@ -22,31 +22,39 @@ import {
 import { equatorialToScene, raDecToScene } from '../ephemeris/frames'
 import type { SystemBody } from '../model/solarSystem'
 import { createAtmosphereMaterial, setAtmosphereColor } from './atmosphere'
+import { createEarthMaterial } from './earthMaterial'
 
 /** Vật thể three.js của một thiên thể. `group` mang vị trí, `tilt` mang hướng trục, `spin` tự quay. */
 export interface BodyObjects {
   group: Group
   tilt: Group
   spin: Mesh
-  material: MeshStandardMaterial | MeshBasicMaterial
-  /** Khoá texture (null = không dùng texture riêng). */
+  material: MeshStandardMaterial | MeshBasicMaterial | ShaderMaterial
+  /** Khoá texture chính (null = không dùng texture riêng). */
   textureKey: string | null
+  /** Khoá texture phụ (vd. đèn đêm và mây của Trái Đất). */
+  extraTextureKeys?: readonly string[]
+  /** Khoá texture vành đai (`saturn-rings` cho Sao Thổ, `custom-rings` cho hành tinh tự tạo). */
+  ringTextureKey?: string
+  /** Dùng shader 1-pass ngày/đêm/mây riêng cho Trái Đất thật. */
+  isEarthShader?: boolean
   atmosphere?: Mesh<BufferGeometry, ShaderMaterial>
   rings?: Mesh<RingGeometry, MeshBasicMaterial>
   glow?: Sprite
 }
 
 const EQ_NORTH = raDecToScene(0, 90)
-const VERNAL = equatorialToScene([1, 0, 0])
+/** Nút lên quy ước Q của xích đạo Trái Đất trên xích đạo ICRF (α0 + 90° = 90°, IAU WGCCRE). */
+const EQ_ASC_NODE = equatorialToScene([0, 1, 0])
 
 /**
  * Hướng trục: trục Y cục bộ = cực Bắc; X cục bộ = nút lên của xích đạo thiên thể trên xích đạo
- * trời (kinh tuyến gốc IAU khi W = 0).
+ * trời (kinh tuyến gốc IAU khi W = 0). Với Trái Đất (cực trùng `EQ_NORTH`), dùng Q = α0 + 90° = 90°.
  */
 export function poleQuaternion(pole: readonly number[]): Quaternion {
   const y = new Vector3(...pole).normalize()
   let x = new Vector3(...EQ_NORTH).cross(y)
-  if (x.lengthSq() < 1e-10) x = new Vector3(...VERNAL)
+  if (x.lengthSq() < 1e-10) x = new Vector3(...EQ_ASC_NODE)
   x.normalize()
   const z = new Vector3().crossVectors(x, y).normalize()
   return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z))
@@ -97,6 +105,8 @@ export function createBodyObjects(
   body: SystemBody,
   sphere: BufferGeometry,
   placeholder: Texture,
+  blackPlaceholder: Texture = placeholder,
+  ringPlaceholder: Texture = placeholder,
 ): BodyObjects {
   const group = new Group()
   group.name = body.id
@@ -128,15 +138,27 @@ export function createBodyObjects(
     return sun
   }
 
-  const textureKey = body.planet?.texture ?? 'moon'
-  const material = new MeshStandardMaterial({
-    map: placeholder,
-    roughness: 1,
-    metalness: 0,
-  })
+  // Vệ tinh tự tạo dùng khoá thủ tục riêng để không tải ảnh Hệ Mặt Trời khi chỉ ở hệ tự tạo.
+  const textureKey = body.planet?.texture ?? (created ? 'custom-moon' : 'moon')
+  const isEarthShader = !created && body.id === 'earth'
+  const material = isEarthShader
+    ? createEarthMaterial(placeholder, blackPlaceholder)
+    : new MeshStandardMaterial({
+        map: placeholder,
+        roughness: 1,
+        metalness: 0,
+      })
   const spin = new Mesh(sphere, material)
   tilt.add(spin)
-  const objects: BodyObjects = { group, tilt, spin, material, textureKey }
+  const objects: BodyObjects = {
+    group,
+    tilt,
+    spin,
+    material,
+    textureKey,
+    extraTextureKeys: isEarthShader ? ['earth-night', 'earth-clouds'] : undefined,
+    isEarthShader,
+  }
 
   if (body.planet?.atmosphere) {
     const atmosphere = new Mesh(sphere, createAtmosphereMaterial(created?.atmosphereColor))
@@ -150,7 +172,7 @@ export function createBodyObjects(
     const mesh = new Mesh(
       ringGeometry(rings.innerKm / r, rings.outerKm / r),
       new MeshBasicMaterial({
-        map: placeholder,
+        map: ringPlaceholder,
         side: DoubleSide,
         transparent: true,
         depthWrite: false,
@@ -159,6 +181,7 @@ export function createBodyObjects(
     mesh.renderOrder = 1
     tilt.add(mesh)
     objects.rings = mesh
+    objects.ringTextureKey = created ? 'custom-rings' : 'saturn-rings'
   }
   applyBodyColors(objects, body)
   return objects
@@ -172,6 +195,7 @@ const WHITE = new Color('#ffffff')
  */
 export function applyBodyColors(o: BodyObjects, body: SystemBody) {
   const created = body.created
+  if (o.isEarthShader) return
   const material = o.material as MeshBasicMaterial | MeshStandardMaterial
   if (body.kind === 'sun') {
     // Màu > 1 và không tone map → vượt ngưỡng bloom, Mặt Trời toả sáng.
@@ -181,8 +205,9 @@ export function applyBodyColors(o: BodyObjects, body: SystemBody) {
     o.glow?.material.color.set(created ? created.tint : 0xffffff)
     return
   }
-  // Vệ tinh dùng chung texture đá, tô theo màu riêng; hành tinh tự tạo: texture xám tô màu.
-  if (body.kind === 'moon') material.color.set(body.color).lerp(WHITE, 0.35)
+  // Mặt Trăng dùng albedo thật từ NASA; các vệ tinh khác tô theo màu riêng; hành tinh tự tạo tô từ thang xám.
+  if (body.kind === 'moon' && (created || body.id !== 'moon'))
+    material.color.set(body.color).lerp(WHITE, 0.35)
   else material.color.set(created ? created.tint : 0xffffff)
   const atm = o.atmosphere?.material
   if (atm && created?.atmosphereColor) setAtmosphereColor(atm, created.atmosphereColor)

@@ -1,4 +1,5 @@
 import { CameraModeHud } from '@/components/controls/CameraModeHud'
+import { AboutPanel } from '@/components/panels/AboutPanel'
 import { CinematicOverlay } from '@/components/overlays/CinematicOverlay'
 import { HiddenUiHint } from '@/components/overlays/HiddenUiHint'
 import { IntroSkipButton } from '@/components/overlays/IntroSkipButton'
@@ -47,6 +48,7 @@ export function UiLayer() {
   const preferred = useUiStore((s) => s.displayPreference)
   const uiHidden = useUiStore((s) => s.uiHidden)
   const openPanel = useUiStore((s) => s.openPanel)
+  const closePanel = useUiStore((s) => s.closePanel)
   const inSystem = useAppStore((s) => s.viewMode === 'solar-system')
   const cinematic = useCinematicStore((s) => s.active)
   const exploring = phase === 'explore' && !uiHidden
@@ -93,6 +95,7 @@ export function UiLayer() {
           {openPanel === 'search' && <AppSearch />}
           {openPanel === 'library' && <AppLibraryPanel />}
           {openPanel === 'create' && <AppCreationStudio />}
+          {openPanel === 'about' && <AboutPanel onClose={closePanel} />}
           <AppRestorePrompt />
           <AppInspector />
           <AppContextMenu />

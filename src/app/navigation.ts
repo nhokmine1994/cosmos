@@ -2,6 +2,7 @@ import { getCameraRig } from '@/engine/camera'
 import { focusCreated } from '@/features/creation/actions'
 import { focusObject, getCatalogObject, selectObject } from '@/features/objects'
 import { BODY_INDEX } from '@/features/solar-system'
+import { useAppStore } from '@/stores/useAppStore'
 
 /** Đối tượng thuộc Hệ Mặt Trời (hành tinh, vệ tinh, Mặt Trời). */
 export function isSystemBody(id: string): boolean {
@@ -23,6 +24,15 @@ export function focusAny(id: string) {
     return
   }
   focusObject(id)
+}
+
+/**
+ * Theo dõi (Follow) một đối tượng: bay tới đối tượng và bật chế độ Follow
+ * (khoá điểm nhìn vào đối tượng; trong hệ sao camera xoay theo chuyển động quỹ đạo).
+ */
+export function followAny(id: string) {
+  focusAny(id)
+  useAppStore.getState().setCameraMode('follow')
 }
 
 /** Khoảng cách nhìn toàn hệ (AU): thấy trọn quỹ đạo Sao Hải Vương (30 AU). */

@@ -3,7 +3,7 @@ import { getCameraRig } from '@/engine/camera'
 import { DATA_CLASS_LABEL, selectObject, toggleBookmark } from '@/features/objects'
 import { useLibraryStore } from '@/stores/useLibraryStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
-import { focusAny } from './navigation'
+import { focusAny, followAny } from './navigation'
 
 /** Chu kỳ cập nhật khoảng cách tới camera (ms) — đủ mượt cho chữ, không re-render mỗi frame. */
 export const CAMERA_DISTANCE_REFRESH_MS = 250
@@ -40,6 +40,7 @@ export function useInspectorChrome(id: string, name: string) {
     onToggleCollapsed: () => setCollapsed(!collapsed),
     onClose: () => selectObject(null),
     onFocus: () => focusAny(id),
+    onFollow: () => followAny(id),
     onToggleBookmark: () => toggleBookmark(id, name),
   }
 }

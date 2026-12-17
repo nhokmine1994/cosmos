@@ -28,6 +28,7 @@ interface InspectorPanelProps {
   onToggleCollapsed: () => void
   onClose: () => void
   onFocus: () => void
+  onFollow: () => void
   onToggleBookmark: () => void
   /** Hành động riêng của đối tượng (vd. "Vào Hệ Mặt Trời", "Sửa", "Xoá"). */
   extraActions?: readonly InspectorAction[]
@@ -82,6 +83,9 @@ export function InspectorPanel(p: InspectorPanelProps) {
           <div className="mb-3 flex flex-wrap gap-2">
             <button type="button" onClick={p.onFocus} className={BUTTON}>
               <FocusIcon /> Focus <kbd className="text-white/40">F</kbd>
+            </button>
+            <button type="button" onClick={p.onFollow} className={BUTTON}>
+              Theo dõi
             </button>
             <button
               type="button"

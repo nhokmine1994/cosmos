@@ -4,6 +4,7 @@ import { idbStorage } from '@/services/idbStorage'
 import type {
   AppSettings,
   CameraMode,
+  EffectSettings,
   LayerId,
   LayerVisibility,
   SelectedObject,
@@ -19,9 +20,18 @@ export const DEFAULT_LAYERS: LayerVisibility = {
   orbits: true,
 }
 
+export const DEFAULT_EFFECTS: EffectSettings = {
+  bloom: true,
+  bloomIntensity: 1,
+  starGlow: true,
+  cosmicDust: true,
+  atmosphereGlow: true,
+}
+
 export const DEFAULT_SETTINGS: AppSettings = {
   quality: 'high',
   layers: DEFAULT_LAYERS,
+  effects: DEFAULT_EFFECTS,
   timeScale: 1,
   sizeScale: 'exaggerated',
   reducedMotion: false,
@@ -47,6 +57,8 @@ interface AppState {
   resetSettings: () => void
   setLayer: (layer: LayerId, visible: boolean) => void
   resetLayers: () => void
+  setEffect: <K extends keyof EffectSettings>(effect: K, value: EffectSettings[K]) => void
+  resetEffects: () => void
 }
 
 /** Store toàn cục. Chỉ `settings` được lưu (IndexedDB). */
@@ -74,6 +86,11 @@ export const useAppStore = create<AppState>()(
           settings: { ...s.settings, layers: { ...s.settings.layers, [layer]: visible } },
         })),
       resetLayers: () => set((s) => ({ settings: { ...s.settings, layers: DEFAULT_LAYERS } })),
+      setEffect: (effect, value) =>
+        set((s) => ({
+          settings: { ...s.settings, effects: { ...s.settings.effects, [effect]: value } },
+        })),
+      resetEffects: () => set((s) => ({ settings: { ...s.settings, effects: DEFAULT_EFFECTS } })),
     }),
     {
       name: 'cosmos-app',
@@ -93,6 +110,7 @@ export const useAppStore = create<AppState>()(
             ...saved,
             timeScale: DEFAULT_SETTINGS.timeScale,
             layers: { ...DEFAULT_LAYERS, ...saved?.layers },
+            effects: { ...DEFAULT_EFFECTS, ...saved?.effects },
           },
         }
       },

@@ -20,6 +20,7 @@ interface SettingsPanelProps<T extends string> {
   qualityOptions: readonly QualityOption<T>[]
   onQualityChange: (quality: T) => void
   toggles: readonly ToggleOption[]
+  adaptiveStatus?: string
   onClose: () => void
 }
 
@@ -29,6 +30,7 @@ export function SettingsPanel<T extends string>({
   qualityOptions,
   onQualityChange,
   toggles,
+  adaptiveStatus,
   onClose,
 }: SettingsPanelProps<T>) {
   const current = qualityOptions.find((o) => o.id === quality)
@@ -75,6 +77,11 @@ export function SettingsPanel<T extends string>({
             </span>
           </label>
         ))}
+        {adaptiveStatus && (
+          <p className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[11px] text-white/65">
+            {adaptiveStatus}
+          </p>
+        )}
       </div>
     </Panel>
   )

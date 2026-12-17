@@ -140,3 +140,19 @@ export const CreateIcon = () => (
     <path d="M18 3v6M15 6h6" />
   </Icon>
 )
+
+/** Hiệu ứng hình ảnh: tia sáng lấp lánh. */
+export const EffectsIcon = () => (
+  <Icon>
+    <path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
+    <path d="M19 16v3M17.5 17.5h3M5 17v2M4 18h2" />
+  </Icon>
+)
+
+/** Cinematic Mode: khung phim / máy quay. */
+export const CinematicIcon = () => (
+  <Icon>
+    <rect x="3.5" y="6.5" width="12.5" height="11" rx="2" />
+    <path d="m16 10 4.5-2.5v9L16 14" />
+  </Icon>
+)

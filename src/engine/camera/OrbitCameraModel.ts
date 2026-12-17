@@ -4,7 +4,10 @@ import { damp, dampFactor } from './damping'
 import type { ViewInfo } from './FreeCameraModel'
 import type { FrameInput } from './InputController'
 
-const MIN_PHI = 0.02
+export const TOP_PHI = 0.02
+export const SIDE_PHI = Math.PI / 2
+
+const MIN_PHI = TOP_PHI
 const MAX_PHI = Math.PI - 0.02
 const clampPhi = (p: number) => Math.max(MIN_PHI, Math.min(MAX_PHI, p))
 
@@ -43,6 +46,10 @@ export class OrbitCameraModel {
   thetaGoal = 0
   phi = Math.PI / 3
   phiGoal = Math.PI / 3
+  /** Khoá góc nghiêng dọc (Top / Side view); null = xoay dọc tự do. */
+  phiLock: number | null = null
+  /** Khoá pan và phím R (chế độ Follow — luôn bám tâm đối tượng). */
+  panLocked = false
   /** 0 → 1: pha trộn từ hướng nhìn cũ sang hướng nhìn quỹ đạo sau khi chuyển chế độ. */
   private refocus = 1
   private readonly refocusFrom = new Quaternion()
@@ -74,21 +81,27 @@ export class OrbitCameraModel {
     const cfg = CAMERA_CONFIG
 
     this.thetaGoal -= input.rotateX * cfg.rotateSpeed
-    this.phiGoal = clampPhi(this.phiGoal - input.rotateY * cfg.rotateSpeed)
+    if (this.phiLock === null) {
+      this.phiGoal = clampPhi(this.phiGoal - input.rotateY * cfg.rotateSpeed)
+    } else {
+      this.phiGoal = this.phiLock
+    }
 
     if (k.has('KeyA')) this.thetaGoal -= KEY_ROTATE * dt
     if (k.has('KeyD')) this.thetaGoal += KEY_ROTATE * dt
-    if (k.has('KeyE')) this.phiGoal = clampPhi(this.phiGoal - KEY_ROTATE * dt)
-    if (k.has('KeyQ')) this.phiGoal = clampPhi(this.phiGoal + KEY_ROTATE * dt)
+    if (this.phiLock === null) {
+      if (k.has('KeyE')) this.phiGoal = clampPhi(this.phiGoal - KEY_ROTATE * dt)
+      if (k.has('KeyQ')) this.phiGoal = clampPhi(this.phiGoal + KEY_ROTATE * dt)
+    }
 
     let zoom = input.wheel * WHEEL_ZOOM
     if (k.has('KeyW')) zoom -= KEY_ZOOM * dt
     if (k.has('KeyS')) zoom += KEY_ZOOM * dt
     if (zoom !== 0) this.radiusGoal = this.clampRadius(this.radiusGoal * Math.exp(zoom))
 
-    if (input.pressed.has('KeyR')) this.targetGoal.set(0, 0, 0)
+    if (!this.panLocked && input.pressed.has('KeyR')) this.targetGoal.set(0, 0, 0)
 
-    if (input.panX !== 0 || input.panY !== 0) {
+    if (!this.panLocked && (input.panX !== 0 || input.panY !== 0)) {
       // Pan "nắm kéo": px → đv tại khoảng cách tới điểm nhìn.
       const unitsPerPx = (2 * Math.tan(view.fovRad / 2) * this.radius) / view.heightPx
       this.basis()
@@ -140,6 +153,23 @@ export class OrbitCameraModel {
   /** Đặt bán kính đích (vd. giữ quán tính zoom khi đổi thang đo). */
   setRadiusGoal(r: number) {
     this.radiusGoal = this.clampRadius(r)
+  }
+
+  /** Khoá góc nghiêng dọc (Top / Side view) hoặc mở khoá (null). */
+  setPhiLock(phi: number | null) {
+    this.phiLock = phi === null ? null : clampPhi(phi)
+    if (this.phiLock !== null) this.phiGoal = this.phiLock
+  }
+
+  /** Xoay tức thì góc phương vị theo chuyển động quỹ đạo (Follow mode), giữ nguyên góc tương đối. */
+  rotateAzimuth(deltaTheta: number) {
+    this.theta += deltaTheta
+    this.thetaGoal += deltaTheta
+  }
+
+  /** Trôi nhẹ góc phương vị (Cinematic mode). */
+  driftAzimuth(deltaTheta: number) {
+    this.thetaGoal += deltaTheta
   }
 
   /** Bán kính hợp lệ: không quá gần, và camera không vượt maxDistance tính từ tâm. */

@@ -1,14 +1,16 @@
 import type { RootState } from '@react-three/fiber'
 import { PerspectiveCamera, Vector3, type Camera } from 'three'
 import { useAppStore } from '@/stores/useAppStore'
+import { useCinematicStore } from '@/stores/useCinematicStore'
 import { useUiStore } from '@/stores/useUiStore'
 import type { CameraMode } from '@/types/app'
 import { REDUCED_MOTION_RESPONSIVENESS, type GalaxyBounds } from './cameraConfig'
 import { CameraFlight } from './cameraFlight'
 import { OVERVIEW_POSE, splashPose, type CameraPose } from './cinematicPoses'
+import { CINEMATIC_STOPS } from './cinematicTour'
 import { FreeCameraModel, type ViewInfo } from './FreeCameraModel'
 import { InputController, type FrameInput } from './InputController'
-import { OrbitCameraModel, type OrbitLimits } from './OrbitCameraModel'
+import { OrbitCameraModel, SIDE_PHI, TOP_PHI, type OrbitLimits } from './OrbitCameraModel'
 import { emitPointerClick, emitPointerHover } from './pointerBus'
 import type { CameraRigApi, CameraView } from './rigApi'
 import {
@@ -46,6 +48,40 @@ function applyPose(camera: Camera, pose: CameraPose, offset?: Vector3) {
   camera.lookAt(_v)
 }
 
+/** Các phím điều khiển camera (dùng để ngắt Cinematic Mode; bỏ qua phím UI như V, H, Tab, Space). */
+const CAMERA_INTERRUPT_KEYS = new Set([
+  'KeyW',
+  'KeyA',
+  'KeyS',
+  'KeyD',
+  'KeyQ',
+  'KeyE',
+  'KeyR',
+  'KeyC',
+  'KeyF',
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+])
+
+/** Người dùng đang thao tác camera (kéo, lăn, bấm phím di chuyển) — ngắt Cinematic Mode. */
+export function hasCameraInterrupt(frame: FrameInput): boolean {
+  if (
+    frame.rotateX !== 0 ||
+    frame.rotateY !== 0 ||
+    frame.panX !== 0 ||
+    frame.panY !== 0 ||
+    frame.wheel !== 0
+  ) {
+    return true
+  }
+  for (const code of frame.pressed) {
+    if (CAMERA_INTERRUPT_KEYS.has(code)) return true
+  }
+  return false
+}
+
 /** Người dùng đang tự điều khiển (kéo, lăn, bấm phím) → nhường quyền, huỷ chuyến bay. */
 function hasUserInput(frame: FrameInput): boolean {
   return (
@@ -62,6 +98,29 @@ function hasUserInput(frame: FrameInput): boolean {
 function flightSeconds(from: number, to: number, max = 4.5): number {
   const ratio = Math.max(1, from / Math.max(to, 1e-12))
   return Math.min(max, Math.max(1.2, 1.2 + 0.55 * Math.log10(ratio)))
+}
+
+/** Áp ràng buộc góc nhìn (Top / Side / Follow / Orbit) lên OrbitCameraModel. */
+function applyOrbitMode(model: OrbitCameraModel, mode: CameraMode) {
+  if (mode === 'top') {
+    model.setPhiLock(TOP_PHI)
+    model.panLocked = false
+  } else if (mode === 'side') {
+    model.setPhiLock(SIDE_PHI)
+    model.panLocked = false
+  } else if (mode === 'follow') {
+    model.setPhiLock(null)
+    model.panLocked = true
+  } else {
+    model.setPhiLock(null)
+    model.panLocked = false
+  }
+}
+
+function wrapAngle(a: number): number {
+  while (a > Math.PI) a -= Math.PI * 2
+  while (a < -Math.PI) a += Math.PI * 2
+  return a
 }
 
 /**
@@ -109,6 +168,10 @@ export class CameraController {
   /** Bán kính Orbit đích mang sang sau khi đổi thang (giữ quán tính zoom). */
   private carriedRadius: number | null = null
   private freeNoticeShown = false
+  /** Chỉ số chặng Cinematic đang lái (-1 = không ở chế độ Cinematic). */
+  private cinematicStopIndex = -1
+  /** Thời gian đã trôi tại chặng Cinematic hiện tại (giây). */
+  private cinematicDwell = 0
 
   constructor(camera: Camera, bounds: GalaxyBounds, maxDistance: number, origin: Vector3) {
     this.camera = camera
@@ -130,6 +193,8 @@ export class CameraController {
       setPose: (position, target = [0, 0, 0]) => {
         if (this.scaleMode === 'system') this.exitSystem()
         this.flight = null
+        this.cinematicStopIndex = -1
+        this.cinematicDwell = 0
         this.camera.position.set(...position)
         this.camera.lookAt(_v.set(...target))
         this.orbitCenter.set(...target)
@@ -209,7 +274,7 @@ export class CameraController {
       position: _v.copy(center).addScaledVector(_dir, SUN_APPROACH_UNITS).toArray(),
       target: center.toArray(),
     }
-    useAppStore.getState().setCameraMode('orbit')
+    if (useAppStore.getState().cameraMode === 'free') useAppStore.getState().setCameraMode('orbit')
     this.flight = new CameraFlight(from, to, seconds ?? this.flightTime(dist, SUN_APPROACH_UNITS))
     this.orbitCenter.copy(center)
   }
@@ -236,18 +301,21 @@ export class CameraController {
       }
     }
     const mode = useAppStore.getState().cameraMode
+    const savedMode = mode === 'free' ? 'free' : 'orbit'
     const pose = this.flight ? this.flight.to : this.galaxyPose()
     return {
       scale: 'galaxy',
-      mode,
+      mode: savedMode,
       position: [...pose.position],
-      target: mode === 'orbit' && !this.flight ? this.orbitCenter.toArray() : [...pose.target],
+      target: savedMode === 'orbit' && !this.flight ? this.orbitCenter.toArray() : [...pose.target],
     }
   }
 
   private setView(view: CameraView, seconds: number) {
     this.pendingSystem = null
     this.pendingGalaxy = null
+    this.cinematicStopIndex = -1
+    this.cinematicDwell = 0
     if (view.scale === 'galaxy') {
       useAppStore.getState().setCameraMode(view.mode)
       const pose: CameraPose = { position: view.position, target: view.target }
@@ -335,6 +403,8 @@ export class CameraController {
       responsiveness: store.settings.reducedMotion ? REDUCED_MOTION_RESPONSIVENESS : 1,
     }
 
+    this.stepCinematic(frame, dt, store.settings.reducedMotion)
+
     if (this.scaleMode === 'system') {
       this.updateSystem(frame, dt, view)
       return
@@ -342,7 +412,7 @@ export class CameraController {
 
     const f = this.flight
     if (f) {
-      if (hasUserInput(frame)) {
+      if (this.cinematicStopIndex === -1 && hasUserInput(frame)) {
         // Người dùng cầm lái giữa chừng: dừng tại chỗ, model nhận camera hiện tại.
         this.pendingSystem = null
         this.finishFlight()
@@ -359,18 +429,82 @@ export class CameraController {
     if (frame.pressed.has('KeyC')) store.toggleCameraMode()
 
     const mode = useAppStore.getState().cameraMode
+    const isFree = mode === 'free'
     if (mode !== this.activeMode) {
-      if (mode === 'orbit') {
-        this.orbit.syncFrom(camera, this.orbitCenter)
-        if (this.carriedRadius !== null) this.orbit.setRadiusGoal(this.carriedRadius)
-      } else this.free.syncFrom(camera)
+      if (isFree) {
+        this.free.syncFrom(camera)
+      } else {
+        if (this.activeMode === null || this.activeMode === 'free') {
+          this.orbit.syncFrom(camera, this.orbitCenter)
+          if (this.carriedRadius !== null) this.orbit.setRadiusGoal(this.carriedRadius)
+        }
+        applyOrbitMode(this.orbit, mode)
+      }
       this.carriedRadius = null
       this.activeMode = mode
     }
-    const model = mode === 'orbit' ? this.orbit : this.free
+    const model = isFree ? this.free : this.orbit
     model.update(frame, dt, view)
     model.applyTo(camera)
     this.checkEnterSystem()
+  }
+
+  /** Huỷ chuyến bay / chuyển thang đang dở khi thoát Cinematic Mode, giữ camera tại chỗ. */
+  private cancelCinematicFlight() {
+    this.cinematicStopIndex = -1
+    this.cinematicDwell = 0
+    this.pendingSystem = null
+    this.pendingGalaxy = null
+    if (this.flight) this.finishFlight()
+    if (this.sysFlight) this.finishSystemFlight()
+  }
+
+  /** Điều phối hành trình tự động Cinematic Mode: bay giữa chặng, trôi nhẹ khi dừng, thoát khi người dùng thao tác. */
+  private stepCinematic(frame: FrameInput, dt: number, reducedMotion: boolean) {
+    const mode = useAppStore.getState().cameraMode
+    const cin = useCinematicStore.getState()
+    if (mode !== 'cinematic' || !cin.active) {
+      if (this.cinematicStopIndex !== -1) this.cancelCinematicFlight()
+      if (cin.active && mode !== 'cinematic') cin.stop()
+      return
+    }
+
+    if (hasCameraInterrupt(frame)) {
+      this.cancelCinematicFlight()
+      cin.stop()
+      return
+    }
+
+    const stop = CINEMATIC_STOPS[cin.stopIndex] ?? CINEMATIC_STOPS[0]
+    if (cin.stopIndex !== this.cinematicStopIndex) {
+      this.cinematicStopIndex = cin.stopIndex
+      this.cinematicDwell = 0
+      this.pendingSystem = null
+      this.pendingGalaxy = null
+      const dest = stop.destination
+      if (dest.kind === 'galaxy') {
+        this.api().flyTo(dest.pose, reducedMotion ? 0 : dest.flightSeconds)
+      } else {
+        this.api().focusSystemBody(dest.bodyId, dest.distanceAu)
+      }
+      return
+    }
+
+    const inTransit =
+      this.flight !== null ||
+      this.sysFlight !== null ||
+      this.pendingSystem !== null ||
+      this.pendingGalaxy !== null
+    if (inTransit || cin.paused) return
+
+    const drift = stop.driftSpeed * (reducedMotion ? 0.35 : 1) * dt
+    if (this.scaleMode === 'system') this.sysOrbit.driftAzimuth(drift)
+    else this.orbit.driftAzimuth(drift)
+
+    this.cinematicDwell += dt
+    if (this.cinematicDwell >= stop.dwellSeconds) {
+      cin.nextStop()
+    }
   }
 
   /** Kết thúc chuyến bay thiên hà: model nhận lại camera, intro chuyển sang explore. */
@@ -441,7 +575,8 @@ export class CameraController {
     this.writeViewpoint()
     systemViewpoint.active = true
     systemViewpoint.host = host
-    store.setCameraMode('orbit')
+    if (store.cameraMode === 'free') store.setCameraMode('orbit')
+    applyOrbitMode(this.sysOrbit, useAppStore.getState().cameraMode)
     store.setViewMode('solar-system')
     store.setSystemHost(host)
   }
@@ -482,11 +617,25 @@ export class CameraController {
       return
     }
     // Bám theo neo: neo dịch chuyển bao nhiêu, camera và điểm nhìn dịch bấy nhiêu.
+    // Ở chế độ Follow: xoay thêm góc phương vị theo chuyển động quỹ đạo quanh sao chủ để giữ pha sáng.
     if (nav.bodyPosition(this.anchor, _v)) {
+      const prevX = this.anchorPos.x
+      const prevZ = this.anchorPos.z
       _w.subVectors(_v, this.anchorPos)
       this.anchorPos.copy(_v)
       this.sysOrbit.translate(_w)
-      if (!this.sysFlight) this.sysCam.position.add(_w)
+      if (!this.sysFlight) {
+        this.sysCam.position.add(_w)
+        if (useAppStore.getState().cameraMode === 'follow' && this.anchor !== this.host) {
+          const prevR2 = prevX * prevX + prevZ * prevZ
+          const currR2 = _v.x * _v.x + _v.z * _v.z
+          if (prevR2 > 1e-12 && currR2 > 1e-12) {
+            this.sysOrbit.rotateAzimuth(
+              wrapAngle(Math.atan2(_v.x, _v.z) - Math.atan2(prevX, prevZ)),
+            )
+          }
+        }
+      }
     }
     const anchorRadius = nav.bodyRadius(this.anchor)
     if (this.anchor !== this.host && this.anchorRadius > 0 && anchorRadius !== this.anchorRadius) {
@@ -503,7 +652,7 @@ export class CameraController {
 
     const f = this.sysFlight
     if (f) {
-      if (hasUserInput(frame)) {
+      if (this.cinematicStopIndex === -1 && hasUserInput(frame)) {
         this.pendingSystem = null
         this.pendingGalaxy = null
         this.finishSystemFlight()
@@ -514,15 +663,19 @@ export class CameraController {
     }
     if (!this.sysFlight) {
       const store = useAppStore.getState()
-      if (frame.pressed.has('KeyC') || store.cameraMode !== 'orbit') {
+      if (frame.pressed.has('KeyC') || store.cameraMode === 'free') {
         store.setCameraMode('orbit')
         if (!this.freeNoticeShown) {
           useUiStore
             .getState()
-            .notify('Trong hệ sao camera luôn ở chế độ Orbit quanh thiên thể đang chọn.', 'free')
+            .notify(
+              'Trong hệ sao không hỗ trợ chế độ bay tự do (Free); dùng Orbit, Follow, Top hoặc Side.',
+              'free',
+            )
           this.freeNoticeShown = true
         }
       }
+      applyOrbitMode(this.sysOrbit, useAppStore.getState().cameraMode)
       if (!f) {
         this.sysOrbit.update(frame, dt, view)
         this.sysOrbit.applyTo(this.sysCam)

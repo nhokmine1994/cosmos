@@ -1,10 +1,13 @@
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
+import { useUiStore } from '@/stores/useUiStore'
 import { DPR_RANGE } from '../renderConfig'
 import { AdaptiveQualityController } from './AdaptiveQualityController'
 import { measureFrameCost } from './measureFrameCost'
 import { QUALITY_STEPS } from './qualitySteps'
 import { useRenderQuality } from './renderQualityStore'
+
+const ADAPTIVE_TOAST_KEY = 'adaptive-quality'
 
 interface AdaptiveQualityProps {
   enabled: boolean
@@ -25,12 +28,25 @@ export function AdaptiveQuality({ enabled, baseScale }: AdaptiveQualityProps) {
   const setStats = useRenderQuality((s) => s.setStats)
   const override = useRenderQuality((s) => s.override)
   const automatic = enabled && override === null
+  const notifiedReduced = useRef(false)
 
   const apply = useMemo(
-    () => (level: number) => {
-      setDpr(baseDpr() * baseScale * QUALITY_STEPS[level].resolutionScale)
-      setLevel(level)
-    },
+    () =>
+      (level: number, notifyUser = false) => {
+        const step = QUALITY_STEPS[level]
+        setDpr(baseDpr() * baseScale * step.resolutionScale)
+        setLevel(level)
+        if (!notifyUser) return
+        if (step.detail === 'reduced' && !notifiedReduced.current) {
+          notifiedReduced.current = true
+          useUiStore
+            .getState()
+            .notify('GPU đang tải cao — đã tự giảm chi tiết để giữ 60 FPS.', ADAPTIVE_TOAST_KEY)
+        } else if (level === 0 && notifiedReduced.current) {
+          notifiedReduced.current = false
+          useUiStore.getState().dismissToastKey(ADAPTIVE_TOAST_KEY)
+        }
+      },
     [setDpr, setLevel, baseScale],
   )
 
@@ -41,12 +57,14 @@ export function AdaptiveQuality({ enabled, baseScale }: AdaptiveQualityProps) {
       return
     }
     controller.reset()
+    notifiedReduced.current = false
+    useUiStore.getState().dismissToastKey(ADAPTIVE_TOAST_KEY)
     apply(override ?? 0)
   }, [automatic, override, controller, apply])
 
   useFrame((state, dt) => {
     if (!automatic || document.hidden) return
-    if (controller.update(dt, () => measureFrameCost(state))) apply(controller.level)
+    if (controller.update(dt, () => measureFrameCost(state))) apply(controller.level, true)
     if (controller.takeFreshStats()) setStats(controller.lastFps, controller.lastCostMs)
   })
 

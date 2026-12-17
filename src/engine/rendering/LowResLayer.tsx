@@ -19,6 +19,8 @@ import { registerPipelineLayer } from './pipeline'
 interface LowResLayerProps {
   /** Tỉ lệ độ phân giải so với canvas (0.5 = 1/4 số pixel). */
   scale: number
+  /** false = toàn bộ lớp con đang tắt → bỏ qua pass vẽ và ghép. */
+  active?: boolean
   children: ReactNode
 }
 
@@ -47,7 +49,7 @@ void main() {
  * Giới hạn: target không có depth → lớp con không bị vật thể đặc che. Khi có vật thể đặc
  * (hành tinh…) cần thêm depth thu nhỏ.
  */
-export function LowResLayer({ scale, children }: LowResLayerProps) {
+export function LowResLayer({ scale, active = true, children }: LowResLayerProps) {
   const size = useThree((s) => s.size)
   const dpr = useThree((s) => s.viewport.dpr)
 
@@ -96,22 +98,21 @@ export function LowResLayer({ scale, children }: LowResLayerProps) {
   }, [size, dpr, scale, target])
 
   // Một lớp của RenderPipeline: vẽ lớp con vào target nhỏ trước, ghép sau cảnh chính.
-  useEffect(
-    () =>
-      registerPipelineLayer({
-        prepare: ({ gl, camera }: RootState) => {
-          gl.setRenderTarget(target)
-          gl.setClearColor(0x000000, 1) // rgb = 0 ánh sáng, a = 1 truyền qua hoàn toàn
-          gl.clear(true, false, false)
-          gl.render(layerScene, camera)
-        },
-        composite: ({ gl }: RootState) => {
-          gl.render(composite.scene, composite.camera)
-        },
-        overlay: target.texture,
-      }),
-    [target, layerScene, composite],
-  )
+  useEffect(() => {
+    if (!active) return
+    return registerPipelineLayer({
+      prepare: ({ gl, camera }: RootState) => {
+        gl.setRenderTarget(target)
+        gl.setClearColor(0x000000, 1) // rgb = 0 ánh sáng, a = 1 truyền qua hoàn toàn
+        gl.clear(true, false, false)
+        gl.render(layerScene, camera)
+      },
+      composite: ({ gl }: RootState) => {
+        gl.render(composite.scene, composite.camera)
+      },
+      overlay: target.texture,
+    })
+  }, [active, target, layerScene, composite])
 
   useEffect(
     () => () => {

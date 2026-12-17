@@ -1,6 +1,8 @@
 import { FloatingToolbar } from '@/components/toolbar/FloatingToolbar'
 import {
+  CinematicIcon,
   CreateIcon,
+  EffectsIcon,
   EnterFullscreenIcon,
   ExploreIcon,
   ExitFullscreenIcon,
@@ -14,6 +16,7 @@ import { ToolbarButton } from '@/components/toolbar/ToolbarButton'
 import { getCameraRig, OVERVIEW_POSE } from '@/engine/camera'
 import { useDisplayActions } from '@/hooks/useDisplayActions'
 import { useFullscreenState } from '@/hooks/useFullscreenState'
+import { useCinematicStore } from '@/stores/useCinematicStore'
 import { useUiStore } from '@/stores/useUiStore'
 
 /** Thời gian bay về toàn cảnh (giây). */
@@ -24,6 +27,8 @@ export function AppToolbar() {
   const hideUi = useUiStore((s) => s.setUiHidden)
   const openPanel = useUiStore((s) => s.openPanel)
   const togglePanel = useUiStore((s) => s.togglePanel)
+  const cinematic = useCinematicStore((s) => s.active)
+  const toggleCinematic = useCinematicStore((s) => s.toggle)
   const fullscreen = useFullscreenState()
   const { toggleFullscreen } = useDisplayActions()
 
@@ -33,6 +38,13 @@ export function AppToolbar() {
         icon={<ExploreIcon />}
         label="Về toàn cảnh thiên hà"
         onClick={() => getCameraRig()?.flyTo(OVERVIEW_POSE, OVERVIEW_FLIGHT_SECONDS)}
+      />
+      <ToolbarButton
+        icon={<CinematicIcon />}
+        label="Cinematic Mode (hành trình tự động)"
+        shortcut="V"
+        pressed={cinematic}
+        onClick={toggleCinematic}
       />
       <ToolbarButton
         icon={<SearchIcon />}
@@ -46,6 +58,12 @@ export function AppToolbar() {
         label="Lớp hiển thị"
         pressed={openPanel === 'layers'}
         onClick={() => togglePanel('layers')}
+      />
+      <ToolbarButton
+        icon={<EffectsIcon />}
+        label="Hiệu ứng hình ảnh"
+        pressed={openPanel === 'effects'}
+        onClick={() => togglePanel('effects')}
       />
       <ToolbarButton
         icon={<SavedIcon />}

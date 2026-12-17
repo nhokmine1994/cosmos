@@ -25,22 +25,44 @@ export default function App() {
   const adaptiveQuality = useAppStore((s) => s.settings.adaptiveQuality)
   const showStars = useAppStore((s) => s.settings.layers.stars)
   const showNebulae = useAppStore((s) => s.settings.layers.nebulae)
+  const effects = useAppStore((s) => s.settings.effects)
   // Số sao theo mức chất lượng (mức thấp nhất vẫn ≥ 200k).
   const galaxy = useMemo(
     () => ({ ...DEFAULT_GALAXY, starCount: STAR_COUNT_BY_QUALITY[quality] }),
     [quality],
   )
   const preset = QUALITY_PRESETS[quality]
-  // Chất lượng thích ứng ở bậc "reduced" (GPU quá tải kéo dài) thì bỏ bloom trước.
-  const reduced = useRenderQuality((s) => s.step.detail === 'reduced')
-  const bloom = reduced ? null : preset.bloom
+  // Chất lượng thích ứng hạ bậc khi GPU quá tải: giảm mức mip bloom (bậc 2), tắt hẳn ở bậc reduced.
+  const step = useRenderQuality((s) => s.step)
+  const bloom = useMemo(() => {
+    if (
+      step.bloomMaxLevels <= 0 ||
+      !preset.bloom ||
+      !effects.bloom ||
+      effects.bloomIntensity <= 0
+    ) {
+      return null
+    }
+    return {
+      ...preset.bloom,
+      levels: Math.min(preset.bloom.levels, step.bloomMaxLevels),
+      intensity: preset.bloom.intensity * effects.bloomIntensity,
+    }
+  }, [step.bloomMaxLevels, preset.bloom, effects.bloom, effects.bloomIntensity])
 
   return (
     <>
       <SceneCanvas>
         <SimClockDriver />
         <SolarSystem />
-        <Galaxy config={galaxy} showStars={showStars} showNebulae={showNebulae} />
+        <Galaxy
+          config={galaxy}
+          showStars={showStars}
+          showNebulae={showNebulae}
+          showStarGlow={effects.starGlow}
+          showCosmicDust={effects.cosmicDust}
+          lowResScale={step.lowResScale}
+        />
         <CreatedStarGlows />
         <SceneOverlays />
         <CameraRig

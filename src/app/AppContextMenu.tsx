@@ -1,4 +1,4 @@
-import { focusAny } from '@/app/navigation'
+import { focusAny, followAny } from '@/app/navigation'
 import { useCallback } from 'react'
 import { ContextMenu } from '@/components/overlays/ContextMenu'
 import { createdEntity } from '@/features/creation'
@@ -74,6 +74,14 @@ export function AppContextMenu() {
           onSelect: () => {
             close()
             focusAny(object.id)
+          },
+        },
+        {
+          id: 'follow',
+          label: 'Theo dõi (Follow)',
+          onSelect: () => {
+            close()
+            followAny(object.id)
           },
         },
         {

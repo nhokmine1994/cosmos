@@ -4,6 +4,8 @@ import { STAR_COUNT_BY_QUALITY } from '@/features/galaxy'
 import { useAppStore } from '@/stores/useAppStore'
 import { useUiStore } from '@/stores/useUiStore'
 import type { QualityLevel } from '@/types/app'
+import { useCoarsePointer } from '@/hooks/useLayout'
+import { AppKeyBindings } from './AppKeyBindings'
 import { formatNumber, LANGS, t, type Lang } from '@/i18n'
 
 function qualityLabel(id: QualityLevel): string {
@@ -38,6 +40,7 @@ export function AppSettingsPanel() {
   const level = useRenderQuality((s) => s.level)
   const step = useRenderQuality((s) => s.step)
   const maxLevel = QUALITY_STEPS.length - 1
+  const coarse = useCoarsePointer()
 
   const adaptiveStatus = settings.adaptiveQuality
     ? level === 0
@@ -83,6 +86,8 @@ export function AppSettingsPanel() {
           onChange: (reducedMotion) => update({ reducedMotion }),
         },
       ]}
-    />
+    >
+      {!coarse && <AppKeyBindings />}
+    </SettingsPanel>
   )
 }

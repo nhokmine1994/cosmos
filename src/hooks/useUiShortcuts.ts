@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { isAction } from '@/features/keybindings'
 import { useCinematicStore } from '@/stores/useCinematicStore'
 import { useCreationStore } from '@/stores/useCreationStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
@@ -33,9 +34,9 @@ export function useUiShortcuts() {
       if (e.repeat || isTyping(e) || e.ctrlKey || e.metaKey || e.altKey) return
       const ui = useUiStore.getState()
       if (ui.phase === 'splash') return
-      if (e.code === 'KeyH') ui.toggleUiHidden()
+      if (isAction(e, 'hideUi')) ui.toggleUiHidden()
       else if (
-        e.code === 'KeyV' &&
+        isAction(e, 'cinematic') &&
         ui.phase === 'explore' &&
         (!ui.uiHidden || useCinematicStore.getState().active)
       ) {

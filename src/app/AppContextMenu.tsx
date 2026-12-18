@@ -14,6 +14,7 @@ import { useLibraryStore } from '@/stores/useLibraryStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import { objectName } from './objectInfo'
 import { t } from '@/i18n'
+import { useKeyLabel } from '@/hooks/useKeyLabel'
 
 /**
  * Menu chuột phải trên một thiên thể: Focus, Xem chi tiết, Yêu thích; đối tượng tự tạo thêm
@@ -23,6 +24,7 @@ export function AppContextMenu() {
   const menu = useSelectionStore((s) => s.contextMenu)
   const close = useSelectionStore((s) => s.closeContextMenu)
   const bookmarks = useLibraryStore((s) => s.bookmarks)
+  const k = useKeyLabel()
   const onClose = useCallback(() => close(), [close])
   const name = menu ? objectName(menu.objectId) : undefined
   if (!menu || !name) return null
@@ -64,7 +66,7 @@ export function AppContextMenu() {
               {
                 id: 'delete',
                 label: t('Xoá…', 'Delete…'),
-                shortcut: 'Del',
+                shortcut: k('delete'),
                 onSelect: run(() => requestDelete(object.id)),
               },
             ]),
@@ -80,7 +82,7 @@ export function AppContextMenu() {
         {
           id: 'focus',
           label: 'Focus',
-          shortcut: 'F',
+          shortcut: k('focus'),
           onSelect: () => {
             close()
             focusAny(object.id)

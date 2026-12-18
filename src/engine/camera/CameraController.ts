@@ -1,3 +1,4 @@
+import { mapCameraKey } from '@/features/keybindings'
 import type { RootState } from '@react-three/fiber'
 import { PerspectiveCamera, Vector3, type Camera } from 'three'
 import { useAppStore } from '@/stores/useAppStore'
@@ -188,6 +189,7 @@ export class CameraController {
     this.input.onClick = emitPointerClick
     this.input.onHover = emitPointerHover
     this.input.onMultiTap = emitPointerMultiTap
+    this.input.mapKey = mapCameraKey
   }
 
   api(): CameraRigApi {

@@ -20,6 +20,7 @@ import { useFullscreenState } from '@/hooks/useFullscreenState'
 import { useCinematicStore } from '@/stores/useCinematicStore'
 import { useUiStore } from '@/stores/useUiStore'
 import { t } from '@/i18n'
+import { useKeyLabel } from '@/hooks/useKeyLabel'
 
 /** Thời gian bay về toàn cảnh (giây). */
 const OVERVIEW_FLIGHT_SECONDS = 2.2
@@ -33,6 +34,7 @@ export function AppToolbar() {
   const toggleCinematic = useCinematicStore((s) => s.toggle)
   const fullscreen = useFullscreenState()
   const { toggleFullscreen } = useDisplayActions()
+  const k = useKeyLabel()
 
   return (
     <FloatingToolbar>
@@ -44,14 +46,14 @@ export function AppToolbar() {
       <ToolbarButton
         icon={<CinematicIcon />}
         label={t('Cinematic Mode (hành trình tự động)', 'Cinematic Mode (automatic tour)')}
-        shortcut="V"
+        shortcut={k('cinematic')}
         pressed={cinematic}
         onClick={toggleCinematic}
       />
       <ToolbarButton
         icon={<SearchIcon />}
         label={t('Tìm kiếm', 'Search')}
-        shortcut="/"
+        shortcut={k('search')}
         pressed={openPanel === 'search'}
         onClick={() => togglePanel('search')}
       />
@@ -73,7 +75,7 @@ export function AppToolbar() {
           'Đã lưu (góc nhìn, yêu thích, xuất/nhập)',
           'Saved (views, favorites, export/import)',
         )}
-        shortcut="B"
+        shortcut={k('library')}
         pressed={openPanel === 'library'}
         onClick={() => togglePanel('library')}
       />
@@ -83,7 +85,7 @@ export function AppToolbar() {
           'Creation Studio (tạo hành tinh, ngôi sao, hệ sao)',
           'Creation Studio (create planets, stars, systems)',
         )}
-        shortcut="N"
+        shortcut={k('create')}
         pressed={openPanel === 'create'}
         onClick={() => togglePanel('create')}
       />
@@ -111,7 +113,7 @@ export function AppToolbar() {
       <ToolbarButton
         icon={<HideUiIcon />}
         label={t('Ẩn giao diện', 'Hide interface')}
-        shortcut="H"
+        shortcut={k('hideUi')}
         onClick={() => hideUi(true)}
       />
     </FloatingToolbar>

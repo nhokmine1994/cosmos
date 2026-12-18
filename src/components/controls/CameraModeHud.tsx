@@ -1,5 +1,6 @@
 import { followAny } from '@/app/navigation'
 import { useCoarsePointer } from '@/hooks/useLayout'
+import { useKeyLabel } from '@/hooks/useKeyLabel'
 import { useAppStore } from '@/stores/useAppStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import { useUiStore } from '@/stores/useUiStore'
@@ -18,17 +19,18 @@ const MODES: { id: InteractiveMode; label: string }[] = [
 ]
 
 /** Gợi ý điều khiển theo chế độ (tên phím lấy theo phím tắt hiện tại). */
-function helpText(mode: InteractiveMode): string {
+function helpText(mode: InteractiveMode, k: (id: string) => string): string {
+  const move = `${k('left')}/${k('right')} ${k('down')}/${k('up')} ${k('forward')}/${k('back')}`
   switch (mode) {
     case 'orbit':
       return t(
-        'Kéo trái: xoay · Kéo phải: pan · Lăn: zoom · A/D Q/E W/S · R: về tâm',
-        'Left drag: rotate · Right drag: pan · Wheel: zoom · A/D Q/E W/S · R: recenter',
+        `Kéo trái: xoay · Kéo phải: pan · Lăn: zoom · ${move} · ${k('recenter')}: về tâm`,
+        `Left drag: rotate · Right drag: pan · Wheel: zoom · ${move} · ${k('recenter')}: recenter`,
       )
     case 'free':
       return t(
-        'WASD: bay · Q/E: xuống/lên · Shift: nhanh · Kéo trái: nhìn · Kéo phải: pan · Lăn: tiến/lùi',
-        'WASD: fly · Q/E: down/up · Shift: boost · Left drag: look · Right drag: pan · Wheel: forward/back',
+        `${k('forward')}${k('left')}${k('back')}${k('right')}: bay · ${k('down')}/${k('up')}: xuống/lên · ${k('boost')}: nhanh · Kéo trái: nhìn · Kéo phải: pan · Lăn: tiến/lùi`,
+        `${k('forward')}${k('left')}${k('back')}${k('right')}: fly · ${k('down')}/${k('up')}: down/up · ${k('boost')}: boost · Left drag: look · Right drag: pan · Wheel: forward/back`,
       )
     case 'follow':
       return t(
@@ -37,13 +39,13 @@ function helpText(mode: InteractiveMode): string {
       )
     case 'top':
       return t(
-        'Nhìn từ trên xuống (khoá góc nghiêng) · Kéo trái / A/D: xoay ngang · Kéo phải: pan · Lăn: zoom',
-        'Looking straight down (tilt locked) · Left drag / A/D: turn · Right drag: pan · Wheel: zoom',
+        `Nhìn từ trên xuống (khoá góc nghiêng) · Kéo trái / ${k('left')}/${k('right')}: xoay ngang · Kéo phải: pan · Lăn: zoom`,
+        `Looking straight down (tilt locked) · Left drag / ${k('left')}/${k('right')}: turn · Right drag: pan · Wheel: zoom`,
       )
     case 'side':
       return t(
-        'Nhìn ngang mặt phẳng đĩa/quỹ đạo (khoá góc nghiêng) · Kéo trái / A/D: xoay ngang · Kéo phải: pan · Lăn: zoom',
-        'Edge-on view of the disc/orbital plane (tilt locked) · Left drag / A/D: turn · Right drag: pan · Wheel: zoom',
+        `Nhìn ngang mặt phẳng đĩa/quỹ đạo (khoá góc nghiêng) · Kéo trái / ${k('left')}/${k('right')}: xoay ngang · Kéo phải: pan · Lăn: zoom`,
+        `Edge-on view of the disc/orbital plane (tilt locked) · Left drag / ${k('left')}/${k('right')}: turn · Right drag: pan · Wheel: zoom`,
       )
   }
 }
@@ -54,6 +56,7 @@ export function CameraModeHud() {
   const viewMode = useAppStore((s) => s.viewMode)
   const setMode = useAppStore((s) => s.setCameraMode)
   const coarse = useCoarsePointer()
+  const k = useKeyLabel()
 
   if (mode === 'cinematic') return null
 
@@ -105,14 +108,19 @@ export function CameraModeHud() {
         ))}
         {!coarse && (
           <span
-            title={t('Nhấn C để chuyển nhanh Orbit / Free', 'Press C to toggle Orbit / Free')}
+            title={t(
+              `Nhấn ${k('cameraMode')} để chuyển nhanh Orbit / Free`,
+              `Press ${k('cameraMode')} to toggle Orbit / Free`,
+            )}
             className="border-l border-white/15 px-2 py-1.5 text-white/50"
           >
-            C
+            {k('cameraMode')}
           </span>
         )}
       </div>
-      <p className="phone:hidden max-w-lg text-white/55">{coarse ? touchHelp() : helpText(mode)}</p>
+      <p className="phone:hidden max-w-lg text-white/55">
+        {coarse ? touchHelp() : helpText(mode, k)}
+      </p>
     </div>
   )
 }

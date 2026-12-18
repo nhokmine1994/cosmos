@@ -9,6 +9,7 @@ import { DEFAULT_GALAXY, Galaxy, STAR_COUNT_BY_QUALITY } from '@/features/galaxy
 import { SUN_POSITION } from '@/features/objects'
 import { SolarSystem } from '@/features/solar-system'
 import { CreatedStarGlows } from '@/features/creation'
+import { NearbyStars } from '@/features/nearby-stars'
 import { useAppStore } from '@/stores/useAppStore'
 import { SceneOverlays } from './SceneOverlays'
 import { UiLayer } from './UiLayer'
@@ -67,6 +68,7 @@ export default function App() {
           lowResScale={step.lowResScale}
         />
         <CreatedStarGlows />
+        <NearbyStars />
         <SceneOverlays />
         <CameraRig
           bounds={GALAXY_BOUNDS}

@@ -16,6 +16,8 @@ import { useAppStore } from '@/stores/useAppStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import type { CatalogObject } from '@/types/celestial'
 import { CreatedInspector } from './AppCreatedInspector'
+import { GaiaInspector } from './AppGaiaInspector'
+import { getGaiaStar } from '@/features/nearby-stars'
 import {
   CAMERA_DISTANCE_REFRESH_MS,
   useCameraDistanceLy,
@@ -44,6 +46,8 @@ export function AppInspector() {
   if (object) return <CatalogInspector key={selectedId} object={object} />
   const body = bodyById(selectedId)
   if (body) return <BodyInspector key={selectedId} body={body} />
+  const gaia = getGaiaStar(selectedId)
+  if (gaia) return <GaiaInspector key={selectedId} star={gaia} />
   return <CreatedInspector key={selectedId} id={selectedId} />
 }
 

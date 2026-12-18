@@ -12,6 +12,7 @@ import { startSessionPersistence } from '@/features/persistence'
 import { BODIES, createdSystemBodies, systemLabels } from '@/features/solar-system'
 import { CATALOG, registerLabelElement } from '@/features/objects'
 import { createdStarLabels } from '@/features/creation'
+import { nearbyLabels, SELECTABLE_GAIA_STARS } from '@/features/nearby-stars'
 import { isStar } from '@/features/creation/model/factory'
 import { Fragment, useEffect, useMemo } from 'react'
 import { displayedCreations, useCreationStore } from '@/stores/useCreationStore'
@@ -114,6 +115,7 @@ export function UiLayer() {
       <ObjectLabels items={CATALOG} register={registerLabelElement} />
       <ObjectLabels items={systemLabelItems} register={systemLabels.register} />
       <ObjectLabels items={starLabelItems} register={createdStarLabels.register} />
+      <ObjectLabels items={SELECTABLE_GAIA_STARS} register={nearbyLabels.register} />
       {exploring && !cinematic && (
         <>
           <AppToolbar />

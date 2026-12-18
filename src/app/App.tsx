@@ -12,6 +12,7 @@ import { CreatedStarGlows } from '@/features/creation'
 import { useAppStore } from '@/stores/useAppStore'
 import { SceneOverlays } from './SceneOverlays'
 import { UiLayer } from './UiLayer'
+import { useUiStore } from '@/stores/useUiStore'
 
 /** Không cho camera bay xa quá ~4 lần bán kính thiên hà. */
 const MAX_CAMERA_DISTANCE = DEFAULT_GALAXY.radius * 4
@@ -23,6 +24,7 @@ const GALAXY_BOUNDS = {
 
 export default function App() {
   const quality = useAppStore((s) => s.settings.quality)
+  const sandboxOpen = useUiStore((s) => s.openPanel === 'sandbox')
   const adaptiveQuality = useAppStore((s) => s.settings.adaptiveQuality)
   const showStars = useAppStore((s) => s.settings.layers.stars)
   const showNebulae = useAppStore((s) => s.settings.layers.nebulae)
@@ -53,7 +55,7 @@ export default function App() {
 
   return (
     <>
-      <SceneCanvas>
+      <SceneCanvas paused={sandboxOpen}>
         <SimClockDriver />
         <SolarSystem />
         <Galaxy

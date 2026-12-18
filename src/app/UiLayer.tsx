@@ -1,3 +1,4 @@
+import { AppSandbox } from './AppSandbox'
 import { CameraModeHud } from '@/components/controls/CameraModeHud'
 import { AboutPanel } from '@/components/panels/AboutPanel'
 import { CinematicOverlay } from '@/components/overlays/CinematicOverlay'
@@ -123,6 +124,7 @@ export function UiLayer() {
           {openPanel === 'library' && <AppLibraryPanel />}
           {openPanel === 'create' && <AppCreationStudio />}
           {openPanel === 'about' && <AboutPanel onClose={closePanel} />}
+          {openPanel === 'sandbox' && <AppSandbox />}
           <AppRestorePrompt />
           {!sheetOpen && <AppInspector />}
           <AppContextMenu />

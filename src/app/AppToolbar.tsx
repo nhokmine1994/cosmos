@@ -11,6 +11,7 @@ import {
   LayersIcon,
   SavedIcon,
   SearchIcon,
+  SandboxIcon,
   SettingsIcon,
 } from '@/components/toolbar/icons'
 import { ToolbarButton } from '@/components/toolbar/ToolbarButton'
@@ -88,6 +89,13 @@ export function AppToolbar() {
         shortcut={k('create')}
         pressed={openPanel === 'create'}
         onClick={() => togglePanel('create')}
+      />
+      <ToolbarButton
+        icon={<SandboxIcon />}
+        label={t('Hộp cát trọng lực (n-body)', 'Gravity sandbox (n-body)')}
+        shortcut={k('sandbox')}
+        pressed={openPanel === 'sandbox'}
+        onClick={() => togglePanel('sandbox')}
       />
       <ToolbarButton
         icon={<SettingsIcon />}

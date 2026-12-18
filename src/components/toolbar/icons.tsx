@@ -164,3 +164,11 @@ export const InfoIcon = () => (
     <path d="M12 11v5M12 8h.01" />
   </Icon>
 )
+
+export const SandboxIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="2.2" />
+    <ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)" />
+    <circle cx="19.5" cy="8.6" r="1.2" />
+  </Icon>
+)

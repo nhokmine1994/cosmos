@@ -28,6 +28,7 @@ export function useObjectShortcuts() {
       const selected = useSelectionStore.getState().selectedId
       if (isAction(e, 'focus') && selected) focusAny(selected)
       if (isAction(e, 'library')) ui.togglePanel('library')
+      if (isAction(e, 'sandbox')) ui.togglePanel('sandbox')
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)

@@ -1,5 +1,6 @@
 import { getCameraRig } from '@/engine/camera'
 import { focusCreated } from '@/features/creation/actions'
+import { focusGaiaStar } from '@/features/nearby-stars'
 import { focusObject, getCatalogObject, selectObject } from '@/features/objects'
 import { BODY_INDEX } from '@/features/solar-system'
 import { useAppStore } from '@/stores/useAppStore'
@@ -17,6 +18,7 @@ export function focusAny(id: string) {
   const rig = getCameraRig()
   if (!rig) return
   if (focusCreated(id)) return
+  if (focusGaiaStar(id)) return
   const inSystem = rig.scale() === 'system'
   if (isSystemBody(id) && (id !== 'sun' || inSystem || !getCatalogObject(id))) {
     selectObject(id)

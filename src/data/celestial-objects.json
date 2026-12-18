@@ -55,7 +55,12 @@
           "value": "≈ 26.700 ly",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Sun",
+        "type": "Yellow dwarf (main sequence)",
+        "description": "The star of the Solar System, about 26,700 light-years from the centre of the Milky Way in the Orion Spur. Every other distance in the catalog is measured from here."
+      }
     },
     {
       "id": "proxima-centauri",
@@ -104,7 +109,12 @@
           "value": "+11,13",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Proxima Centauri",
+        "type": "Red dwarf",
+        "description": "The closest star to the Sun. It hosts at least one rocky planet (Proxima b) in its habitable zone."
+      }
     },
     {
       "id": "alpha-centauri-a",
@@ -153,7 +163,12 @@
           "value": "-0,01",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Alpha Centauri A",
+        "type": "G-type main-sequence star",
+        "description": "Brightest member of the nearest star system and very Sun-like. With Alpha Centauri B it forms a binary with an 80-year period."
+      }
     },
     {
       "id": "sirius",
@@ -202,7 +217,12 @@
           "value": "-1,46",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Sirius",
+        "type": "A-type main-sequence star",
+        "description": "The brightest star in the night sky. It has a white dwarf companion (Sirius B)."
+      }
     },
     {
       "id": "canopus",
@@ -251,7 +271,12 @@
           "value": "-0,74",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Canopus",
+        "type": "Bright giant",
+        "description": "The second-brightest star in the night sky, often used to orient spacecraft."
+      }
     },
     {
       "id": "arcturus",
@@ -300,7 +325,12 @@
           "value": "-0,05",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Arcturus",
+        "type": "Red giant",
+        "description": "The brightest orange giant in the northern hemisphere; it has left the main sequence."
+      }
     },
     {
       "id": "vega",
@@ -349,7 +379,12 @@
           "value": "+0,03",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Vega",
+        "type": "A-type main-sequence star",
+        "description": "The zero point of the magnitude scale; it spins so fast that it is flattened at the poles."
+      }
     },
     {
       "id": "altair",
@@ -398,7 +433,12 @@
           "value": "+0,76",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Altair",
+        "type": "A-type main-sequence star",
+        "description": "One corner of the Summer Triangle; it spins once in only about 9 hours."
+      }
     },
     {
       "id": "rigel",
@@ -447,7 +487,12 @@
           "value": "+0,13",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Rigel",
+        "type": "Blue supergiant",
+        "description": "The brightest star in Orion, a young blue supergiant."
+      }
     },
     {
       "id": "betelgeuse",
@@ -496,7 +541,12 @@
           "value": "+0,50",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Betelgeuse",
+        "type": "Red supergiant",
+        "description": "Red supergiant on Orion's shoulder; it will explode as a supernova within the next ~100,000 years."
+      }
     },
     {
       "id": "aldebaran",
@@ -545,7 +595,12 @@
           "value": "+0,86",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Aldebaran",
+        "type": "Red giant",
+        "description": "The red eye of Taurus."
+      }
     },
     {
       "id": "antares",
@@ -594,7 +649,12 @@
           "value": "+1,06",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Antares",
+        "type": "Red supergiant",
+        "description": "The heart of Scorpius; its name means 'rival of Mars' because of its red colour."
+      }
     },
     {
       "id": "polaris",
@@ -643,7 +703,12 @@
           "value": "+1,98",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Polaris",
+        "type": "Yellow supergiant",
+        "description": "The star near the north celestial pole, used for navigation; a Cepheid variable."
+      }
     },
     {
       "id": "deneb",
@@ -692,7 +757,12 @@
           "value": "+1,25",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Deneb",
+        "type": "White supergiant",
+        "description": "One of the most luminous stars known; its distance is still very uncertain (1,400–2,600 ly)."
+      }
     },
     {
       "id": "spica",
@@ -741,7 +811,12 @@
           "value": "+0,97",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Spica",
+        "type": "Blue giant",
+        "description": "A close binary: two hot blue stars orbiting each other every 4 days."
+      }
     },
     {
       "id": "eta-carinae",
@@ -790,7 +865,12 @@
           "value": "+4,30",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Eta Carinae",
+        "type": "Luminous blue variable (LBV)",
+        "description": "One of the most massive and luminous star systems known; its Great Eruption of 1843 created the Homunculus Nebula."
+      }
     },
     {
       "id": "orion-nebula",
@@ -819,7 +899,12 @@
           "value": "Cụm Trapezium",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Orion Nebula (M42)",
+        "type": "Emission nebula (H II region)",
+        "description": "The nearest large star-forming region to Earth, visible to the naked eye below Orion's sword."
+      }
     },
     {
       "id": "horsehead-nebula",
@@ -848,7 +933,12 @@
           "value": "Bụi và khí lạnh che ánh sáng phía sau",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Horsehead Nebula",
+        "type": "Dark nebula",
+        "description": "A horse-head-shaped dark dust cloud silhouetted against the emission nebula IC 434."
+      }
     },
     {
       "id": "eagle-nebula",
@@ -877,7 +967,12 @@
           "value": "NGC 6611",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Eagle Nebula (M16)",
+        "type": "Emission nebula + star cluster",
+        "description": "Home of the famous 'Pillars of Creation' imaged by Hubble in 1995."
+      }
     },
     {
       "id": "lagoon-nebula",
@@ -901,7 +996,12 @@
           "value": "≈ 110 năm ánh sáng",
           "class": "derived"
         }
-      ]
+      ],
+      "en": {
+        "name": "Lagoon Nebula (M8)",
+        "type": "Emission nebula",
+        "description": "A large H II region towards the galactic centre, visible in binoculars."
+      }
     },
     {
       "id": "trifid-nebula",
@@ -925,7 +1025,12 @@
           "value": "≈ 42 năm ánh sáng",
           "class": "derived"
         }
-      ]
+      ],
+      "en": {
+        "name": "Trifid Nebula (M20)",
+        "type": "Emission + reflection nebula",
+        "description": "A rare combination of emission (red), reflection (blue) and dark nebula."
+      }
     },
     {
       "id": "carina-nebula",
@@ -949,7 +1054,12 @@
           "value": "≈ 460 năm ánh sáng",
           "class": "derived"
         }
-      ]
+      ],
+      "en": {
+        "name": "Carina Nebula (NGC 3372)",
+        "type": "Emission nebula",
+        "description": "One of the largest nebulae in the sky, home to Eta Carinae."
+      }
     },
     {
       "id": "crab-nebula",
@@ -978,7 +1088,12 @@
           "value": "PSR B0531+21, 30 vòng/giây",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Crab Nebula (M1)",
+        "type": "Supernova remnant",
+        "description": "Remnant of the supernova of 1054 recorded by Chinese astronomers; a pulsar sits at its centre."
+      }
     },
     {
       "id": "ring-nebula",
@@ -1002,7 +1117,12 @@
           "value": "≈ 1,3 năm ánh sáng",
           "class": "derived"
         }
-      ]
+      ],
+      "en": {
+        "name": "Ring Nebula (M57)",
+        "type": "Planetary nebula",
+        "description": "A shell of gas blown off by a Sun-like star at the end of its life."
+      }
     },
     {
       "id": "helix-nebula",
@@ -1026,7 +1146,12 @@
           "value": "≈ 2,9 năm ánh sáng",
           "class": "derived"
         }
-      ]
+      ],
+      "en": {
+        "name": "Helix Nebula (NGC 7293)",
+        "type": "Planetary nebula",
+        "description": "One of the nearest planetary nebulae, looking like a giant eye."
+      }
     },
     {
       "id": "sagittarius-a-star",
@@ -1060,7 +1185,12 @@
           "value": "EHT, 2022",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Sagittarius A*",
+        "type": "Supermassive black hole",
+        "description": "The supermassive black hole at the centre of the Milky Way. The orbits of stars around it (2020 Nobel Prize in Physics) give its mass; the Event Horizon Telescope imaged its shadow in 2022."
+      }
     },
     {
       "id": "cygnus-x-1",
@@ -1089,7 +1219,12 @@
           "value": "HDE 226868 (O9.7Iab)",
           "class": "observed"
         }
-      ]
+      ],
+      "en": {
+        "name": "Cygnus X-1",
+        "type": "Stellar-mass black hole (X-ray binary)",
+        "description": "The first widely accepted black hole; it pulls matter from its blue supergiant companion and shines brightly in X-rays."
+      }
     }
   ]
 }

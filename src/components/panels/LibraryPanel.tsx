@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { Panel } from './Panel'
+import { t } from '@/i18n'
 
 export interface LibraryItem {
   id: string
@@ -54,8 +55,8 @@ export function LibraryPanel(p: LibraryPanelProps) {
   }
 
   return (
-    <Panel title="Đã lưu" onClose={p.onClose}>
-      <h3 className={SECTION}>Góc nhìn</h3>
+    <Panel title={t('Đã lưu', 'Saved')} onClose={p.onClose}>
+      <h3 className={SECTION}>{t('Góc nhìn', 'Views')}</h3>
       <form
         className="mb-2 flex gap-2"
         onSubmit={(e) => {
@@ -69,17 +70,20 @@ export function LibraryPanel(p: LibraryPanelProps) {
           onKeyDown={(e) => stopEscape(e, () => setNewName(''))}
           placeholder={p.suggestedViewName}
           maxLength={60}
-          aria-label="Tên góc nhìn"
+          aria-label={t('Tên góc nhìn', 'View name')}
           className={INPUT}
         />
         <button type="submit" className={BUTTON}>
-          Lưu góc nhìn
+          {t('Lưu góc nhìn', 'Save view')}
         </button>
       </form>
       <ul className="mb-4 max-h-44 overflow-y-auto">
         {p.views.length === 0 && (
           <li className="py-1 text-xs text-white/40">
-            Chưa có. Lưu góc nhìn hiện tại để quay lại sau.
+            {t(
+              'Chưa có. Lưu góc nhìn hiện tại để quay lại sau.',
+              'Nothing yet. Save the current view to come back to it later.',
+            )}
           </li>
         )}
         {p.views.map((v) =>
@@ -95,7 +99,7 @@ export function LibraryPanel(p: LibraryPanelProps) {
                 }}
                 onBlur={commitRename}
                 maxLength={60}
-                aria-label={`Tên mới cho ${v.name}`}
+                aria-label={`${t('Tên mới cho', 'New name for')} ${v.name}`}
                 className={INPUT}
               />
             </li>
@@ -112,7 +116,7 @@ export function LibraryPanel(p: LibraryPanelProps) {
               <button
                 type="button"
                 onClick={() => setEditing({ id: v.id, name: v.name })}
-                aria-label={`Đổi tên ${v.name}`}
+                aria-label={`${t('Đổi tên', 'Rename')} ${v.name}`}
                 className={ICON_BUTTON}
               >
                 ✎
@@ -120,7 +124,7 @@ export function LibraryPanel(p: LibraryPanelProps) {
               <button
                 type="button"
                 onClick={() => p.onRemoveView(v.id)}
-                aria-label={`Xoá ${v.name}`}
+                aria-label={`${t('Xoá', 'Delete')} ${v.name}`}
                 className={ICON_BUTTON}
               >
                 ×
@@ -130,11 +134,14 @@ export function LibraryPanel(p: LibraryPanelProps) {
         )}
       </ul>
 
-      <h3 className={SECTION}>Yêu thích</h3>
+      <h3 className={SECTION}>{t('Yêu thích', 'Favorites')}</h3>
       <ul className="mb-4 max-h-36 overflow-y-auto">
         {p.favorites.length === 0 && (
           <li className="py-1 text-xs text-white/40">
-            Chưa có. Bấm "Yêu thích" trong bảng thông tin của một thiên thể.
+            {t(
+              'Chưa có. Bấm "Yêu thích" trong bảng thông tin của một thiên thể.',
+              'Nothing yet. Press "Favorite" in an object\'s details panel.',
+            )}
           </li>
         )}
         {p.favorites.map((f) => (
@@ -150,7 +157,7 @@ export function LibraryPanel(p: LibraryPanelProps) {
             <button
               type="button"
               onClick={() => p.onRemoveFavorite(f.id)}
-              aria-label={`Bỏ yêu thích ${f.name}`}
+              aria-label={`${t('Bỏ yêu thích', 'Remove favorite')} ${f.name}`}
               className={ICON_BUTTON}
             >
               ×
@@ -159,17 +166,19 @@ export function LibraryPanel(p: LibraryPanelProps) {
         ))}
       </ul>
 
-      <h3 className={SECTION}>Sao lưu</h3>
+      <h3 className={SECTION}>{t('Sao lưu', 'Backup')}</h3>
       <p className="mb-2 text-[11px] text-white/45">
-        Cài đặt, lớp hiển thị, góc nhìn, yêu thích, thời điểm mô phỏng và vị trí camera — một file
-        JSON để mở lại trên máy khác.
+        {t(
+          'Cài đặt, lớp hiển thị, góc nhìn, yêu thích, thời điểm mô phỏng và vị trí camera — một file JSON để mở lại trên máy khác.',
+          'Settings, layers, views, favorites, simulation time and camera position — one JSON file to reopen on another device.',
+        )}
       </p>
       <div className="flex gap-2">
         <button type="button" onClick={p.onExport} className={BUTTON}>
-          Xuất JSON
+          {t('Xuất JSON', 'Export JSON')}
         </button>
         <button type="button" onClick={() => fileInput.current?.click()} className={BUTTON}>
-          Nhập JSON…
+          {t('Nhập JSON…', 'Import JSON…')}
         </button>
         <input
           ref={fileInput}

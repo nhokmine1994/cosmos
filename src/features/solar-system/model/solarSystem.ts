@@ -4,6 +4,7 @@ import { eclipticToScene, raDecToScene, type Vec3 } from '../ephemeris/frames'
 import { DEG, planetPositionEcliptic } from '../ephemeris/kepler'
 import { centuriesSinceJ2000, daysSinceJ2000 } from '../ephemeris/time'
 import { KM_PER_AU, moonOffset } from './moons'
+import { bilingualAliases, localizeEntry } from '@/i18n/data'
 import {
   EXAGGERATED_SUN_RADIUS_AU,
   exaggeratedMoonDistanceFactor,
@@ -47,6 +48,11 @@ export interface SystemBody {
 
 function buildBodies(): SystemBody[] {
   const sun = SOLAR_SYSTEM.sun
+  // Tên / loại / mô tả theo ngôn ngữ (getter) + tên tiếng Anh vào aliases để tìm kiếm.
+  for (const e of [...SOLAR_SYSTEM.planets, ...SOLAR_SYSTEM.moons]) {
+    e.aliases = bilingualAliases(e.aliases, e.en)
+    localizeEntry(e, e.en)
+  }
   const bodies: SystemBody[] = [
     {
       id: 'sun',
@@ -92,6 +98,11 @@ function buildBodies(): SystemBody[] {
       rotation: parent.rotation,
       moon: m,
     })
+  }
+  localizeEntry(bodies[0], sun.en)
+  for (const b of bodies) {
+    const entry = b.planet ?? b.moon
+    if (entry) Object.defineProperty(b, 'name', { get: () => entry.name, enumerable: true })
   }
   return bodies
 }

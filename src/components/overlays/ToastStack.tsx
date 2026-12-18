@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useUiStore, type Toast } from '@/stores/useUiStore'
+import { t } from '@/i18n'
 
 /** Thời gian hiện một thông báo (ms). */
 const TOAST_MS = 6000
@@ -17,7 +18,7 @@ function ToastItem({ toast }: { toast: Toast }) {
       <button
         type="button"
         onClick={() => dismiss(toast.id)}
-        aria-label="Đóng thông báo"
+        aria-label={t('Đóng thông báo', 'Dismiss notification')}
         className="-mr-1 rounded px-1 text-white/50 hover:text-white focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none"
       >
         ×

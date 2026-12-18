@@ -2,6 +2,7 @@ import { OverlayLayer } from '@/engine/rendering'
 import { DEFAULT_GALAXY, GalacticGrid } from '@/features/galaxy'
 import { CreatedStarMarkers } from '@/features/creation'
 import { CATALOG, CatalogMarkers } from '@/features/objects'
+import { NearbyStarMarkers } from '@/features/nearby-stars'
 import { useAppStore } from '@/stores/useAppStore'
 import { useUiStore } from '@/stores/useUiStore'
 import { PointerSelection } from './PointerSelection'
@@ -22,6 +23,7 @@ export function SceneOverlays() {
         </group>
         <CatalogMarkers objects={CATALOG} />
         <CreatedStarMarkers />
+        <NearbyStarMarkers />
       </OverlayLayer>
     </>
   )

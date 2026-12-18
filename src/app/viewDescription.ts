@@ -1,6 +1,7 @@
 import type { CameraView } from '@/engine/camera'
 import { CATALOG, formatLightYears, SUN_POSITION } from '@/features/objects'
 import { objectName } from './objectInfo'
+import { locale, t } from '@/i18n'
 
 /** 1 đơn vị cảnh = 100 năm ánh sáng. */
 const LY_PER_UNIT = 100
@@ -24,21 +25,23 @@ function galaxySubject(view: Extract<CameraView, { scale: 'galaxy' }>): string |
 
 /** Tên gợi ý cho góc nhìn mới. */
 export function suggestViewName(view: CameraView): string {
-  if (view.scale === 'system') return `Quanh ${objectName(view.anchor) ?? view.anchor}`
-  if (dist(view.position, view.target) > OVERVIEW_UNITS) return 'Toàn cảnh thiên hà'
+  if (view.scale === 'system')
+    return `${t('Quanh', 'Around')} ${objectName(view.anchor) ?? view.anchor}`
+  if (dist(view.position, view.target) > OVERVIEW_UNITS)
+    return t('Toàn cảnh thiên hà', 'Galaxy overview')
   const subject = galaxySubject(view)
-  return subject ? `Quanh ${subject}` : 'Góc nhìn thiên hà'
+  return subject ? `${t('Quanh', 'Around')} ${subject}` : t('Góc nhìn thiên hà', 'Galaxy view')
 }
 
 /** Mô tả ngắn: nơi, kèm thời điểm (góc nhìn trong hệ phụ thuộc ngày). */
 export function describeView(view: CameraView, simTimeMs: number): string {
   if (view.scale === 'system') {
-    const day = new Date(simTimeMs).toLocaleDateString('vi-VN', { timeZone: 'UTC' })
+    const day = new Date(simTimeMs).toLocaleDateString(locale(), { timeZone: 'UTC' })
     const host =
       view.host && view.host !== 'sun'
-        ? `Hệ ${objectName(view.host) ?? 'sao tự tạo'}`
-        : 'Hệ Mặt Trời'
+        ? `${t('Hệ', 'System')} ${objectName(view.host) ?? t('sao tự tạo', 'custom star')}`
+        : t('Hệ Mặt Trời', 'Solar System')
     return `${host} · ${objectName(view.anchor) ?? view.anchor} · ${day}`
   }
-  return `Thiên hà · cách Mặt Trời ${formatLightYears(dist(view.position, SUN_POSITION) * LY_PER_UNIT)}`
+  return `${t('Thiên hà · cách Mặt Trời', 'Galaxy · from the Sun')} ${formatLightYears(dist(view.position, SUN_POSITION) * LY_PER_UNIT)}`
 }

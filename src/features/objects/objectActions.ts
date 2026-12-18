@@ -1,4 +1,5 @@
 import { getCameraRig } from '@/engine/camera'
+import { t } from '@/i18n'
 import { useAppStore } from '@/stores/useAppStore'
 import { useLibraryStore } from '@/stores/useLibraryStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
@@ -47,7 +48,9 @@ export function toggleBookmark(id: string, name = getCatalogObject(id)?.name) {
   useUiStore
     .getState()
     .notify(
-      wasBookmarked ? `Đã bỏ ${name} khỏi Yêu thích` : `Đã thêm ${name} vào Yêu thích`,
+      wasBookmarked
+        ? t(`Đã bỏ ${name} khỏi Yêu thích`, `Removed ${name} from Favorites`)
+        : t(`Đã thêm ${name} vào Yêu thích`, `Added ${name} to Favorites`),
       'bookmark',
     )
   useSelectionStore.getState().closeContextMenu()

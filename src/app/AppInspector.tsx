@@ -16,12 +16,16 @@ import { useAppStore } from '@/stores/useAppStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import type { CatalogObject } from '@/types/celestial'
 import { CreatedInspector } from './AppCreatedInspector'
+import { GaiaInspector } from './AppGaiaInspector'
+import { getGaiaStar } from '@/features/nearby-stars'
 import {
   CAMERA_DISTANCE_REFRESH_MS,
   useCameraDistanceLy,
   useInspectorChrome,
 } from './inspectorHooks'
 import { objectSubtitle } from './objectInfo'
+import { t } from '@/i18n'
+import { factLabel, factValue } from '@/i18n/data'
 
 /** Khoảng cách theo thời gian mô phỏng (thiên thể chuyển động) — làm mới định kỳ. */
 function useBodyDistances(id: string) {
@@ -42,6 +46,8 @@ export function AppInspector() {
   if (object) return <CatalogInspector key={selectedId} object={object} />
   const body = bodyById(selectedId)
   if (body) return <BodyInspector key={selectedId} body={body} />
+  const gaia = getGaiaStar(selectedId)
+  if (gaia) return <GaiaInspector key={selectedId} star={gaia} />
   return <CreatedInspector key={selectedId} id={selectedId} />
 }
 
@@ -53,20 +59,36 @@ function BodyInspector({ body }: { body: SystemBody }) {
   const rows: InspectorRow[] = [
     ...(body.kind === 'sun'
       ? []
-      : [{ label: 'Cách Mặt Trời', value: formatAu(sunAu), dataClass: positionClass }]),
+      : [
+          {
+            label: t('Cách Mặt Trời', 'From the Sun'),
+            value: formatAu(sunAu),
+            dataClass: positionClass,
+          },
+        ]),
     ...(body.id === 'earth'
       ? []
-      : [{ label: 'Cách Trái Đất', value: formatAu(earthAu), dataClass: positionClass }]),
+      : [
+          {
+            label: t('Cách Trái Đất', 'From Earth'),
+            value: formatAu(earthAu),
+            dataClass: positionClass,
+          },
+        ]),
     ...(body.planet
       ? []
       : [
           {
-            label: 'Chu kỳ tự quay',
-            value: `${formatDays(rotation)}${rotation < 0 ? ' (ngược)' : ''}`,
+            label: t('Chu kỳ tự quay', 'Rotation period'),
+            value: `${formatDays(rotation)}${rotation < 0 ? t(' (ngược)', ' (retrograde)') : ''}`,
             dataClass: 'observed' as const,
           },
         ]),
-    ...bodyFacts(body).map((f) => ({ label: f.label, value: f.value, dataClass: f.class })),
+    ...bodyFacts(body).map((f) => ({
+      label: factLabel(f.label),
+      value: factValue(f.value),
+      dataClass: f.class,
+    })),
   ]
   return (
     <InspectorPanel
@@ -86,26 +108,33 @@ function CatalogInspector({ object }: { object: CatalogObject }) {
 
   const rows: InspectorRow[] = [
     {
-      label: 'Cách Mặt Trời',
+      label: t('Cách Mặt Trời', 'From the Sun'),
       value: object.id === 'sun' ? '—' : formatLightYears(object.distanceFromSunLy),
       dataClass: object.id === 'sun' ? undefined : 'observed',
     },
     {
-      label: 'Cách tâm thiên hà',
+      label: t('Cách tâm thiên hà', 'From galactic centre'),
       value: formatLightYears(object.distanceFromCenterLy),
       dataClass: 'derived',
     },
-    { label: 'Cách camera', value: cameraLy === null ? '…' : formatLightYears(cameraLy) },
+    {
+      label: t('Cách camera', 'From camera'),
+      value: cameraLy === null ? '…' : formatLightYears(cameraLy),
+    },
     ...(object.galactic
       ? [
           {
-            label: 'Toạ độ thiên hà',
+            label: t('Toạ độ thiên hà', 'Galactic coordinates'),
             value: `l ${object.galactic.l.toFixed(2)}°, b ${object.galactic.b.toFixed(2)}°`,
             dataClass: 'observed' as const,
           },
         ]
       : []),
-    ...object.facts.map((f) => ({ label: f.label, value: f.value, dataClass: f.class })),
+    ...object.facts.map((f) => ({
+      label: factLabel(f.label),
+      value: factValue(f.value),
+      dataClass: f.class,
+    })),
   ]
 
   return (
@@ -117,7 +146,7 @@ function CatalogInspector({ object }: { object: CatalogObject }) {
       description={object.description}
       extraActions={
         object.id === 'sun' && !inSystem
-          ? [{ label: 'Vào Hệ Mặt Trời', onClick: enterSolarSystem }]
+          ? [{ label: t('Vào Hệ Mặt Trời', 'Enter the Solar System'), onClick: enterSolarSystem }]
           : undefined
       }
     />

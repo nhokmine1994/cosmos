@@ -43,6 +43,8 @@ export interface CatalogEntry {
   prominence: number
   description: string
   facts: CatalogFact[]
+  /** Bản tiếng Anh của tên / loại / mô tả (Phase 8). */
+  en?: { name?: string; type?: string; description?: string }
 }
 
 /** Bản ghi đã tính vị trí trong cảnh (đơn vị cảnh = 100 năm ánh sáng). */

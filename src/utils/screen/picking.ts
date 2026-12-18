@@ -18,13 +18,16 @@ export function pickCandidate(
   candidates: readonly ScreenCandidate[],
   x: number,
   y: number,
+  /** Bán kính tối thiểu (px), vd. 22 cho ngón tay. */
+  minRadius = 0,
 ): string | null {
   let best: ScreenCandidate | null = null
   let bestScore = Infinity
   for (const c of candidates) {
     const d = Math.hypot(c.x - x, c.y - y)
-    if (d > c.radius) continue
-    const score = d / c.radius
+    const radius = Math.max(c.radius, minRadius)
+    if (d > radius) continue
+    const score = d / radius
     if (
       score < bestScore - 0.1 ||
       (Math.abs(score - bestScore) <= 0.1 && best !== null && c.depth < best.depth)

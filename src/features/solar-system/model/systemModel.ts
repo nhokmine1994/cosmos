@@ -13,6 +13,7 @@ import type { BodyRotation, PlanetEntry } from '@/types/solarSystem'
 import { raDecToScene } from '../ephemeris/frames'
 import { exaggeratedPlanetRadius } from './sizeScale'
 import { BODIES, SOLAR_MODEL, type SystemBody, type SystemModel } from './solarSystem'
+import { t } from '@/i18n'
 
 /** Cực hoàng đạo Bắc (xích kinh / xích vĩ): trục quay mặc định của thiên thể tự tạo. */
 const ECLIPTIC_POLE = { ra: 270, dec: 66.5607 }
@@ -51,7 +52,7 @@ export function planetEntry(p: CreatedPlanet, host: CreatedStar | null): PlanetE
     id: p.id,
     name: p.name,
     aliases: [],
-    type: 'Hành tinh tự tạo',
+    type: t('Hành tinh tự tạo', 'Custom planet'),
     radiusKm,
     color: p.color,
     texture: `custom-${p.surface}`,

@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react'
+import { t } from '@/i18n'
 
 /** Ô nhập dùng trong Creation Studio (chỉ hiển thị, giá trị do nơi gọi giữ). */
 
@@ -87,8 +88,8 @@ export function ColorField({ label, value, onChange, presets }: ColorFieldProps)
         <button
           key={p.label}
           type="button"
-          title={`Lớp phổ ${p.label}`}
-          aria-label={`Màu lớp phổ ${p.label}`}
+          title={`${t('Lớp phổ', 'Spectral class')} ${p.label}`}
+          aria-label={`${t('Màu lớp phổ', 'Spectral class colour')} ${p.label}`}
           onClick={() => onChange(p.color)}
           className="h-5 w-5 rounded-full border border-white/20 text-[9px] font-semibold text-black/60 focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none"
           style={{ background: p.color }}

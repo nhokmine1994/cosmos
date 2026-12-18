@@ -3,6 +3,7 @@ import { useAppStore } from '@/stores/useAppStore'
 import { useSimStore } from '@/stores/useSimStore'
 import { useUiStore } from '@/stores/useUiStore'
 import { SIM_RANGE, simClock } from './simClock'
+import { t } from '@/i18n'
 
 /** dt tối đa mỗi frame (s): tab treo rồi chạy lại không làm thời gian nhảy vọt. */
 const MAX_DT = 0.25
@@ -22,7 +23,13 @@ export function SimClockDriver() {
       sim.setPlaying(false)
       useUiStore
         .getState()
-        .notify('Đã tới giới hạn dữ liệu quỹ đạo (1800–2050). Thời gian dừng lại.', 'sim-range')
+        .notify(
+          t(
+            'Đã tới giới hạn dữ liệu quỹ đạo (1800–2050). Thời gian dừng lại.',
+            'Reached the limit of the orbital data (1800–2050). Time has stopped.',
+          ),
+          'sim-range',
+        )
       return
     }
     simClock.ms = next

@@ -18,6 +18,7 @@ import {
 import { readStoredCreations } from '@/features/creation/model/parse'
 import { idbStorage } from '@/services/idbStorage'
 import type { CreatedObject, Vec3 } from '@/types/creation'
+import { t } from '@/i18n'
 
 /** Đặt sao theo tia từ camera: gốc + hướng (đơn vị cảnh) + khoảng cách (ly). */
 export interface StarPlacement {
@@ -85,14 +86,14 @@ export const useCreationStore = create<CreationState>()(
         const d = s.draft
         if (!d) return null
         const items = draftObjects(d)
-        const label = `${d.mode === 'create' ? 'Tạo' : 'Sửa'} ${d.object.name}`
+        const label = `${d.mode === 'create' ? t('Tạo', 'Create') : t('Sửa', 'Edit')} ${d.object.name}`
         set({ ...commit(s, upsert(s.objects, items), label), draft: null })
         return d.object.id
       },
       remove: (id) => {
         const s = get()
         const ids = cascadeIds(s.objects, id)
-        const label = `Xoá ${nameOf(s.objects, id)}`
+        const label = `${t('Xoá', 'Delete')} ${nameOf(s.objects, id)}`
         set(commit(s, removeIds(s.objects, ids), label))
         return ids
       },
@@ -100,12 +101,19 @@ export const useCreationStore = create<CreationState>()(
         const s = get()
         const copies = duplicateObject(s.objects, id)
         if (!copies) return null
-        set(commit(s, [...s.objects, ...copies], `Nhân bản ${nameOf(s.objects, id)}`))
+        set(
+          commit(
+            s,
+            [...s.objects, ...copies],
+            `${t('Nhân bản', 'Duplicate')} ${nameOf(s.objects, id)}`,
+          ),
+        )
         return copies[0]
       },
       clearAll: () => {
         const s = get()
-        if (s.objects.length) set(commit(s, [], 'Xoá tất cả đối tượng tự tạo'))
+        if (s.objects.length)
+          set(commit(s, [], t('Xoá tất cả đối tượng tự tạo', 'Delete all custom objects')))
       },
       replaceAll: (objects, label) => {
         const s = get()

@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { isAction } from '@/features/keybindings'
 import {
   cancelDraft,
   createdById,
@@ -34,8 +35,8 @@ export function useCreationShortcuts() {
         return
       }
       if (e.repeat || mod || e.altKey) return
-      if (e.code === 'KeyN') ui.togglePanel('create')
-      if (e.code === 'Delete') {
+      if (isAction(e, 'create')) ui.togglePanel('create')
+      if (isAction(e, 'delete')) {
         const id = useSelectionStore.getState().selectedId
         if (id && createdById(id) && !useCreationStore.getState().draft) requestDelete(id)
       }

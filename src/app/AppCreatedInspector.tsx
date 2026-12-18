@@ -15,25 +15,35 @@ import { useAppStore } from '@/stores/useAppStore'
 import { useCreationStore } from '@/stores/useCreationStore'
 import type { CreatedStar } from '@/types/creation'
 import { useCameraDistanceLy, useInspectorChrome } from './inspectorHooks'
+import { t } from '@/i18n'
 
 /** 1 đơn vị cảnh = 100 năm ánh sáng. */
 const LY_PER_UNIT = 100
 
-const DESCRIPTION =
-  'Đối tượng do bạn tạo trong Creation Studio. Mọi số liệu là mô phỏng (ước lượng theo định luật Kepler và quan hệ khối lượng – độ sáng), không phải quan sát thực.'
+const DESCRIPTION = t(
+  'Đối tượng do bạn tạo trong Creation Studio. Mọi số liệu là mô phỏng (ước lượng theo định luật Kepler và quan hệ khối lượng – độ sáng), không phải quan sát thực.',
+  "An object you created in Creation Studio. All figures are simulated (estimated from Kepler's laws and the mass–luminosity relation), not real observations.",
+)
 
 function starDistanceRows(star: CreatedStar, cameraLy: number | null): InspectorRow[] {
   const [x, y, z] = star.position
   const sunLy =
     Math.hypot(x - SUN_POSITION[0], y - SUN_POSITION[1], z - SUN_POSITION[2]) * LY_PER_UNIT
   return [
-    { label: 'Cách Mặt Trời', value: formatLightYears(sunLy), dataClass: 'simulated' },
     {
-      label: 'Cách tâm thiên hà',
+      label: t('Cách Mặt Trời', 'From the Sun'),
+      value: formatLightYears(sunLy),
+      dataClass: 'simulated',
+    },
+    {
+      label: t('Cách tâm thiên hà', 'From galactic centre'),
       value: formatLightYears(Math.hypot(x, y, z) * LY_PER_UNIT),
       dataClass: 'simulated',
     },
-    { label: 'Cách camera', value: cameraLy === null ? '…' : formatLightYears(cameraLy) },
+    {
+      label: t('Cách camera', 'From camera'),
+      value: cameraLy === null ? '…' : formatLightYears(cameraLy),
+    },
   ]
 }
 
@@ -56,17 +66,17 @@ export function CreatedInspector({ id }: { id: string }) {
   const owner = entity.object
   const actions: InspectorAction[] = [
     ...(star && host !== star.id
-      ? [{ label: 'Vào hệ', onClick: () => enterCreatedSystem(star.id) }]
+      ? [{ label: t('Vào hệ', 'Enter system'), onClick: () => enterCreatedSystem(star.id) }]
       : []),
     {
-      label: entity.kind === 'moon' ? `Sửa ${owner.name}` : 'Sửa',
+      label: entity.kind === 'moon' ? `${t('Sửa', 'Edit')} ${owner.name}` : t('Sửa', 'Edit'),
       onClick: () => openEdit(owner.id),
     },
     ...(entity.kind === 'moon'
       ? []
       : [
-          { label: 'Nhân bản', onClick: () => duplicateCreated(owner.id) },
-          { label: 'Xoá', onClick: () => requestDelete(owner.id), danger: true },
+          { label: t('Nhân bản', 'Duplicate'), onClick: () => duplicateCreated(owner.id) },
+          { label: t('Xoá', 'Delete'), onClick: () => requestDelete(owner.id), danger: true },
         ]),
   ]
   return (

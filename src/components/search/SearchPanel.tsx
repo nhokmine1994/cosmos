@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { SearchIcon } from '@/components/toolbar/icons'
+import { t } from '@/i18n'
 
 export interface SearchItem {
   id: string
@@ -64,7 +65,7 @@ export function SearchPanel({
   )
   return (
     <section
-      aria-label="Tìm kiếm thiên thể"
+      aria-label={t('Tìm kiếm thiên thể', 'Search objects')}
       className="cosmos-rise fixed top-4 left-1/2 z-40 w-[28rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-white/10 bg-black/75 text-sm text-white/85 shadow-[0_8px_32px_rgba(0,0,0,0.6)]"
     >
       <div className="flex items-center gap-2 border-b border-white/10 px-3">
@@ -83,8 +84,11 @@ export function SearchPanel({
           aria-expanded="true"
           aria-controls={listId}
           aria-activedescendant={flat[activeIndex] ? `${listId}-${activeIndex}` : undefined}
-          aria-label="Tìm theo tên hoặc loại"
-          placeholder="Tìm sao, tinh vân, lỗ đen… (vd. Sun, Orion, tinh vân)"
+          aria-label={t('Tìm theo tên hoặc loại', 'Search by name or type')}
+          placeholder={t(
+            'Tìm sao, tinh vân, lỗ đen… (vd. Sun, Orion, tinh vân)',
+            'Find stars, nebulae, black holes… (e.g. Sun, Orion, nebula)',
+          )}
           className="h-11 min-w-0 flex-1 bg-transparent text-white placeholder:text-white/35 focus:outline-none"
         />
         <kbd className="text-xs text-white/35">ESC</kbd>

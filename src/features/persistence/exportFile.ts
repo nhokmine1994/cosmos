@@ -10,6 +10,7 @@ import {
   type ExportFile,
   type ParseResult,
 } from './snapshot'
+import { t } from '@/i18n'
 
 /** Gom cài đặt, thư viện, đối tượng tự tạo và phiên hiện tại thành file xuất. */
 export function buildExport(): ExportFile | null {
@@ -48,7 +49,8 @@ export function downloadExport(data: ExportFile) {
 
 /** Đọc + kiểm tra file người dùng chọn. */
 export async function readImportFile(file: File): Promise<ParseResult<ExportFile>> {
-  if (file.size > IMPORT_MAX_BYTES) return { ok: false, error: 'File quá lớn.' }
+  if (file.size > IMPORT_MAX_BYTES)
+    return { ok: false, error: t('File quá lớn.', 'File too large.') }
   return parseExport(await file.text(), DEFAULT_SETTINGS)
 }
 
@@ -62,7 +64,7 @@ export function applyImport(data: ExportFile) {
   if (data.creations) {
     const creation = useCreationStore.getState()
     creation.setDraft(null)
-    creation.replaceAll(data.creations, 'Nhập file')
+    creation.replaceAll(data.creations, t('Nhập file', 'Import file'))
   }
   applySession(data.session)
 }

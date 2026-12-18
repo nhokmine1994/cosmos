@@ -12,6 +12,7 @@ import {
   starMass,
   type GeneratedMoon,
 } from './model/physics'
+import { t } from '@/i18n'
 
 /** Mã vệ tinh sinh tự động: `<id hành tinh>-m<k>`. */
 const MOON_ID = /^(.+)-m(\d+)$/
@@ -42,16 +43,17 @@ export function createdEntity(
 export const isCreatedId = (id: string) => createdEntity(id) !== undefined
 
 const hostLabel = (e: { object: CreatedPlanet; host: CreatedStar | null }) =>
-  e.host?.name ?? (e.object.hostId === 'sun' ? 'Mặt Trời' : '—')
+  e.host?.name ?? (e.object.hostId === 'sun' ? t('Mặt Trời', 'Sun') : '—')
 
 export function createdName(e: CreatedEntity): string {
   return e.kind === 'moon' ? e.moon.name : e.object.name
 }
 
 export function createdSubtitle(e: CreatedEntity): string {
-  if (e.kind === 'star') return 'Ngôi sao tự tạo'
-  if (e.kind === 'moon') return `Vệ tinh tự tạo · quanh ${e.object.name}`
-  return `Hành tinh tự tạo · ${SURFACE_LABEL[e.object.surface]} · quanh ${hostLabel(e)}`
+  if (e.kind === 'star') return t('Ngôi sao tự tạo', 'Custom star')
+  if (e.kind === 'moon')
+    return `${t('Vệ tinh tự tạo · quanh', 'Custom moon · around')} ${e.object.name}`
+  return `${t('Hành tinh tự tạo', 'Custom planet')} · ${SURFACE_LABEL[e.object.surface]} · ${t('quanh', 'around')} ${hostLabel(e)}`
 }
 
 export interface CreatedRow {
@@ -67,36 +69,49 @@ export function createdRows(e: CreatedEntity, objects: readonly CreatedObject[])
     const s = e.object
     const planets = objects.filter((o) => isPlanet(o) && o.hostId === s.id).length
     return [
-      { label: 'Bán kính', value: `${n(s.radiusSolar, 2)} R☉` },
-      { label: 'Độ sáng', value: `${n(s.luminosity, s.luminosity < 10 ? 2 : 0)} L☉` },
-      { label: 'Khối lượng', value: `${n(starMass(s.luminosity), 2)} M☉` },
-      { label: 'Vùng ở được', value: `≈ ${formatAu(habitableZoneAu(s.luminosity))}` },
-      { label: 'Hành tinh', value: String(planets) },
+      { label: t('Bán kính', 'Radius'), value: `${n(s.radiusSolar, 2)} R☉` },
+      {
+        label: t('Độ sáng', 'Luminosity'),
+        value: `${n(s.luminosity, s.luminosity < 10 ? 2 : 0)} L☉`,
+      },
+      { label: t('Khối lượng', 'Mass'), value: `${n(starMass(s.luminosity), 2)} M☉` },
+      {
+        label: t('Vùng ở được', 'Habitable zone'),
+        value: `≈ ${formatAu(habitableZoneAu(s.luminosity))}`,
+      },
+      { label: t('Hành tinh', 'Planets'), value: String(planets) },
     ]
   }
   if (e.kind === 'moon') {
     const periodDays = 360 / e.moon.ratePerDay
     return [
-      { label: 'Bán kính', value: `${n(e.moon.radiusKm, 0)} km` },
-      { label: 'Cách hành tinh', value: `${n(e.moon.aKm, 0)} km` },
-      { label: 'Chu kỳ quỹ đạo', value: formatDays(periodDays) },
+      { label: t('Bán kính', 'Radius'), value: `${n(e.moon.radiusKm, 0)} km` },
+      { label: t('Cách hành tinh', 'From planet'), value: `${n(e.moon.aKm, 0)} km` },
+      { label: t('Chu kỳ quỹ đạo', 'Orbital period'), value: formatDays(periodDays) },
     ]
   }
   const p = e.object
   const period = orbitalPeriodDays(p.orbit.aAu, hostMass(e.host))
   return [
-    { label: 'Sao chủ', value: hostLabel(e) },
-    { label: 'Bán kính', value: `${n(p.radiusEarth, 2)} R⊕` },
-    { label: 'Khối lượng ước', value: `${n(planetMassEarth(p.radiusEarth), 2)} M⊕` },
-    { label: 'Bán trục lớn', value: formatAu(p.orbit.aAu) },
-    { label: 'Tâm sai', value: n(p.orbit.e, 2) },
-    { label: 'Độ nghiêng', value: `${n(p.orbit.iDeg, 1)}°` },
-    { label: 'Chu kỳ quỹ đạo', value: formatDays(period) },
-    { label: 'Ngày dài', value: formatDays(p.dayHours / 24) },
+    { label: t('Sao chủ', 'Host star'), value: hostLabel(e) },
+    { label: t('Bán kính', 'Radius'), value: `${n(p.radiusEarth, 2)} R⊕` },
     {
-      label: 'Đặc điểm',
+      label: t('Khối lượng ước', 'Estimated mass'),
+      value: `${n(planetMassEarth(p.radiusEarth), 2)} M⊕`,
+    },
+    { label: t('Bán trục lớn', 'Semi-major axis'), value: formatAu(p.orbit.aAu) },
+    { label: t('Tâm sai', 'Eccentricity'), value: n(p.orbit.e, 2) },
+    { label: t('Độ nghiêng', 'Inclination'), value: `${n(p.orbit.iDeg, 1)}°` },
+    { label: t('Chu kỳ quỹ đạo', 'Orbital period'), value: formatDays(period) },
+    { label: t('Ngày dài', 'Day length'), value: formatDays(p.dayHours / 24) },
+    {
+      label: t('Đặc điểm', 'Features'),
       value:
-        [p.atmosphere && 'khí quyển', p.rings && 'vành đai', p.moons > 0 && `${p.moons} vệ tinh`]
+        [
+          p.atmosphere && t('khí quyển', 'atmosphere'),
+          p.rings && t('vành đai', 'rings'),
+          p.moons > 0 && `${p.moons} ${t('vệ tinh', 'moons')}`,
+        ]
           .filter(Boolean)
           .join(', ') || '—',
     },

@@ -40,9 +40,10 @@ import { useSelectionStore } from '@/stores/useSelectionStore'
 import { useUiStore } from '@/stores/useUiStore'
 import type { CreatedObject, CreatedPlanet, CreatedStar } from '@/types/creation'
 import { focusAny } from './navigation'
+import { locale, t } from '@/i18n'
 
 const fmt = (v: number, digits = 2) =>
-  v.toLocaleString('vi-VN', { maximumFractionDigits: digits, minimumFractionDigits: 0 })
+  v.toLocaleString(locale(), { maximumFractionDigits: digits, minimumFractionDigits: 0 })
 
 function planetRow(p: CreatedPlanet): StudioRow {
   return {
@@ -56,18 +57,18 @@ function planetRow(p: CreatedPlanet): StudioRow {
 function groupsOf(objects: readonly CreatedObject[]): StudioGroup[] {
   const sun: StudioGroup = {
     hostId: 'sun',
-    title: 'Quanh Mặt Trời',
+    title: t('Quanh Mặt Trời', 'Around the Sun'),
     star: null,
     planets: planetsOf(objects, 'sun').map(planetRow),
     canAddPlanet: !hostIsFull(objects, 'sun'),
   }
   const stars = objects.filter(isStar).map((s): StudioGroup => ({
     hostId: s.id,
-    title: `Hệ ${s.name}`,
+    title: `${t('Hệ', 'System')} ${s.name}`,
     star: {
       id: s.id,
       name: s.name,
-      detail: `Ngôi sao · ${fmt(s.radiusSolar)} R☉ · ${fmt(s.luminosity, 3)} L☉`,
+      detail: `${t('Ngôi sao', 'Star')} · ${fmt(s.radiusSolar)} R☉ · ${fmt(s.luminosity, 3)} L☉`,
       color: s.color,
     },
     planets: planetsOf(objects, s.id).map(planetRow),
@@ -93,8 +94,8 @@ export function AppCreationStudio() {
         className={ICON_BUTTON}
         onClick={undoCreation}
         disabled={!canUndo || !!draft}
-        title="Hoàn tác (Ctrl+Z)"
-        aria-label="Hoàn tác"
+        title={t('Hoàn tác (Ctrl+Z)', 'Undo (Ctrl+Z)')}
+        aria-label={t('Hoàn tác', 'Undo')}
       >
         ↶
       </button>
@@ -103,8 +104,8 @@ export function AppCreationStudio() {
         className={ICON_BUTTON}
         onClick={redoCreation}
         disabled={!canRedo || !!draft}
-        title="Làm lại (Ctrl+Shift+Z)"
-        aria-label="Làm lại"
+        title={t('Làm lại (Ctrl+Shift+Z)', 'Redo (Ctrl+Shift+Z)')}
+        aria-label={t('Làm lại', 'Redo')}
       >
         ↷
       </button>
@@ -142,10 +143,10 @@ function title(draft: CreationDraft | null): string {
   if (!draft) return 'Creation Studio'
   const what = isStar(draft.object)
     ? draft.mode === 'create' && draft.planetCount > 0
-      ? 'hệ sao'
-      : 'ngôi sao'
-    : 'hành tinh'
-  return `${draft.mode === 'create' ? 'Tạo' : 'Sửa'} ${what}`
+      ? t('hệ sao', 'system')
+      : t('ngôi sao', 'star')
+    : t('hành tinh', 'planet')
+  return `${draft.mode === 'create' ? t('Tạo', 'Create') : t('Sửa', 'Edit')} ${what}`
 }
 
 function DraftEditor({
@@ -170,10 +171,13 @@ function DraftEditor({
     const movedHost = !original || (isPlanet(original) && original.hostId !== o.hostId)
     const error =
       (movedHost && hostIsFull(objects, o.hostId)
-        ? `Sao chủ đã đủ ${MAX_PLANETS_PER_HOST} hành tinh tự tạo.`
+        ? t(
+            `Sao chủ đã đủ ${MAX_PLANETS_PER_HOST} hành tinh tự tạo.`,
+            `The host star already has ${MAX_PLANETS_PER_HOST} custom planets.`,
+          )
         : null) ?? planetOrbitError(o, host)
     const hosts = [
-      { id: 'sun', label: 'Mặt Trời' },
+      { id: 'sun', label: t('Mặt Trời', 'Sun') },
       ...objects.filter(isStar).map((s) => ({ id: s.id, label: s.name })),
     ]
     return (
@@ -209,8 +213,14 @@ function DraftEditor({
       planetCount={draft.mode === 'create' ? draft.planetCount : null}
       planetsLabel={
         planetCount === 0
-          ? 'Chưa có hành tinh. Thêm từ danh sách Studio (+ hành tinh).'
-          : `${planetCount} hành tinh — sửa từng hành tinh trong danh sách Studio.`
+          ? t(
+              'Chưa có hành tinh. Thêm từ danh sách Studio (+ hành tinh).',
+              'No planets yet. Add them from the Studio list (+ planet).',
+            )
+          : t(
+              `${planetCount} hành tinh — sửa từng hành tinh trong danh sách Studio.`,
+              `${planetCount} planets — edit each one in the Studio list.`,
+            )
       }
       onChange={(patch) => patchDraftObject(patch)}
       onDistanceChange={(distanceLy) =>

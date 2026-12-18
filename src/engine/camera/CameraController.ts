@@ -1,3 +1,4 @@
+import { mapCameraKey } from '@/features/keybindings'
 import type { RootState } from '@react-three/fiber'
 import { PerspectiveCamera, Vector3, type Camera } from 'three'
 import { useAppStore } from '@/stores/useAppStore'
@@ -11,7 +12,7 @@ import { CINEMATIC_STOPS } from './cinematicTour'
 import { FreeCameraModel, type ViewInfo } from './FreeCameraModel'
 import { InputController, type FrameInput } from './InputController'
 import { OrbitCameraModel, SIDE_PHI, TOP_PHI, type OrbitLimits } from './OrbitCameraModel'
-import { emitPointerClick, emitPointerHover } from './pointerBus'
+import { emitPointerClick, emitPointerHover, emitPointerMultiTap } from './pointerBus'
 import type { CameraRigApi, CameraView } from './rigApi'
 import {
   getSystemDirectory,
@@ -21,6 +22,7 @@ import {
   systemViewpoint,
   UNITS_PER_AU,
 } from './systemScale'
+import { t } from '@/i18n'
 
 /** dt tối đa mỗi frame: tab bị treo/giật không làm camera nhảy xa. */
 const MAX_DT = 0.1
@@ -186,6 +188,8 @@ export class CameraController {
     })
     this.input.onClick = emitPointerClick
     this.input.onHover = emitPointerHover
+    this.input.onMultiTap = emitPointerMultiTap
+    this.input.mapKey = mapCameraKey
   }
 
   api(): CameraRigApi {
@@ -669,7 +673,10 @@ export class CameraController {
           useUiStore
             .getState()
             .notify(
-              'Trong hệ sao không hỗ trợ chế độ bay tự do (Free); dùng Orbit, Follow, Top hoặc Side.',
+              t(
+                'Trong hệ sao không hỗ trợ chế độ bay tự do (Free); dùng Orbit, Follow, Top hoặc Side.',
+                'Free flight is not available inside a star system; use Orbit, Follow, Top or Side.',
+              ),
               'free',
             )
           this.freeNoticeShown = true

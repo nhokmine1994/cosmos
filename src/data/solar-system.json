@@ -13,6 +13,9 @@
       "poleDec": 63.87,
       "w0": 84.176,
       "wPerDay": 14.1844
+    },
+    "en": {
+      "name": "Sun"
     }
   },
   "planets": [
@@ -65,6 +68,11 @@
           "varpi": 0.16047689,
           "node": -0.12534081
         }
+      },
+      "en": {
+        "name": "Mercury",
+        "type": "Rocky planet",
+        "description": "The smallest planet and the closest to the Sun. One solar day (176 Earth days) lasts twice its year (88 days)."
       }
     },
     {
@@ -116,6 +124,11 @@
           "varpi": 0.00268329,
           "node": -0.27769418
         }
+      },
+      "en": {
+        "name": "Venus",
+        "type": "Rocky planet",
+        "description": "A dense CO₂ atmosphere drives the strongest greenhouse effect in the Solar System (≈ 465 °C at the surface). It spins backwards, very slowly."
       }
     },
     {
@@ -168,6 +181,11 @@
           "varpi": 0.32327364,
           "node": 0.0
         }
+      },
+      "en": {
+        "name": "Earth",
+        "type": "Rocky planet",
+        "description": "The only planet known to host life. 71% of the surface is ocean; the 23.4° axial tilt creates the seasons."
       }
     },
     {
@@ -219,6 +237,11 @@
           "varpi": 0.44441088,
           "node": -0.29257343
         }
+      },
+      "en": {
+        "name": "Mars",
+        "type": "Rocky planet",
+        "description": "The red planet, coloured by iron-oxide dust. Home to Olympus Mons, the tallest volcano in the Solar System, and two small moons, Phobos and Deimos."
       }
     },
     {
@@ -270,6 +293,11 @@
           "varpi": 0.21252668,
           "node": 0.20469106
         }
+      },
+      "en": {
+        "name": "Jupiter",
+        "type": "Gas giant",
+        "description": "The largest planet, 2.5 times as massive as all the other planets combined. The Great Red Spot is a storm that has lasted for centuries."
       }
     },
     {
@@ -325,6 +353,11 @@
           "varpi": -0.41897216,
           "node": -0.28867794
         }
+      },
+      "en": {
+        "name": "Saturn",
+        "type": "Gas giant",
+        "description": "Famous for icy rings more than 270,000 km wide yet only tens of metres to 1 km thick. Its mean density is lower than water."
       }
     },
     {
@@ -376,6 +409,11 @@
           "varpi": 0.40805281,
           "node": 0.04240589
         }
+      },
+      "en": {
+        "name": "Uranus",
+        "type": "Ice giant",
+        "description": "Its axis is tilted almost 98°, so it \"rolls\" around the Sun; each pole gets 42 years of day then 42 years of night."
       }
     },
     {
@@ -427,6 +465,11 @@
           "varpi": -0.32241464,
           "node": -0.00508664
         }
+      },
+      "en": {
+        "name": "Neptune",
+        "type": "Ice giant",
+        "description": "The outermost planet, found in 1846 by calculation before it was observed. It has the fastest winds in the Solar System, up to 2,100 km/h."
       }
     }
   ],
@@ -451,7 +494,11 @@
         "varpiRatePerDay": 0.1114041,
         "phaseClass": "derived"
       },
-      "description": "Vệ tinh tự nhiên duy nhất của Trái Đất, luôn quay một mặt về phía Trái Đất."
+      "description": "Vệ tinh tự nhiên duy nhất của Trái Đất, luôn quay một mặt về phía Trái Đất.",
+      "en": {
+        "name": "Moon",
+        "description": "Earth's only natural satellite, always showing the same face to Earth."
+      }
     },
     {
       "id": "io",
@@ -473,7 +520,11 @@
         "varpiRatePerDay": 0.0,
         "phaseClass": "simulated"
       },
-      "description": "Thiên thể có núi lửa hoạt động mạnh nhất Hệ Mặt Trời."
+      "description": "Thiên thể có núi lửa hoạt động mạnh nhất Hệ Mặt Trời.",
+      "en": {
+        "name": "Io",
+        "description": "The most volcanically active body in the Solar System."
+      }
     },
     {
       "id": "europa",
@@ -495,7 +546,11 @@
         "varpiRatePerDay": 0.0,
         "phaseClass": "simulated"
       },
-      "description": "Lớp vỏ băng che một đại dương nước mặn — nơi đáng tìm sự sống."
+      "description": "Lớp vỏ băng che một đại dương nước mặn — nơi đáng tìm sự sống.",
+      "en": {
+        "name": "Europa",
+        "description": "An icy crust over a salty ocean — a prime place to look for life."
+      }
     },
     {
       "id": "ganymede",
@@ -517,7 +572,11 @@
         "varpiRatePerDay": 0.0,
         "phaseClass": "simulated"
       },
-      "description": "Vệ tinh lớn nhất Hệ Mặt Trời, lớn hơn cả Sao Thuỷ."
+      "description": "Vệ tinh lớn nhất Hệ Mặt Trời, lớn hơn cả Sao Thuỷ.",
+      "en": {
+        "name": "Ganymede",
+        "description": "The largest moon in the Solar System, bigger than Mercury."
+      }
     },
     {
       "id": "callisto",
@@ -539,7 +598,11 @@
         "varpiRatePerDay": 0.0,
         "phaseClass": "simulated"
       },
-      "description": "Bề mặt cổ xưa dày đặc hố va chạm."
+      "description": "Bề mặt cổ xưa dày đặc hố va chạm.",
+      "en": {
+        "name": "Callisto",
+        "description": "An ancient surface packed with impact craters."
+      }
     },
     {
       "id": "titan",
@@ -561,7 +624,11 @@
         "varpiRatePerDay": 0.0,
         "phaseClass": "simulated"
       },
-      "description": "Có khí quyển dày và hồ methane lỏng."
+      "description": "Có khí quyển dày và hồ methane lỏng.",
+      "en": {
+        "name": "Titan",
+        "description": "A thick atmosphere and lakes of liquid methane."
+      }
     },
     {
       "id": "titania",
@@ -583,7 +650,11 @@
         "varpiRatePerDay": 0.0,
         "phaseClass": "simulated"
       },
-      "description": "Vệ tinh lớn nhất của Sao Thiên Vương."
+      "description": "Vệ tinh lớn nhất của Sao Thiên Vương.",
+      "en": {
+        "name": "Titania",
+        "description": "The largest moon of Uranus."
+      }
     },
     {
       "id": "oberon",
@@ -605,7 +676,11 @@
         "varpiRatePerDay": 0.0,
         "phaseClass": "simulated"
       },
-      "description": "Vệ tinh xa nhất trong năm vệ tinh lớn của Sao Thiên Vương."
+      "description": "Vệ tinh xa nhất trong năm vệ tinh lớn của Sao Thiên Vương.",
+      "en": {
+        "name": "Oberon",
+        "description": "The outermost of the five large moons of Uranus."
+      }
     },
     {
       "id": "triton",
@@ -627,7 +702,11 @@
         "varpiRatePerDay": 0.0,
         "phaseClass": "simulated"
       },
-      "description": "Quay ngược chiều tự quay của Sao Hải Vương — có lẽ là thiên thể bị bắt giữ từ vành đai Kuiper."
+      "description": "Quay ngược chiều tự quay của Sao Hải Vương — có lẽ là thiên thể bị bắt giữ từ vành đai Kuiper.",
+      "en": {
+        "name": "Triton",
+        "description": "Orbits against Neptune's spin — probably a captured Kuiper Belt object."
+      }
     }
   ]
 }

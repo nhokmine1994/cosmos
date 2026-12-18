@@ -1,13 +1,20 @@
 import type { CatalogFact, DataClass } from '@/types/celestial'
 import { BODIES, BODY_INDEX, bodyPositionAt, type SystemBody } from './solarSystem'
+import { locale, t } from '@/i18n'
 
 /** Ngày trong một năm Julius. */
 const DAYS_PER_YEAR = 365.25
 
 export const BODY_KIND_LABEL: Record<SystemBody['kind'], string> = {
-  sun: 'Sao',
-  planet: 'Hành tinh',
-  moon: 'Vệ tinh',
+  get sun() {
+    return t('Sao', 'Star')
+  },
+  get planet() {
+    return t('Hành tinh', 'Planet')
+  },
+  get moon() {
+    return t('Vệ tinh', 'Moon')
+  },
 }
 
 /** Từ khoá loại để tìm theo loại ("hành tinh", "moon"…). */
@@ -36,8 +43,9 @@ export function bodyProminence(b: SystemBody): number {
 /** Dòng phụ: loại + mô tả loại / hành tinh mẹ. */
 export function bodySubtitle(b: SystemBody): string {
   if (b.kind === 'planet') return `${BODY_KIND_LABEL.planet} · ${b.planet!.type}`
-  if (b.kind === 'moon') return `${BODY_KIND_LABEL.moon} · quay quanh ${BODIES[b.parentIndex].name}`
-  return 'Sao · Sao lùn vàng G2V'
+  if (b.kind === 'moon')
+    return `${BODY_KIND_LABEL.moon} · ${t('quay quanh', 'orbiting')} ${BODIES[b.parentIndex].name}`
+  return t('Sao · Sao lùn vàng G2V', 'Star · G2V yellow dwarf')
 }
 
 /** Chu kỳ quỹ đạo (ngày): hành tinh theo định luật Kepler III (a³ = P² năm), vệ tinh theo tốc độ trung bình. */
@@ -72,12 +80,12 @@ export function bodyDistances(id: string, ms: number): BodyDistances {
 export function bodyFacts(b: SystemBody): CatalogFact[] {
   const radiusKm = b.radiusAu * 149_597_870.7
   const facts: CatalogFact[] = [
-    { label: 'Bán kính', value: `${formatNumber(radiusKm, 0)} km`, class: 'observed' },
+    { label: t('Bán kính', 'Radius'), value: `${formatNumber(radiusKm, 0)} km`, class: 'observed' },
   ]
   const period = orbitalPeriodDays(b)
   if (period !== null) {
     facts.push({
-      label: 'Chu kỳ quỹ đạo',
+      label: t('Chu kỳ quỹ đạo', 'Orbital period'),
       value: formatDays(period),
       class: (b.kind === 'planet' ? 'derived' : 'observed') as DataClass,
     })
@@ -86,15 +94,18 @@ export function bodyFacts(b: SystemBody): CatalogFact[] {
 }
 
 export function formatNumber(v: number, digits: number): string {
-  return v.toLocaleString('vi-VN', { maximumFractionDigits: digits, minimumFractionDigits: digits })
+  return v.toLocaleString(locale(), {
+    maximumFractionDigits: digits,
+    minimumFractionDigits: digits,
+  })
 }
 
 /** Khoảng thời gian: < 2 ngày → giờ, < 2 năm → ngày, còn lại → năm. */
 export function formatDays(days: number): string {
   const d = Math.abs(days)
-  if (d < 2) return `${formatNumber(d * 24, 1)} giờ`
-  if (d < 2 * DAYS_PER_YEAR) return `${formatNumber(d, d < 20 ? 2 : 1)} ngày`
-  return `${formatNumber(d / DAYS_PER_YEAR, 2)} năm`
+  if (d < 2) return `${formatNumber(d * 24, 1)} ${t('giờ', 'h')}`
+  if (d < 2 * DAYS_PER_YEAR) return `${formatNumber(d, d < 20 ? 2 : 1)} ${t('ngày', 'days')}`
+  return `${formatNumber(d / DAYS_PER_YEAR, 2)} ${t('năm', 'years')}`
 }
 
 /** Khoảng cách AU; dưới 0,01 AU kèm km (vd. Mặt Trăng). */

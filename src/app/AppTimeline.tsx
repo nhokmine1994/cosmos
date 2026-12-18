@@ -1,24 +1,34 @@
 import { useEffect, useState } from 'react'
 import { TimelineBar } from '@/components/timeline/TimelineBar'
+import { useLayout } from '@/hooks/useLayout'
 import { RATE_PRESETS, SIM_RANGE, simClock, stepRate } from '@/engine/time'
 import { useAppStore } from '@/stores/useAppStore'
 import { useSimStore } from '@/stores/useSimStore'
 import { rateLabel } from './rateLabel'
+import { locale, t } from '@/i18n'
 
 /** Chu kỳ cập nhật chữ ngày giờ (ms). */
 const DISPLAY_REFRESH_MS = 200
 
-const DATE_FMT = new Intl.DateTimeFormat('vi-VN', {
-  timeZone: 'UTC',
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-})
-const TIME_FMT = new Intl.DateTimeFormat('vi-VN', {
-  timeZone: 'UTC',
-  hour: '2-digit',
-  minute: '2-digit',
-})
+/** Định dạng ngày/giờ theo ngôn ngữ (tạo lại khi đổi ngôn ngữ). */
+const formatters = new Map<string, { date: Intl.DateTimeFormat; time: Intl.DateTimeFormat }>()
+function fmt() {
+  const loc = locale()
+  let f = formatters.get(loc)
+  if (!f) {
+    f = {
+      date: new Intl.DateTimeFormat(loc, {
+        timeZone: 'UTC',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      }),
+      time: new Intl.DateTimeFormat(loc, { timeZone: 'UTC', hour: '2-digit', minute: '2-digit' }),
+    }
+    formatters.set(loc, f)
+  }
+  return f
+}
 const isoDate = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 
 /** Đọc thời gian mô phỏng định kỳ (không re-render mỗi frame). */
@@ -39,6 +49,7 @@ function useSimTime() {
 
 /** Ghép thanh thời gian với đồng hồ mô phỏng và cài đặt. */
 export function AppTimeline() {
+  const compact = useLayout() !== 'desktop'
   const ms = useSimTime()
   const playing = useSimStore((s) => s.playing)
   const togglePlaying = useSimStore((s) => s.togglePlaying)
@@ -60,17 +71,18 @@ export function AppTimeline() {
 
   return (
     <TimelineBar
-      dateText={`${DATE_FMT.format(ms)} · ${TIME_FMT.format(ms)} UTC`}
+      compact={compact}
+      dateText={`${fmt().date.format(ms)} · ${fmt().time.format(ms)} UTC`}
       dateValue={isoDate(ms)}
       minDate={isoDate(SIM_RANGE.min)}
       maxDate={isoDate(SIM_RANGE.max)}
       playing={playing}
-      rateLabel={playing ? rateLabel(rate) : `Tạm dừng · ${rateLabel(rate)}`}
+      rateLabel={playing ? rateLabel(rate) : `${t('Tạm dừng', 'Paused')} · ${rateLabel(rate)}`}
       presets={[
-        preset('realtime', 'Mặc định', RATE_PRESETS.realtime),
-        preset('day', '1 ngày/s', RATE_PRESETS.dayPerSecond),
-        preset('month', '1 tháng/s', RATE_PRESETS.monthPerSecond),
-        preset('year', '1 năm/s', RATE_PRESETS.yearPerSecond),
+        preset('realtime', t('Mặc định', 'Default'), RATE_PRESETS.realtime),
+        preset('day', t('1 ngày/s', '1 day/s'), RATE_PRESETS.dayPerSecond),
+        preset('month', t('1 tháng/s', '1 month/s'), RATE_PRESETS.monthPerSecond),
+        preset('year', t('1 năm/s', '1 year/s'), RATE_PRESETS.yearPerSecond),
       ]}
       canSlower={stepRate(rate, -1) !== null}
       canFaster={stepRate(rate, 1) !== null}

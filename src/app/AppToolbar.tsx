@@ -11,6 +11,7 @@ import {
   LayersIcon,
   SavedIcon,
   SearchIcon,
+  SandboxIcon,
   SettingsIcon,
 } from '@/components/toolbar/icons'
 import { ToolbarButton } from '@/components/toolbar/ToolbarButton'
@@ -19,6 +20,8 @@ import { useDisplayActions } from '@/hooks/useDisplayActions'
 import { useFullscreenState } from '@/hooks/useFullscreenState'
 import { useCinematicStore } from '@/stores/useCinematicStore'
 import { useUiStore } from '@/stores/useUiStore'
+import { t } from '@/i18n'
+import { useKeyLabel } from '@/hooks/useKeyLabel'
 
 /** Thời gian bay về toàn cảnh (giây). */
 const OVERVIEW_FLIGHT_SECONDS = 2.2
@@ -32,75 +35,93 @@ export function AppToolbar() {
   const toggleCinematic = useCinematicStore((s) => s.toggle)
   const fullscreen = useFullscreenState()
   const { toggleFullscreen } = useDisplayActions()
+  const k = useKeyLabel()
 
   return (
     <FloatingToolbar>
       <ToolbarButton
         icon={<ExploreIcon />}
-        label="Về toàn cảnh thiên hà"
+        label={t('Về toàn cảnh thiên hà', 'Back to galaxy overview')}
         onClick={() => getCameraRig()?.flyTo(OVERVIEW_POSE, OVERVIEW_FLIGHT_SECONDS)}
       />
       <ToolbarButton
         icon={<CinematicIcon />}
-        label="Cinematic Mode (hành trình tự động)"
-        shortcut="V"
+        label={t('Cinematic Mode (hành trình tự động)', 'Cinematic Mode (automatic tour)')}
+        shortcut={k('cinematic')}
         pressed={cinematic}
         onClick={toggleCinematic}
       />
       <ToolbarButton
         icon={<SearchIcon />}
-        label="Tìm kiếm"
-        shortcut="/"
+        label={t('Tìm kiếm', 'Search')}
+        shortcut={k('search')}
         pressed={openPanel === 'search'}
         onClick={() => togglePanel('search')}
       />
       <ToolbarButton
         icon={<LayersIcon />}
-        label="Lớp hiển thị"
+        label={t('Lớp hiển thị', 'Layers')}
         pressed={openPanel === 'layers'}
         onClick={() => togglePanel('layers')}
       />
       <ToolbarButton
         icon={<EffectsIcon />}
-        label="Hiệu ứng hình ảnh"
+        label={t('Hiệu ứng hình ảnh', 'Visual effects')}
         pressed={openPanel === 'effects'}
         onClick={() => togglePanel('effects')}
       />
       <ToolbarButton
         icon={<SavedIcon />}
-        label="Đã lưu (góc nhìn, yêu thích, xuất/nhập)"
-        shortcut="B"
+        label={t(
+          'Đã lưu (góc nhìn, yêu thích, xuất/nhập)',
+          'Saved (views, favorites, export/import)',
+        )}
+        shortcut={k('library')}
         pressed={openPanel === 'library'}
         onClick={() => togglePanel('library')}
       />
       <ToolbarButton
         icon={<CreateIcon />}
-        label="Creation Studio (tạo hành tinh, ngôi sao, hệ sao)"
-        shortcut="N"
+        label={t(
+          'Creation Studio (tạo hành tinh, ngôi sao, hệ sao)',
+          'Creation Studio (create planets, stars, systems)',
+        )}
+        shortcut={k('create')}
         pressed={openPanel === 'create'}
         onClick={() => togglePanel('create')}
       />
       <ToolbarButton
+        icon={<SandboxIcon />}
+        label={t('Hộp cát trọng lực (n-body)', 'Gravity sandbox (n-body)')}
+        shortcut={k('sandbox')}
+        pressed={openPanel === 'sandbox'}
+        onClick={() => togglePanel('sandbox')}
+      />
+      <ToolbarButton
         icon={<SettingsIcon />}
-        label="Cài đặt"
+        label={t('Cài đặt', 'Settings')}
         pressed={openPanel === 'settings'}
         onClick={() => togglePanel('settings')}
       />
       <ToolbarButton
         icon={<InfoIcon />}
-        label="Giới thiệu & nguồn ảnh"
+        label={t('Giới thiệu & nguồn ảnh', 'About & image credits')}
         pressed={openPanel === 'about'}
         onClick={() => togglePanel('about')}
       />
       <ToolbarButton
         icon={fullscreen ? <ExitFullscreenIcon /> : <EnterFullscreenIcon />}
-        label={fullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+        label={
+          fullscreen
+            ? t('Thoát toàn màn hình', 'Exit fullscreen')
+            : t('Toàn màn hình', 'Fullscreen')
+        }
         onClick={toggleFullscreen}
       />
       <ToolbarButton
         icon={<HideUiIcon />}
-        label="Ẩn giao diện"
-        shortcut="H"
+        label={t('Ẩn giao diện', 'Hide interface')}
+        shortcut={k('hideUi')}
         onClick={() => hideUi(true)}
       />
     </FloatingToolbar>

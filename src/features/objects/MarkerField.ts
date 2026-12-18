@@ -1,6 +1,6 @@
 import type { RootState } from '@react-three/fiber'
 import { BufferAttribute, BufferGeometry, Color, PerspectiveCamera, Vector3 } from 'three'
-import type { LayerVisibility } from '@/types/app'
+import type { LayerId, LayerVisibility } from '@/types/app'
 import type { CatalogObject } from '@/types/celestial'
 import type { ElementRegistry } from '@/utils/elementRegistry'
 import { KIND_LAYER } from './kindLayer'
@@ -49,9 +49,17 @@ export class MarkerField {
   private readonly index: Map<string, number>
   private readonly labels: ElementRegistry
 
-  constructor(objects: readonly MarkerObject[], labels: ElementRegistry = catalogLabels) {
+  /** Lớp chung cho mọi đối tượng (mặc định: theo loại, xem KIND_LAYER). */
+  private readonly layer: LayerId | null
+
+  constructor(
+    objects: readonly MarkerObject[],
+    labels: ElementRegistry = catalogLabels,
+    layer: LayerId | null = null,
+  ) {
     this.objects = objects
     this.labels = labels
+    this.layer = layer
     this.index = new Map(objects.map((o, i) => [o.id, i]))
     const n = objects.length
     const positions = new Float32Array((n + 2) * 3)
@@ -84,7 +92,7 @@ export class MarkerField {
     let selectedSize = 0
     let hoveredSize = 0
     this.objects.forEach((o, i) => {
-      const visible = s.active && s.layers[KIND_LAYER[o.kind]] && o.id !== s.hiddenId
+      const visible = s.active && s.layers[this.layer ?? KIND_LAYER[o.kind]] && o.id !== s.hiddenId
       _v.set(...o.position)
       const dist = _v.distanceTo(camera.position)
       const look = markerAppearance(o, dist, pxPerUnit, size.height)

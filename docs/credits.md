@@ -30,3 +30,19 @@ Mọi ảnh đều đã được thay đổi kích thước về bội số củ
 - **Hướng trục quay và kinh tuyến gốc**: IAU WGCCRE.
 - **Quỹ đạo Mặt Trăng**: Phần tử trung bình (Jean Meeus).
 - **Hệ toạ độ thiên hà & danh mục sao**: IAU 1958 / ESA Hipparcos / Messier / NGC.
+
+## Sao lân cận — ESA Gaia DR3 (Phase 8)
+
+- **Nguồn**: ESA Gaia Data Release 3, bảng `gaiadr3.gaia_source` (Gaia Collaboration, Vallenari et al. 2023, _A&A_ 674, A1) và bảng nối `gaiadr3.hipparcos2_best_neighbour` (để gắn tên theo số Hipparcos).
+- **Giấy phép**: [CC BY-SA 3.0 IGO](https://creativecommons.org/licenses/by-sa/3.0/igo/) — _This work has made use of data from the European Space Agency (ESA) mission Gaia (https://www.cosmos.esa.int/gaia), processed by the Gaia Data Processing and Analysis Consortium (DPAC). Funding for the DPAC has been provided by national institutions, in particular the institutions participating in the Gaia Multilateral Agreement._ © ESA/Gaia/DPAC.
+- **Truy vấn** (ADQL, qua `https://gea.esac.esa.int/tap-server/tap/sync`, chạy tay bằng `node scripts/fetch-gaia-nearby.mjs`):
+
+  ```sql
+  SELECT source_id, l, b, parallax, parallax_error, phot_g_mean_mag, bp_rp
+  FROM gaiadr3.gaia_source
+  WHERE parallax > 50 AND parallax_over_error > 5 AND phot_g_mean_mag IS NOT NULL
+  ```
+
+- **Kết quả**: 2.620 sao trong bán kính ~65 năm ánh sáng, lưu tĩnh ở `public/data/gaia-nearby.json` (149 KB, ~67 KB gzip; tải lười khi camera lại gần Mặt Trời — app không gọi mạng ngoài lúc chạy). 21 sao có tên (Barnard, Wolf 359, Tau Ceti, 61 Cygni…) ở `src/data/gaia-named.json`.
+- **Thay đổi đã thực hiện**: chỉ giữ 6 cột, làm tròn (l, b: 4 chữ số; thị sai: 3; cấp sao/màu: 2). Khoảng cách = 1/thị sai; nhiệt độ ước tính từ BP−RP theo bảng sao dãy chính của Pecaut & Mamajek (2013, bản cập nhật trên trang của E. Mamajek) — là giá trị suy ra (Derived).
+- Sao quá sáng (Sirius, Alpha Centauri A, Procyon, Vega…) không có thị sai Gaia đáng tin → dùng bản ghi có sẵn trong danh mục gốc.

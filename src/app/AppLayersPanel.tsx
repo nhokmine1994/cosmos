@@ -2,19 +2,65 @@ import { LayersPanel } from '@/components/panels/LayersPanel'
 import { useAppStore } from '@/stores/useAppStore'
 import { useUiStore } from '@/stores/useUiStore'
 import type { LayerId } from '@/types/app'
+import { t } from '@/i18n'
 
-const LAYER_TEXT: { id: LayerId; label: string; hint: string }[] = [
-  { id: 'stars', label: 'Sao', hint: 'Sao của thiên hà, bầu trời nền và sao trong danh mục.' },
-  { id: 'nebulae', label: 'Tinh vân', hint: 'Đám tinh vân mô phỏng và tinh vân trong danh mục.' },
-  { id: 'blackHoles', label: 'Lỗ đen', hint: 'Sagittarius A* và lỗ đen khối lượng sao.' },
-  { id: 'labels', label: 'Nhãn tên', hint: 'Tên thiên thể hiện khi lại gần.' },
-  {
-    id: 'grid',
-    label: 'Lưới',
-    hint: 'Lưới cực trên mặt phẳng thiên hà, mỗi vòng 5.000 năm ánh sáng.',
-  },
-  { id: 'orbits', label: 'Quỹ đạo', hint: 'Quỹ đạo hành tinh và vệ tinh trong Hệ Mặt Trời.' },
-]
+function layerText(): { id: LayerId; label: string; hint: string }[] {
+  return [
+    {
+      id: 'stars',
+      label: t('Sao', 'Stars'),
+      hint: t(
+        'Sao của thiên hà, bầu trời nền và sao trong danh mục.',
+        'Galaxy stars, the background sky and catalog stars.',
+      ),
+    },
+    {
+      id: 'nearbyStars',
+      label: t('Sao lân cận (Gaia)', 'Nearby stars (Gaia)'),
+      hint: t(
+        'Sao thật trong bán kính 65 năm ánh sáng quanh Mặt Trời, theo Gaia DR3.',
+        'Real stars within 65 light-years of the Sun, from Gaia DR3.',
+      ),
+    },
+    {
+      id: 'nebulae',
+      label: t('Tinh vân', 'Nebulae'),
+      hint: t(
+        'Đám tinh vân mô phỏng và tinh vân trong danh mục.',
+        'Simulated nebula clouds and catalog nebulae.',
+      ),
+    },
+    {
+      id: 'blackHoles',
+      label: t('Lỗ đen', 'Black holes'),
+      hint: t(
+        'Sagittarius A* và lỗ đen khối lượng sao.',
+        'Sagittarius A* and stellar-mass black holes.',
+      ),
+    },
+    {
+      id: 'labels',
+      label: t('Nhãn tên', 'Labels'),
+      hint: t('Tên thiên thể hiện khi lại gần.', 'Object names appear as you get close.'),
+    },
+    {
+      id: 'grid',
+      label: t('Lưới', 'Grid'),
+      hint: t(
+        'Lưới cực trên mặt phẳng thiên hà, mỗi vòng 5.000 năm ánh sáng.',
+        'Polar grid on the galactic plane, one ring every 5,000 light-years.',
+      ),
+    },
+    {
+      id: 'orbits',
+      label: t('Quỹ đạo', 'Orbits'),
+      hint: t(
+        'Quỹ đạo hành tinh và vệ tinh trong Hệ Mặt Trời.',
+        'Orbits of planets and moons in the Solar System.',
+      ),
+    },
+  ]
+}
 
 /** Ghép bảng Layers với store: tắt/bật có hiệu lực ngay ở frame kế tiếp. */
 export function AppLayersPanel() {
@@ -26,7 +72,7 @@ export function AppLayersPanel() {
     <LayersPanel
       onClose={close}
       onReset={reset}
-      layers={LAYER_TEXT.map((l) => ({
+      layers={layerText().map((l) => ({
         ...l,
         checked: layers[l.id],
         onChange: (visible: boolean) => setLayer(l.id, visible),

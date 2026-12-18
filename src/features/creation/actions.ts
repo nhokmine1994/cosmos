@@ -18,6 +18,7 @@ import {
 } from './model/factory'
 import { createdEntity } from './info'
 import { LIMITS, MAX_STARS } from './model/limits'
+import { t } from '@/i18n'
 
 /** 1 đơn vị cảnh = 100 năm ánh sáng. */
 const LY_PER_UNIT = 100
@@ -56,7 +57,7 @@ export function placementPosition(p: StarPlacement): Vec3 {
 }
 
 const hostName = (hostId: string, objects: readonly CreatedObject[]) =>
-  hostId === 'sun' ? 'Mặt Trời' : (starById(objects, hostId)?.name ?? '')
+  hostId === 'sun' ? t('Mặt Trời', 'Sun') : (starById(objects, hostId)?.name ?? '')
 
 /** Sao chủ mặc định cho hành tinh mới: sao tự tạo đang chọn / hệ đang ở / Mặt Trời. */
 function defaultHost(objects: readonly CreatedObject[]): string {
@@ -91,7 +92,12 @@ export function openCreatePlanet(hostId?: string) {
   const { objects } = useCreationStore.getState()
   const host = hostId ?? defaultHost(objects)
   if (hostIsFull(objects, host)) {
-    notify(`${hostName(host, objects)} đã đủ hành tinh tự tạo.`)
+    notify(
+      t(
+        `${hostName(host, objects)} đã đủ hành tinh tự tạo.`,
+        `${hostName(host, objects)} already has the maximum number of custom planets.`,
+      ),
+    )
     return
   }
   const star = host === 'sun' ? null : starById(objects, host)
@@ -104,7 +110,12 @@ export function openCreatePlanet(hostId?: string) {
 export function openCreateStar(withPlanets: boolean) {
   const { objects } = useCreationStore.getState()
   if (objects.filter(isStar).length >= MAX_STARS) {
-    notify(`Đã đạt tối đa ${MAX_STARS} ngôi sao tự tạo.`)
+    notify(
+      t(
+        `Đã đạt tối đa ${MAX_STARS} ngôi sao tự tạo.`,
+        `Reached the maximum of ${MAX_STARS} custom stars.`,
+      ),
+    )
     return
   }
   const placement = cameraPlacement()
@@ -159,7 +170,7 @@ export function commitDraft() {
   const id = s.commitDraft()
   if (!id) return
   selectObject(id)
-  notify(`${d.mode === 'create' ? 'Đã tạo' : 'Đã lưu'} ${d.object.name}`)
+  notify(`${d.mode === 'create' ? t('Đã tạo', 'Created') : t('Đã lưu', 'Saved')} ${d.object.name}`)
 }
 
 export function cancelDraft() {
@@ -169,11 +180,16 @@ export function cancelDraft() {
 export function duplicateCreated(id: string) {
   const copy = useCreationStore.getState().duplicate(id)
   if (!copy) {
-    notify('Không nhân bản được: hết chỗ quanh sao chủ hoặc cạnh ngôi sao này.')
+    notify(
+      t(
+        'Không nhân bản được: hết chỗ quanh sao chủ hoặc cạnh ngôi sao này.',
+        'Could not duplicate: no room left around the host star or next to this star.',
+      ),
+    )
     return
   }
   selectObject(copy.id)
-  notify(`Đã tạo ${copy.name}`)
+  notify(`${t('Đã tạo', 'Created')} ${copy.name}`)
 }
 
 /** Hỏi xác nhận rồi xoá (sao kèm hành tinh). Có thể hoàn tác. */
@@ -184,17 +200,21 @@ export function requestDelete(id: string) {
   const planets = cascadeIds(objects, id).length - 1
   useSelectionStore.getState().closeContextMenu()
   useUiStore.getState().askConfirm({
-    title: `Xoá ${o.name}?`,
+    title: `${t('Xoá', 'Delete')} ${o.name}?`,
     message:
-      (planets > 0 ? `Cả ${planets} hành tinh quay quanh ${o.name} cũng bị xoá. ` : '') +
-      'Có thể hoàn tác bằng Ctrl+Z.',
-    confirmLabel: 'Xoá',
+      (planets > 0
+        ? t(
+            `Cả ${planets} hành tinh quay quanh ${o.name} cũng bị xoá. `,
+            `All ${planets} planets orbiting ${o.name} will be deleted too. `,
+          )
+        : '') + t('Có thể hoàn tác bằng Ctrl+Z.', 'You can undo with Ctrl+Z.'),
+    confirmLabel: t('Xoá', 'Delete'),
     onConfirm: () => {
       const removed = useCreationStore.getState().remove(id)
       const sel = useSelectionStore.getState()
       const gone = (x: string) => removed.some((r) => x === r || x.startsWith(`${r}-m`))
       if (sel.selectedId && gone(sel.selectedId)) selectObject(null)
-      notify(`Đã xoá ${o.name}`)
+      notify(`${t('Đã xoá', 'Deleted')} ${o.name}`)
     },
   })
 }
@@ -203,12 +223,15 @@ export function requestClearAll() {
   const n = useCreationStore.getState().objects.length
   if (n === 0) return
   useUiStore.getState().askConfirm({
-    title: 'Xoá tất cả đối tượng tự tạo?',
-    message: `${n} ngôi sao và hành tinh sẽ bị xoá. Có thể hoàn tác bằng Ctrl+Z.`,
-    confirmLabel: 'Xoá tất cả',
+    title: t('Xoá tất cả đối tượng tự tạo?', 'Delete all custom objects?'),
+    message: t(
+      `${n} ngôi sao và hành tinh sẽ bị xoá. Có thể hoàn tác bằng Ctrl+Z.`,
+      `${n} stars and planets will be deleted. You can undo with Ctrl+Z.`,
+    ),
+    confirmLabel: t('Xoá tất cả', 'Delete all'),
     onConfirm: () => {
       useCreationStore.getState().clearAll()
-      notify('Đã xoá tất cả đối tượng tự tạo')
+      notify(t('Đã xoá tất cả đối tượng tự tạo', 'Deleted all custom objects'))
     },
   })
 }
@@ -217,14 +240,22 @@ export function undoCreation() {
   const s = useCreationStore.getState()
   if (s.draft) return
   const label = s.undo()
-  notify(label ? `Đã hoàn tác: ${label}` : 'Không còn gì để hoàn tác')
+  notify(
+    label
+      ? `${t('Đã hoàn tác', 'Undone')}: ${label}`
+      : t('Không còn gì để hoàn tác', 'Nothing to undo'),
+  )
 }
 
 export function redoCreation() {
   const s = useCreationStore.getState()
   if (s.draft) return
   const label = s.redo()
-  notify(label ? `Đã làm lại: ${label}` : 'Không còn gì để làm lại')
+  notify(
+    label
+      ? `${t('Đã làm lại', 'Redone')}: ${label}`
+      : t('Không còn gì để làm lại', 'Nothing to redo'),
+  )
 }
 
 /** Đối tượng tự tạo (sao / hành tinh đã lưu) theo id. */

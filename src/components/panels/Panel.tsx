@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { t } from '@/i18n'
 
 interface PanelProps {
   title: string
@@ -15,7 +16,7 @@ export function Panel({ title, onClose, children, actions, wide }: PanelProps) {
   return (
     <section
       aria-label={title}
-      className={`cosmos-rise fixed top-1/2 left-20 z-30 max-w-[calc(100vw-6rem)] -translate-y-1/2 rounded-2xl border border-white/10 bg-black/70 p-4 text-sm text-white/85 shadow-[0_8px_32px_rgba(0,0,0,0.5)] ${
+      className={`cosmos-rise phone:overflow-y-auto phone-p:top-auto phone-p:right-2 phone-p:bottom-(--ui-bottom) phone-p:left-2 phone-p:max-h-[58vh] phone-p:w-auto phone-p:max-w-none phone-p:translate-y-0 phone-l:top-2 phone-l:bottom-2 phone-l:left-[calc(4.25rem+env(safe-area-inset-left))] phone-l:max-h-none phone-l:w-[min(22rem,calc(100vw-6rem))] phone-l:translate-y-0 fixed top-1/2 left-20 z-30 max-w-[calc(100vw-6rem)] -translate-y-1/2 rounded-2xl border border-white/10 bg-black/70 p-4 text-sm text-white/85 shadow-[0_8px_32px_rgba(0,0,0,0.5)] ${
         wide ? 'flex max-h-[calc(100vh-2rem)] w-[23rem] flex-col' : 'w-80'
       }`}
     >
@@ -27,7 +28,7 @@ export function Panel({ title, onClose, children, actions, wide }: PanelProps) {
         <button
           type="button"
           onClick={onClose}
-          aria-label={`Đóng ${title}`}
+          aria-label={`${t('Đóng', 'Close')} ${title}`}
           className="rounded px-1.5 text-lg leading-none text-white/50 hover:text-white focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none"
         >
           ×

@@ -16,12 +16,16 @@ import {
   TextField,
   Toggle,
 } from './fields'
+import { locale, t } from '@/i18n'
 
 const fmt = (v: number, digits = 2) =>
-  v.toLocaleString('vi-VN', { maximumFractionDigits: digits, minimumFractionDigits: 0 })
+  v.toLocaleString(locale(), { maximumFractionDigits: digits, minimumFractionDigits: 0 })
 const fmtLy = (ly: number) =>
-  ly >= 1000 ? `${fmt(ly / 1000, 1)} nghìn ly` : `${fmt(ly, ly < 10 ? 1 : 0)} ly`
-const fmtHours = (h: number) => (Math.abs(h) >= 48 ? `${fmt(h / 24, 1)} ngày` : `${fmt(h, 1)} giờ`)
+  ly >= 1000
+    ? `${fmt(ly / 1000, 1)} ${t('nghìn ly', 'thousand ly')}`
+    : `${fmt(ly, ly < 10 ? 1 : 0)} ly`
+const fmtHours = (h: number) =>
+  Math.abs(h) >= 48 ? `${fmt(h / 24, 1)} ${t('ngày', 'days')}` : `${fmt(h, 1)} ${t('giờ', 'h')}`
 
 interface FrameProps {
   mode: 'create' | 'edit'
@@ -43,10 +47,15 @@ function Footer({ mode, error, onConfirm, onCancel, onReset }: FrameProps) {
       )}
       <div className="flex gap-2">
         <button type="button" className={BUTTON} onClick={onCancel}>
-          Huỷ
+          {t('Huỷ', 'Cancel')}
         </button>
-        <button type="button" className={BUTTON} onClick={onReset} title="Về giá trị lúc mở form">
-          Đặt lại
+        <button
+          type="button"
+          className={BUTTON}
+          onClick={onReset}
+          title={t('Về giá trị lúc mở form', 'Back to the values when the form opened')}
+        >
+          {t('Đặt lại', 'Reset')}
         </button>
         <button
           type="button"
@@ -54,7 +63,7 @@ function Footer({ mode, error, onConfirm, onCancel, onReset }: FrameProps) {
           onClick={onConfirm}
           disabled={!!error}
         >
-          {mode === 'create' ? 'Tạo' : 'Lưu'}
+          {mode === 'create' ? t('Tạo', 'Create') : t('Lưu', 'Save')}
         </button>
       </div>
     </div>
@@ -84,12 +93,12 @@ export function PlanetEditor(p: PlanetEditorProps) {
       }}
     >
       <TextField
-        label="Tên"
+        label={t('Tên', 'Name')}
         value={planet.name}
         maxLength={LIMITS.nameMax}
         onChange={(name) => p.onChange({ name })}
       />
-      <Section title="Vị trí">
+      <Section title={t('Vị trí', 'Position')}>
         <SelectField
           label="Quay quanh"
           value={planet.hostId}
@@ -97,7 +106,7 @@ export function PlanetEditor(p: PlanetEditorProps) {
           onChange={p.onHostChange}
         />
         <Slider
-          label="Bán trục lớn"
+          label={t('Bán trục lớn', 'Semi-major axis')}
           value={planet.orbit.aAu}
           min={LIMITS.aAu[0]}
           max={LIMITS.aAu[1]}
@@ -106,7 +115,7 @@ export function PlanetEditor(p: PlanetEditorProps) {
           onChange={(aAu) => orbit({ aAu })}
         />
         <Slider
-          label="Độ dẹt quỹ đạo"
+          label={t('Độ dẹt quỹ đạo', 'Eccentricity')}
           value={planet.orbit.e}
           min={LIMITS.e[0]}
           max={LIMITS.e[1]}
@@ -115,7 +124,7 @@ export function PlanetEditor(p: PlanetEditorProps) {
           onChange={(e) => orbit({ e })}
         />
         <Slider
-          label="Độ nghiêng"
+          label={t('Độ nghiêng', 'Inclination')}
           value={planet.orbit.iDeg}
           min={LIMITS.iDeg[0]}
           max={LIMITS.iDeg[1]}
@@ -124,7 +133,7 @@ export function PlanetEditor(p: PlanetEditorProps) {
           onChange={(iDeg) => orbit({ iDeg })}
         />
         <Slider
-          label="Vị trí trên quỹ đạo"
+          label={t('Vị trí trên quỹ đạo', 'Position on orbit')}
           value={planet.orbit.phaseDeg}
           min={0}
           max={360}
@@ -132,11 +141,13 @@ export function PlanetEditor(p: PlanetEditorProps) {
           format={(v) => `${fmt(v, 0)}°`}
           onChange={(phaseDeg) => orbit({ phaseDeg })}
         />
-        <p className="text-[11px] text-white/45">Chu kỳ quỹ đạo: {p.periodLabel}</p>
+        <p className="text-[11px] text-white/45">
+          {t('Chu kỳ quỹ đạo', 'Orbital period')}: {p.periodLabel}
+        </p>
       </Section>
-      <Section title="Hình thức">
+      <Section title={t('Hình thức', 'Appearance')}>
         <Slider
-          label="Kích thước"
+          label={t('Kích thước', 'Size')}
           value={planet.radiusEarth}
           min={LIMITS.radiusEarth[0]}
           max={LIMITS.radiusEarth[1]}
@@ -145,21 +156,25 @@ export function PlanetEditor(p: PlanetEditorProps) {
           onChange={(radiusEarth) => p.onChange({ radiusEarth })}
         />
         <Choice<SurfaceType>
-          label="Bề mặt"
+          label={t('Bề mặt', 'Surface')}
           value={planet.surface}
           options={SURFACES.map((id) => ({ id, label: SURFACE_LABEL[id] }))}
           onChange={(surface) => p.onChange({ surface })}
         />
-        <ColorField label="Màu" value={planet.color} onChange={(color) => p.onChange({ color })} />
+        <ColorField
+          label={t('Màu', 'Colour')}
+          value={planet.color}
+          onChange={(color) => p.onChange({ color })}
+        />
         <Toggle
-          label="Khí quyển"
+          label={t('Khí quyển', 'Atmosphere')}
           checked={planet.atmosphere}
           onChange={(atmosphere) => p.onChange({ atmosphere })}
         >
           {planet.atmosphere && (
             <input
               type="color"
-              aria-label="Màu khí quyển"
+              aria-label={t('Màu khí quyển', 'Atmosphere colour')}
               value={planet.atmosphereColor}
               onChange={(e) => p.onChange({ atmosphereColor: e.target.value })}
               className="h-6 w-9 cursor-pointer rounded border border-white/20 bg-transparent"
@@ -167,14 +182,14 @@ export function PlanetEditor(p: PlanetEditorProps) {
           )}
         </Toggle>
         <Toggle
-          label="Vành đai"
+          label={t('Vành đai', 'Rings')}
           checked={planet.rings}
           onChange={(rings) => p.onChange({ rings })}
         />
       </Section>
-      <Section title="Thông số">
+      <Section title={t('Thông số', 'Properties')}>
         <Slider
-          label="Vệ tinh"
+          label={t('Vệ tinh', 'Moons')}
           value={planet.moons}
           min={LIMITS.moons[0]}
           max={LIMITS.moons[1]}
@@ -183,7 +198,7 @@ export function PlanetEditor(p: PlanetEditorProps) {
           onChange={(moons) => p.onChange({ moons })}
         />
         <Slider
-          label="Chu kỳ tự quay"
+          label={t('Chu kỳ tự quay', 'Rotation period')}
           value={Math.abs(planet.dayHours)}
           min={LIMITS.dayHours[0]}
           max={LIMITS.dayHours[1]}
@@ -192,7 +207,7 @@ export function PlanetEditor(p: PlanetEditorProps) {
           onChange={(h) => p.onChange({ dayHours: retrograde ? -h : h })}
         />
         <Toggle
-          label="Quay ngược"
+          label={t('Quay ngược', 'Retrograde')}
           checked={retrograde}
           onChange={(r) => p.onChange({ dayHours: (r ? -1 : 1) * Math.abs(planet.dayHours) })}
         />
@@ -227,17 +242,19 @@ export function StarEditor(p: StarEditorProps) {
       }}
     >
       <TextField
-        label="Tên"
+        label={t('Tên', 'Name')}
         value={star.name}
         maxLength={LIMITS.nameMax}
         onChange={(name) => p.onChange({ name })}
       />
-      <Section title="Vị trí">
+      <Section title={t('Vị trí', 'Position')}>
         {p.distanceLy === null ? (
-          <p className="text-xs text-white/55">Giữ vị trí hiện tại.</p>
+          <p className="text-xs text-white/55">
+            {t('Giữ vị trí hiện tại.', 'Keeps its current position.')}
+          </p>
         ) : (
           <Slider
-            label="Cách camera (theo hướng nhìn)"
+            label={t('Cách camera (theo hướng nhìn)', 'Distance from camera (along view)')}
             value={p.distanceLy}
             min={LIMITS.placeLy[0]}
             max={LIMITS.placeLy[1]}
@@ -247,12 +264,14 @@ export function StarEditor(p: StarEditorProps) {
           />
         )}
         <button type="button" className={BUTTON} onClick={p.onAimAtView}>
-          {p.distanceLy === null ? 'Dời tới hướng nhìn hiện tại' : 'Lấy lại hướng nhìn hiện tại'}
+          {p.distanceLy === null
+            ? t('Dời tới hướng nhìn hiện tại', 'Move to current view direction')
+            : t('Lấy lại hướng nhìn hiện tại', 'Re-aim at current view direction')}
         </button>
       </Section>
-      <Section title="Hình thức">
+      <Section title={t('Hình thức', 'Appearance')}>
         <Slider
-          label="Kích thước"
+          label={t('Kích thước', 'Size')}
           value={star.radiusSolar}
           min={LIMITS.radiusSolar[0]}
           max={LIMITS.radiusSolar[1]}
@@ -261,13 +280,13 @@ export function StarEditor(p: StarEditorProps) {
           onChange={(radiusSolar) => p.onChange({ radiusSolar })}
         />
         <ColorField
-          label="Màu"
+          label={t('Màu', 'Colour')}
           value={star.color}
           presets={STAR_COLOR_PRESETS}
           onChange={(color) => p.onChange({ color })}
         />
         <Slider
-          label="Độ sáng"
+          label={t('Độ sáng', 'Luminosity')}
           value={star.luminosity}
           min={LIMITS.luminosity[0]}
           max={LIMITS.luminosity[1]}
@@ -276,7 +295,7 @@ export function StarEditor(p: StarEditorProps) {
           onChange={(luminosity) => p.onChange({ luminosity })}
         />
         <Slider
-          label="Hiệu ứng phát sáng"
+          label={t('Hiệu ứng phát sáng', 'Glow effect')}
           value={star.glow}
           min={0}
           max={1}
@@ -285,12 +304,12 @@ export function StarEditor(p: StarEditorProps) {
           onChange={(glow) => p.onChange({ glow })}
         />
       </Section>
-      <Section title="Hành tinh đi kèm">
+      <Section title={t('Hành tinh đi kèm', 'Planets')}>
         {p.planetCount === null ? (
           <p className="text-xs text-white/55">{p.planetsLabel}</p>
         ) : (
           <Slider
-            label="Số hành tinh"
+            label={t('Số hành tinh', 'Number of planets')}
             value={p.planetCount}
             min={LIMITS.planetCount[0]}
             max={LIMITS.planetCount[1]}

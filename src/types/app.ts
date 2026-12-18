@@ -25,6 +25,8 @@ export interface LayerVisibility {
   grid: boolean
   /** Quỹ đạo (từ Phase 4). */
   orbits: boolean
+  /** Sao lân cận thật từ Gaia DR3 quanh Mặt Trời (Phase 8). */
+  nearbyStars: boolean
 }
 
 export type LayerId = keyof LayerVisibility
@@ -56,4 +58,8 @@ export interface AppSettings {
   reducedMotion: boolean
   /** Tự hạ độ phân giải/chi tiết khi FPS tụt dưới ~55. */
   adaptiveQuality: boolean
+  /** Ngôn ngữ giao diện. */
+  language: 'vi' | 'en'
+  /** Phím tắt đã đổi: id hành động → KeyboardEvent.code (chỉ lưu phần khác mặc định). */
+  keyBindings: Record<string, string>
 }

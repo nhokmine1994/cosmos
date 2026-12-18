@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import type { CameraView } from '@/engine/camera'
 import { idbStorage } from '@/services/idbStorage'
+import { t } from '@/i18n'
 
 /** Số mục lịch sử tìm kiếm giữ lại. */
 export const SEARCH_HISTORY_LIMIT = 8
@@ -70,7 +71,7 @@ export const useLibraryStore = create<LibraryState>()(
       addView: (name, view, simTimeMs) => {
         const saved: SavedView = {
           id: newViewId(),
-          name: cleanName(name, 'Góc nhìn'),
+          name: cleanName(name, t('Góc nhìn', 'View')),
           createdAt: Date.now(),
           view,
           simTimeMs,

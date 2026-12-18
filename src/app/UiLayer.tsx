@@ -1,3 +1,4 @@
+import { AppSandbox } from './AppSandbox'
 import { CameraModeHud } from '@/components/controls/CameraModeHud'
 import { AboutPanel } from '@/components/panels/AboutPanel'
 import { CinematicOverlay } from '@/components/overlays/CinematicOverlay'
@@ -11,13 +12,16 @@ import { startSessionPersistence } from '@/features/persistence'
 import { BODIES, createdSystemBodies, systemLabels } from '@/features/solar-system'
 import { CATALOG, registerLabelElement } from '@/features/objects'
 import { createdStarLabels } from '@/features/creation'
+import { nearbyLabels, SELECTABLE_GAIA_STARS } from '@/features/nearby-stars'
 import { isStar } from '@/features/creation/model/factory'
-import { useEffect, useMemo } from 'react'
+import { Fragment, useEffect, useMemo } from 'react'
 import { displayedCreations, useCreationStore } from '@/stores/useCreationStore'
 import { FULLSCREEN_TOAST_KEY, useDisplayActions } from '@/hooks/useDisplayActions'
 import { useFullscreenState } from '@/hooks/useFullscreenState'
 import { usePresence } from '@/hooks/usePresence'
 import { useUiShortcuts } from '@/hooks/useUiShortcuts'
+import { useCoarsePointer, useLayoutAttribute } from '@/hooks/useLayout'
+import { touchHelp } from '@/components/controls/touchHelp'
 import { useUiStore } from '@/stores/useUiStore'
 import { useObjectShortcuts } from '@/hooks/useObjectShortcuts'
 import { ConfirmDialog } from '@/components/overlays/ConfirmDialog'
@@ -35,6 +39,9 @@ import { AppSettingsPanel } from './AppSettingsPanel'
 import { AppTimeline } from './AppTimeline'
 import { useAppStore } from '@/stores/useAppStore'
 import { AppToolbar } from './AppToolbar'
+
+/** Đã nhắc cử chỉ cảm ứng (localStorage). */
+const TOUCH_HELP_KEY = 'cosmos-touch-help'
 
 /** Thời gian hiệu ứng thoát của màn hình chào (khớp `.cosmos-fade`). */
 const SPLASH_EXIT_MS = 450
@@ -55,6 +62,16 @@ export function UiLayer() {
   const splash = usePresence(phase === 'splash', SPLASH_EXIT_MS)
   const { enterFullscreen, continueWindowed } = useDisplayActions()
   const fullscreen = useFullscreenState()
+  const layout = useLayoutAttribute()
+  // Đổi ngôn ngữ: gắn lại cây giao diện để mọi chuỗi t() đổi ngay (trạng thái nằm trong store).
+  const language = useAppStore((s) => s.settings.language)
+  const setLanguage = (lang: 'vi' | 'en') =>
+    useAppStore.getState().updateSettings({ language: lang })
+  const coarse = useCoarsePointer()
+  const setUiHidden = useUiStore((s) => s.setUiHidden)
+  const notify = useUiStore((s) => s.notify)
+  // Điện thoại: bảng và Inspector cùng chỗ → khi mở bảng thì tạm ẩn Inspector / thanh thời gian.
+  const sheetOpen = layout !== 'desktop' && openPanel !== null
   useUiShortcuts()
   useObjectShortcuts()
   useCreationShortcuts()
@@ -72,6 +89,18 @@ export function UiLayer() {
     }
   }, [creationObjects, creationDraft])
 
+  // Lần đầu khám phá trên cảm ứng: nhắc cử chỉ một lần (điện thoại ẩn dòng gợi ý của HUD).
+  useEffect(() => {
+    if (phase !== 'explore' || !coarse) return
+    try {
+      if (localStorage.getItem(TOUCH_HELP_KEY)) return
+      localStorage.setItem(TOUCH_HELP_KEY, '1')
+    } catch {
+      // Trình duyệt chặn localStorage: vẫn nhắc (mỗi lần mở).
+    }
+    notify(touchHelp(), 'touch-help')
+  }, [phase, coarse, notify])
+
   // Đọc phiên trước + autosave (IndexedDB) suốt vòng đời app.
   useEffect(() => startSessionPersistence(), [])
 
@@ -81,11 +110,12 @@ export function UiLayer() {
   }, [fullscreen, dismissToastKey])
 
   return (
-    <>
+    <Fragment key={language}>
       {/* Luôn gắn: vòng lặp frame tự ẩn nhãn khi chưa vào hoặc đang ẩn giao diện. */}
       <ObjectLabels items={CATALOG} register={registerLabelElement} />
       <ObjectLabels items={systemLabelItems} register={systemLabels.register} />
       <ObjectLabels items={starLabelItems} register={createdStarLabels.register} />
+      <ObjectLabels items={SELECTABLE_GAIA_STARS} register={nearbyLabels.register} />
       {exploring && !cinematic && (
         <>
           <AppToolbar />
@@ -96,10 +126,11 @@ export function UiLayer() {
           {openPanel === 'library' && <AppLibraryPanel />}
           {openPanel === 'create' && <AppCreationStudio />}
           {openPanel === 'about' && <AboutPanel onClose={closePanel} />}
+          {openPanel === 'sandbox' && <AppSandbox />}
           <AppRestorePrompt />
-          <AppInspector />
+          {!sheetOpen && <AppInspector />}
           <AppContextMenu />
-          {inSystem && <AppTimeline />}
+          {inSystem && !sheetOpen && <AppTimeline />}
           <CameraModeHud />
         </>
       )}
@@ -118,15 +149,19 @@ export function UiLayer() {
           }}
         />
       )}
-      {uiHidden && phase !== 'splash' && <HiddenUiHint />}
+      {uiHidden && phase !== 'splash' && (
+        <HiddenUiHint touch={coarse} onShow={() => setUiHidden(false)} />
+      )}
       {splash.mounted && (
         <SplashScreen
           state={splash.state}
           preferred={preferred}
           onEnterFullscreen={enterFullscreen}
           onContinueWindowed={continueWindowed}
+          language={language}
+          onLanguageChange={setLanguage}
         />
       )}
-    </>
+    </Fragment>
   )
 }

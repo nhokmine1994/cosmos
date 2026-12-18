@@ -37,6 +37,16 @@ npm run format       # Prettier
 
 **Lưu:** cài đặt, lớp hiển thị, yêu thích, góc nhìn đã lưu tự lưu vào IndexedDB của trình duyệt. Camera, thời điểm mô phỏng, tốc độ và đối tượng đang chọn tự lưu mỗi vài giây; mở lại app thì hỏi **Khôi phục** / **Bắt đầu mới**. **B** hoặc nút "Đã lưu" trên toolbar: lưu góc nhìn hiện tại có tên (bấm để bay lại, ✎ đổi tên, × xoá), danh sách Yêu thích, **Xuất JSON** (một file mang theo mọi thứ trên) / **Nhập JSON…** (mở lại y hệt trên máy hoặc trình duyệt khác; file sai báo lỗi kèm vị trí).
 
+**Cảm ứng (điện thoại / tablet):** 1 ngón kéo xoay · 2 ngón chụm/mở zoom, kéo cùng chiều pan · chạm chọn · chạm đúp Focus · nhấn giữ mở menu · chạm 3 ngón ẩn/hiện giao diện (khi ẩn có nút "Hiện giao diện"). Điện thoại dọc: toolbar ở đáy, bảng thành bottom sheet; ngang: toolbar bên trái.
+
+**Ngôn ngữ:** Tiếng Việt / English trong Cài đặt hoặc góc trên màn hình chào; đổi ngay toàn bộ giao diện, dữ liệu, tìm kiếm (tìm được bằng cả tên Việt và Anh).
+
+**Phím tắt tuỳ chỉnh:** Cài đặt → Phím tắt: bấm vào phím rồi nhấn phím mới (trùng thì hai mục đổi chỗ, ESC huỷ), "Khôi phục mặc định". Gợi ý trên HUD, toolbar, menu theo phím đang gán. Lưu cùng cài đặt và file xuất.
+
+**Hộp cát trọng lực (G):** mô phỏng n-body 2D trong Web Worker (leapfrog, G = 1, tối đa 300 vật thể), 5 kịch bản (hệ hành tinh, sao đôi, ba vật hình số 8, cụm sao, hai thiên hà va nhau); chạm = thả vật thể quỹ đạo tròn, kéo = thả kèm vận tốc; chạy/dừng, tốc độ, đặt lại, vệt; hiện số vật thể và sai lệch năng lượng. Cảnh 3D tạm dừng khi mở.
+
+**Sao lân cận (Gaia DR3):** lớp "Sao lân cận (Gaia)" — 2.620 sao thật trong ~65 năm ánh sáng, tải lười từ file tĩnh khi lại gần Mặt Trời; 21 sao có tên (Barnard, Wolf 359, Tau Ceti, 61 Cygni…) tìm và Focus được, Inspector có thị sai, cấp sao G, màu BP−RP, mã Gaia DR3. Tạo lại dữ liệu: `node scripts/fetch-gaia-nearby.mjs`.
+
 **Mở app:** màn hình chào → ENTER COSMOS (Fullscreen; trình duyệt từ chối thì chạy cửa sổ + thông báo) hoặc CONTINUE WINDOWED → camera bay vào (BỎ QUA, hoặc kéo/lăn/bấm phím để cầm lái ngay). Không bao giờ tự bật Fullscreen nếu người dùng chưa bấm.
 
 ## Cấu trúc
@@ -108,11 +118,13 @@ Ghi lại trong lúc làm, chưa làm:
 - Lớp sao chi tiết theo vùng (LOD/chunk) quanh camera: cận cảnh nhánh xoắn hiện hơi thưa.
 - Bloom nhẹ cho lõi và sao sáng (đo chi phí trên GPU tích hợp trước).
 - Thiên hà xa, Mây Magellan trong lớp nền.
-- Cảm ứng: pinch zoom, kéo 2 ngón để pan.
 - Toolbar: chế độ mở rộng có tên chức năng (spec §5.1); nhóm Search/Create/Layers/Effects khi có tính năng.
-- Thiết bị cảm ứng không có phím H: cần cử chỉ (vd. chạm 3 ngón) để hiện lại giao diện đã ẩn.
 - Keyboard Lock API (Chrome) để ESC trong Fullscreen đóng bảng thay vì thoát Fullscreen.
 - Bloom chưa lấy nguồn từ lớp sprite mềm (tinh vân): thêm nếu muốn tinh vân toả sáng.
+- Sandbox: hợp nhất khi va chạm, lưu/chia sẻ kịch bản tự dựng, vẽ quỹ đạo dự đoán khi kéo thả.
+- Sao Gaia không tên: chọn được từng sao (hiện chỉ 21 sao có tên chọn được) và mở rộng bán kính (100 pc, lọc theo cấp sao).
+- Phím tắt trên tablet có bàn phím (hiện bảng phím tắt ẩn khi con trỏ "thô").
+- Dịch nốt chuỗi hiếm gặp (thông báo lỗi chi tiết khi nhập file, tên mặc định của đối tượng tự tạo).
 - Bật/tắt từng nhóm hiệu ứng (spec §6.3): Bloom, Nebula, Dust…
 - Cinematic Mode: hành trình camera tự động nhiều điểm, dùng lại `CameraFlight`.
 - Tooltip xem nhanh khi rê chuột lên marker (tên + loại), trước khi click.

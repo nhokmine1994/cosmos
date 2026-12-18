@@ -145,3 +145,23 @@ describe('InputController touch gestures', () => {
     expect(clicks).toEqual([[10, 10, 0, false]])
   })
 })
+
+describe('responsive layout helpers', async () => {
+  const { fovForAspect, BASE_FOV_DEG, MAX_PORTRAIT_FOV_DEG } = await import('@/engine/camera/fov')
+  const { layoutFor } = await import('@/hooks/useLayout')
+  it('keeps 60° in landscape and widens portrait so horizontal FOV ≥ square', () => {
+    expect(fovForAspect(16 / 9)).toBe(BASE_FOV_DEG)
+    const aspect = 0.75
+    const v = fovForAspect(aspect)
+    const h = (2 * Math.atan(Math.tan((v * Math.PI) / 360) * aspect) * 180) / Math.PI
+    expect(h).toBeCloseTo(BASE_FOV_DEG, 6)
+    expect(fovForAspect(0.3)).toBe(MAX_PORTRAIT_FOV_DEG)
+  })
+  it('classifies phone portrait/landscape, tablet and desktop', () => {
+    expect(layoutFor(375, 812)).toBe('portrait')
+    expect(layoutFor(812, 375)).toBe('landscape')
+    expect(layoutFor(768, 1024)).toBe('desktop')
+    expect(layoutFor(1024, 768)).toBe('desktop')
+    expect(layoutFor(1920, 1080)).toBe('desktop')
+  })
+})

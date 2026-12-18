@@ -34,9 +34,10 @@ export function ContextMenu({ x, y, title, items, onClose }: ContextMenuProps) {
     }
   }, [onClose])
 
-  const height = 36 + items.length * 34
-  const left = Math.min(x, window.innerWidth - WIDTH - 8)
-  const top = Math.min(y, window.innerHeight - height - 8)
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false
+  const height = 36 + items.length * (coarse ? 44 : 34)
+  const left = Math.max(8, Math.min(x, window.innerWidth - WIDTH - 8))
+  const top = Math.max(8, Math.min(y, window.innerHeight - height - 8))
 
   return (
     <div
@@ -63,7 +64,7 @@ export function ContextMenu({ x, y, title, items, onClose }: ContextMenuProps) {
           type="button"
           role="menuitem"
           onClick={it.onSelect}
-          className="flex w-full items-center justify-between px-3 py-1.5 text-left hover:bg-white/10 focus-visible:bg-white/10 focus-visible:outline-none"
+          className="flex w-full items-center justify-between px-3 py-1.5 text-left hover:bg-white/10 focus-visible:bg-white/10 focus-visible:outline-none pointer-coarse:py-3"
         >
           {it.label}
           {it.shortcut && <kbd className="text-xs text-white/40">{it.shortcut}</kbd>}

@@ -1,5 +1,25 @@
 @import 'tailwindcss';
 
+/* Bố cục điện thoại (data-layout do useLayoutAttribute ghi lên <html>): phone = cả hai hướng. */
+@custom-variant phone (&:where([data-layout='portrait'] *, [data-layout='landscape'] *));
+@custom-variant phone-p (&:where([data-layout='portrait'] *));
+@custom-variant phone-l (&:where([data-layout='landscape'] *));
+
+:root {
+  /* Khoảng trống phía dưới cho bảng/thanh thời gian (điện thoại dọc: chừa toolbar đáy). */
+  --ui-bottom: 1rem;
+}
+:root[data-layout='portrait'] {
+  --ui-bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 html,
 body,
 #root {

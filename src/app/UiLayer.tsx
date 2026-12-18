@@ -18,6 +18,8 @@ import { FULLSCREEN_TOAST_KEY, useDisplayActions } from '@/hooks/useDisplayActio
 import { useFullscreenState } from '@/hooks/useFullscreenState'
 import { usePresence } from '@/hooks/usePresence'
 import { useUiShortcuts } from '@/hooks/useUiShortcuts'
+import { useCoarsePointer, useLayoutAttribute } from '@/hooks/useLayout'
+import { TOUCH_HELP } from '@/components/controls/CameraModeHud'
 import { useUiStore } from '@/stores/useUiStore'
 import { useObjectShortcuts } from '@/hooks/useObjectShortcuts'
 import { ConfirmDialog } from '@/components/overlays/ConfirmDialog'
@@ -35,6 +37,9 @@ import { AppSettingsPanel } from './AppSettingsPanel'
 import { AppTimeline } from './AppTimeline'
 import { useAppStore } from '@/stores/useAppStore'
 import { AppToolbar } from './AppToolbar'
+
+/** Đã nhắc cử chỉ cảm ứng (localStorage). */
+const TOUCH_HELP_KEY = 'cosmos-touch-help'
 
 /** Thời gian hiệu ứng thoát của màn hình chào (khớp `.cosmos-fade`). */
 const SPLASH_EXIT_MS = 450
@@ -55,6 +60,12 @@ export function UiLayer() {
   const splash = usePresence(phase === 'splash', SPLASH_EXIT_MS)
   const { enterFullscreen, continueWindowed } = useDisplayActions()
   const fullscreen = useFullscreenState()
+  const layout = useLayoutAttribute()
+  const coarse = useCoarsePointer()
+  const setUiHidden = useUiStore((s) => s.setUiHidden)
+  const notify = useUiStore((s) => s.notify)
+  // Điện thoại: bảng và Inspector cùng chỗ → khi mở bảng thì tạm ẩn Inspector / thanh thời gian.
+  const sheetOpen = layout !== 'desktop' && openPanel !== null
   useUiShortcuts()
   useObjectShortcuts()
   useCreationShortcuts()
@@ -71,6 +82,18 @@ export function UiLayer() {
       starLabelItems: created.filter(isStar),
     }
   }, [creationObjects, creationDraft])
+
+  // Lần đầu khám phá trên cảm ứng: nhắc cử chỉ một lần (điện thoại ẩn dòng gợi ý của HUD).
+  useEffect(() => {
+    if (phase !== 'explore' || !coarse) return
+    try {
+      if (localStorage.getItem(TOUCH_HELP_KEY)) return
+      localStorage.setItem(TOUCH_HELP_KEY, '1')
+    } catch {
+      // Trình duyệt chặn localStorage: vẫn nhắc (mỗi lần mở).
+    }
+    notify(TOUCH_HELP, 'touch-help')
+  }, [phase, coarse, notify])
 
   // Đọc phiên trước + autosave (IndexedDB) suốt vòng đời app.
   useEffect(() => startSessionPersistence(), [])
@@ -97,9 +120,9 @@ export function UiLayer() {
           {openPanel === 'create' && <AppCreationStudio />}
           {openPanel === 'about' && <AboutPanel onClose={closePanel} />}
           <AppRestorePrompt />
-          <AppInspector />
+          {!sheetOpen && <AppInspector />}
           <AppContextMenu />
-          {inSystem && <AppTimeline />}
+          {inSystem && !sheetOpen && <AppTimeline />}
           <CameraModeHud />
         </>
       )}
@@ -118,7 +141,9 @@ export function UiLayer() {
           }}
         />
       )}
-      {uiHidden && phase !== 'splash' && <HiddenUiHint />}
+      {uiHidden && phase !== 'splash' && (
+        <HiddenUiHint touch={coarse} onShow={() => setUiHidden(false)} />
+      )}
       {splash.mounted && (
         <SplashScreen
           state={splash.state}

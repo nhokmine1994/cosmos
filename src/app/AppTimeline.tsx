@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { TimelineBar } from '@/components/timeline/TimelineBar'
+import { useLayout } from '@/hooks/useLayout'
 import { RATE_PRESETS, SIM_RANGE, simClock, stepRate } from '@/engine/time'
 import { useAppStore } from '@/stores/useAppStore'
 import { useSimStore } from '@/stores/useSimStore'
@@ -39,6 +40,7 @@ function useSimTime() {
 
 /** Ghép thanh thời gian với đồng hồ mô phỏng và cài đặt. */
 export function AppTimeline() {
+  const compact = useLayout() !== 'desktop'
   const ms = useSimTime()
   const playing = useSimStore((s) => s.playing)
   const togglePlaying = useSimStore((s) => s.togglePlaying)
@@ -60,6 +62,7 @@ export function AppTimeline() {
 
   return (
     <TimelineBar
+      compact={compact}
       dateText={`${DATE_FMT.format(ms)} · ${TIME_FMT.format(ms)} UTC`}
       dateValue={isoDate(ms)}
       minDate={isoDate(SIM_RANGE.min)}

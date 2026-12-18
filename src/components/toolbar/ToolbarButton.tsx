@@ -14,14 +14,14 @@ interface ToolbarButtonProps {
 /** Nút chỉ có icon, tooltip hiện bên phải khi di chuột hoặc focus bằng bàn phím. */
 export function ToolbarButton({ icon, label, shortcut, pressed, onClick }: ToolbarButtonProps) {
   return (
-    <div className="group relative">
+    <div className="group relative shrink-0">
       <button
         type="button"
         aria-label={label}
         aria-pressed={pressed}
         aria-keyshortcuts={shortcut}
         onClick={onClick}
-        className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none ${
+        className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none pointer-coarse:h-11 pointer-coarse:w-11 ${
           pressed ? 'bg-white/20 text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'
         }`}
       >
@@ -29,7 +29,7 @@ export function ToolbarButton({ icon, label, shortcut, pressed, onClick }: Toolb
       </button>
       <span
         role="tooltip"
-        className="pointer-events-none absolute top-1/2 left-full z-10 ml-3 translate-x-[-4px] -translate-y-1/2 rounded-md border border-white/10 bg-black/85 px-2.5 py-1 text-xs whitespace-nowrap text-white/90 opacity-0 transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-has-[:focus-visible]:translate-x-0 group-has-[:focus-visible]:opacity-100"
+        className="phone:hidden pointer-events-none absolute top-1/2 left-full z-10 ml-3 translate-x-[-4px] -translate-y-1/2 rounded-md border border-white/10 bg-black/85 px-2.5 py-1 text-xs whitespace-nowrap text-white/90 opacity-0 transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-has-[:focus-visible]:translate-x-0 group-has-[:focus-visible]:opacity-100"
       >
         {label}
         {shortcut && <kbd className="ml-2 font-sans text-white/45">{shortcut}</kbd>}

@@ -1,5 +1,6 @@
 import { Canvas } from '@react-three/fiber'
 import type { ReactNode } from 'react'
+import { ResponsiveFov } from './camera/ResponsiveFov'
 import { DevPerf } from './DevPerf'
 import { exposeDevHandle } from './devHandle'
 import { DPR_RANGE } from './renderConfig'
@@ -25,6 +26,7 @@ export function SceneCanvas({ children }: SceneCanvasProps) {
       }}
     >
       <color attach="background" args={['#000000']} />
+      <ResponsiveFov />
       <DevPerf />
       {children}
     </Canvas>

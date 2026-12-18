@@ -6,6 +6,7 @@ import { useCreationStore } from '@/stores/useCreationStore'
 import { useLibraryStore } from '@/stores/useLibraryStore'
 import { useUiStore } from '@/stores/useUiStore'
 import { searchObjects, toSearchItem } from './objectInfo'
+import { t } from '@/i18n'
 
 /** Gợi ý phổ biến: vài hành tinh tiêu biểu rồi các thiên thể nổi bật của danh mục. */
 const POPULAR = [
@@ -29,17 +30,20 @@ export function AppSearch() {
   const sections = useMemo<SearchSection[]>(() => {
     if (query.trim()) {
       return [
-        { title: 'Kết quả', items: lookup(searchObjects(query, created).map((r) => r.item.id)) },
+        {
+          title: t('Kết quả', 'Results'),
+          items: lookup(searchObjects(query, created).map((r) => r.item.id)),
+        },
       ]
     }
     return [
       {
-        title: 'Tìm gần đây',
+        title: t('Tìm gần đây', 'Recent searches'),
         items: lookup(history),
-        action: { label: 'Xoá lịch sử', onClick: clearHistory },
+        action: { label: t('Xoá lịch sử', 'Clear history'), onClick: clearHistory },
       },
-      { title: 'Yêu thích', items: lookup(bookmarks) },
-      { title: 'Phổ biến', items: lookup(POPULAR) },
+      { title: t('Yêu thích', 'Favorites'), items: lookup(bookmarks) },
+      { title: t('Phổ biến', 'Popular'), items: lookup(POPULAR) },
     ]
   }, [query, history, bookmarks, clearHistory, created])
 
@@ -48,7 +52,10 @@ export function AppSearch() {
       query={query}
       onQueryChange={setQuery}
       sections={sections}
-      emptyText="Không tìm thấy thiên thể nào. Thử tên khác hoặc loại (sao, tinh vân, lỗ đen, hành tinh, vệ tinh, tự tạo)."
+      emptyText={t(
+        'Không tìm thấy thiên thể nào. Thử tên khác hoặc loại (sao, tinh vân, lỗ đen, hành tinh, vệ tinh, tự tạo).',
+        'No objects found. Try another name or a type (star, nebula, black hole, planet, moon, custom).',
+      )}
       onClose={close}
       onPick={(id) => {
         pushHistory(id)

@@ -18,6 +18,7 @@ export const DEFAULT_LAYERS: LayerVisibility = {
   labels: true,
   grid: false,
   orbits: true,
+  nearbyStars: true,
 }
 
 export const DEFAULT_EFFECTS: EffectSettings = {
@@ -36,6 +37,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   sizeScale: 'exaggerated',
   reducedMotion: false,
   adaptiveQuality: true,
+  language: 'vi',
+  keyBindings: {},
 }
 
 interface AppState {
@@ -111,6 +114,7 @@ export const useAppStore = create<AppState>()(
             timeScale: DEFAULT_SETTINGS.timeScale,
             layers: { ...DEFAULT_LAYERS, ...saved?.layers },
             effects: { ...DEFAULT_EFFECTS, ...saved?.effects },
+            keyBindings: { ...saved?.keyBindings },
           },
         }
       },

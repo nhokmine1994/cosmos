@@ -30,6 +30,7 @@ export interface SunEntry {
   radiusKm: number
   color: string
   rotation: BodyRotation
+  en?: { name?: string }
 }
 
 export interface PlanetEntry {
@@ -47,6 +48,7 @@ export interface PlanetEntry {
   orbit: PlanetOrbit
   description: string
   facts: CatalogFact[]
+  en?: { name?: string; type?: string; description?: string }
 }
 
 /** Quỹ đạo vệ tinh: phần tử trung bình quanh hành tinh mẹ. */
@@ -76,6 +78,7 @@ export interface MoonEntry {
   color: string
   orbit: MoonOrbit
   description: string
+  en?: { name?: string; description?: string }
 }
 
 export interface SolarSystemData {

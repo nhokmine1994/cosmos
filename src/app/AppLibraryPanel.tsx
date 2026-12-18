@@ -13,6 +13,7 @@ import { useLibraryStore } from '@/stores/useLibraryStore'
 import { useUiStore } from '@/stores/useUiStore'
 import { objectName, objectSubtitle } from './objectInfo'
 import { describeView, suggestViewName } from './viewDescription'
+import { t } from '@/i18n'
 
 /** Ghép bảng "Đã lưu" với thư viện, camera và xuất/nhập. */
 export function AppLibraryPanel() {
@@ -36,12 +37,12 @@ export function AppLibraryPanel() {
     <LibraryPanel
       views={viewItems}
       favorites={favoriteItems}
-      suggestedViewName={rig ? suggestViewName(rig.getView()) : 'Góc nhìn'}
+      suggestedViewName={rig ? suggestViewName(rig.getView()) : t('Góc nhìn', 'View')}
       onSaveView={(name) => {
         const view = getCameraRig()?.getView()
         if (!view) return
         const saved = useLibraryStore.getState().addView(name, view, simClock.ms)
-        notify(`Đã lưu góc nhìn "${saved.name}"`, 'library')
+        notify(t(`Đã lưu góc nhìn "${saved.name}"`, `Saved view "${saved.name}"`), 'library')
       }}
       onGoToView={(id) => {
         const v = useLibraryStore.getState().views.find((x) => x.id === id)
@@ -58,17 +59,23 @@ export function AppLibraryPanel() {
         const data = buildExport()
         if (!data) return
         downloadExport(data)
-        notify('Đã xuất file JSON (trong thư mục Tải xuống).', 'library')
+        notify(
+          t(
+            'Đã xuất file JSON (trong thư mục Tải xuống).',
+            'Exported a JSON file (in your Downloads folder).',
+          ),
+          'library',
+        )
       }}
       onImport={async (file) => {
         const result = await readImportFile(file)
         if (!result.ok) {
-          notify(`Không nhập được: ${result.error}`, 'library')
+          notify(`${t('Không nhập được', 'Import failed')}: ${result.error}`, 'library')
           return
         }
         applyImport(result.value)
         close()
-        notify(`Đã nhập "${file.name}".`, 'library')
+        notify(t(`Đã nhập "${file.name}".`, `Imported "${file.name}".`), 'library')
       }}
       onClose={close}
     />

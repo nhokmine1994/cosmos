@@ -1,6 +1,7 @@
 import { CINEMATIC_STOPS } from '@/engine/camera/cinematicTour'
 import { PauseIcon, PlayIcon } from '@/components/toolbar/icons'
 import { useCinematicStore } from '@/stores/useCinematicStore'
+import { t } from '@/i18n'
 
 const BTN =
   'flex h-8 items-center justify-center rounded-lg border border-white/15 px-2.5 text-xs text-white/80 transition-colors hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none'
@@ -24,7 +25,7 @@ export function CinematicOverlay() {
   return (
     <div
       role="region"
-      aria-label="Chế độ Cinematic"
+      aria-label={t('Chế độ Cinematic', 'Cinematic Mode')}
       className="cosmos-rise fixed bottom-5 left-1/2 z-30 flex w-[min(36rem,calc(100vw-2rem))] -translate-x-1/2 flex-col gap-2 rounded-2xl border border-white/15 bg-black/75 px-4 py-3 text-white shadow-[0_8px_32px_rgba(0,0,0,0.6)] select-none"
     >
       <div className="flex items-start justify-between gap-3">
@@ -34,7 +35,7 @@ export function CinematicOverlay() {
             <span className="text-white/40">
               {stopIndex + 1}/{CINEMATIC_STOPS.length}
             </span>
-            {paused && <span className="text-amber-300">· Tạm dừng</span>}
+            {paused && <span className="text-amber-300">· {t('Tạm dừng', 'Paused')}</span>}
           </div>
           <h2 className="truncate text-sm font-semibold text-white">{current.title}</h2>
           <p className="text-xs text-white/60">{current.caption}</p>
@@ -44,8 +45,8 @@ export function CinematicOverlay() {
           <button
             type="button"
             onClick={prevStop}
-            aria-label="Chặng trước"
-            title="Chặng trước"
+            aria-label={t('Chặng trước', 'Previous stop')}
+            title={t('Chặng trước', 'Previous stop')}
             className={BTN}
           >
             ‹
@@ -53,8 +54,12 @@ export function CinematicOverlay() {
           <button
             type="button"
             onClick={togglePause}
-            aria-label={paused ? 'Tiếp tục hành trình' : 'Tạm dừng hành trình'}
-            title={paused ? 'Tiếp tục' : 'Tạm dừng'}
+            aria-label={
+              paused
+                ? t('Tiếp tục hành trình', 'Resume tour')
+                : t('Tạm dừng hành trình', 'Pause tour')
+            }
+            title={paused ? t('Tiếp tục', 'Resume') : t('Tạm dừng', 'Pause')}
             className={BTN}
           >
             {paused ? <PlayIcon /> : <PauseIcon />}
@@ -62,8 +67,8 @@ export function CinematicOverlay() {
           <button
             type="button"
             onClick={nextStop}
-            aria-label="Chặng tiếp theo"
-            title="Chặng tiếp theo"
+            aria-label={t('Chặng tiếp theo', 'Next stop')}
+            title={t('Chặng tiếp theo', 'Next stop')}
             className={BTN}
           >
             ›
@@ -73,7 +78,7 @@ export function CinematicOverlay() {
             onClick={stop}
             className={`${BTN} border-white/20 bg-white/10 text-white`}
           >
-            Thoát <kbd className="ml-1 text-[10px] text-white/50">ESC</kbd>
+            {t('Thoát', 'Exit')} <kbd className="ml-1 text-[10px] text-white/50">ESC</kbd>
           </button>
         </div>
       </div>

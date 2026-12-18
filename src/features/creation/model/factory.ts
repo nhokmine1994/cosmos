@@ -8,6 +8,7 @@ import {
   SURFACE_COLOR,
 } from './limits'
 import { habitableZoneAu, hashUnit, minPeriapsisAu } from './physics'
+import { t } from '@/i18n'
 
 let counter = 0
 /** Mã mới: chữ + số, khớp bộ lọc mã khi nhập file. */
@@ -34,9 +35,10 @@ const LETTERS = 'bcdefghijklmnopq'
  * Mặt Trời: "Hành tinh mới", "Hành tinh mới 2"… Bỏ qua tên đã dùng.
  */
 export function suggestPlanetName(hostName: string, taken: readonly string[]): string {
-  if (hostName === 'Mặt Trời') {
+  if (hostName === 'Mặt Trời' || hostName === 'Sun') {
+    const base = t('Hành tinh mới', 'New planet')
     for (let k = 1; ; k++) {
-      const name = k === 1 ? 'Hành tinh mới' : `Hành tinh mới ${k}`
+      const name = k === 1 ? base : `${base} ${k}`
       if (!taken.includes(name)) return name
     }
   }
@@ -194,13 +196,22 @@ export function starPlacementError(
 ): string | null {
   const [x, y, z] = position
   if (Math.hypot(x, z) > PLACEMENT_BOUNDS.radius || Math.abs(y) > PLACEMENT_BOUNDS.halfThickness) {
-    return 'Vị trí nằm ngoài đĩa thiên hà.'
+    return t('Vị trí nằm ngoài đĩa thiên hà.', 'The position is outside the galactic disc.')
   }
   const near = (p: readonly number[]) =>
     Math.hypot(x - p[0], y - p[1], z - p[2]) < MIN_STAR_SEPARATION_UNITS
-  if (near(SUN_POSITION)) return 'Quá gần Mặt Trời (cần cách ít nhất 1,5 năm ánh sáng).'
+  if (near(SUN_POSITION))
+    return t(
+      'Quá gần Mặt Trời (cần cách ít nhất 1,5 năm ánh sáng).',
+      'Too close to the Sun (must be at least 1.5 light-years away).',
+    )
   const other = objects.find((o) => isStar(o) && o.id !== excludeId && near(o.position))
-  return other ? `Quá gần ${other.name} (cần cách ít nhất 1,5 năm ánh sáng).` : null
+  return other
+    ? t(
+        `Quá gần ${other.name} (cần cách ít nhất 1,5 năm ánh sáng).`,
+        `Too close to ${other.name} (must be at least 1.5 light-years away).`,
+      )
+    : null
 }
 
 /** Lý do quỹ đạo không hợp lệ (null = hợp lệ): cận điểm phải ở ngoài sao chủ. */
@@ -208,7 +219,10 @@ export function planetOrbitError(planet: CreatedPlanet, host: CreatedStar | null
   const minQ = host ? minPeriapsisAu(host.radiusSolar) : 0.15
   const q = planet.orbit.aAu * (1 - planet.orbit.e)
   return q < minQ
-    ? `Cận điểm ${q.toFixed(2)} AU nằm quá sát sao chủ (tối thiểu ${minQ.toFixed(2)} AU).`
+    ? t(
+        `Cận điểm ${q.toFixed(2)} AU nằm quá sát sao chủ (tối thiểu ${minQ.toFixed(2)} AU).`,
+        `Periapsis ${q.toFixed(2)} AU is too close to the host star (minimum ${minQ.toFixed(2)} AU).`,
+      )
     : null
 }
 
@@ -279,10 +293,10 @@ export function duplicateObject(
 
 function copyName(name: string, objects: readonly CreatedObject[]): string {
   const taken = new Set(objects.map((o) => o.name))
-  const base = `${name} (bản sao)`.slice(0, LIMITS.nameMax)
+  const base = `${name} (${t('bản sao', 'copy')})`.slice(0, LIMITS.nameMax)
   if (!taken.has(base)) return base
   for (let k = 2; ; k++) {
-    const n = `${name} (bản sao ${k})`.slice(0, LIMITS.nameMax)
+    const n = `${name} (${t('bản sao', 'copy')} ${k})`.slice(0, LIMITS.nameMax)
     if (!taken.has(n)) return n
   }
 }

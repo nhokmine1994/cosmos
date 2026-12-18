@@ -4,6 +4,8 @@ import { useAppStore } from '@/stores/useAppStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import { useUiStore } from '@/stores/useUiStore'
 import type { CameraMode } from '@/types/app'
+import { t } from '@/i18n'
+import { touchHelp } from './touchHelp'
 
 type InteractiveMode = Exclude<CameraMode, 'cinematic'>
 
@@ -15,17 +17,36 @@ const MODES: { id: InteractiveMode; label: string }[] = [
   { id: 'side', label: 'Side' },
 ]
 
-const HELP: Record<InteractiveMode, string> = {
-  orbit: 'Kéo trái: xoay · Kéo phải: pan · Lăn: zoom · A/D Q/E W/S · R: về tâm',
-  free: 'WASD: bay · Q/E: xuống/lên · Shift: nhanh · Kéo trái: nhìn · Kéo phải: pan · Lăn: tiến/lùi',
-  follow: 'Bám sát đối tượng (giữ pha chiếu sáng khi tua) · Kéo trái: xoay góc · Lăn: zoom',
-  top: 'Nhìn từ trên xuống (khoá góc nghiêng) · Kéo trái / A/D: xoay ngang · Kéo phải: pan · Lăn: zoom',
-  side: 'Nhìn ngang mặt phẳng đĩa/quỹ đạo (khoá góc nghiêng) · Kéo trái / A/D: xoay ngang · Kéo phải: pan · Lăn: zoom',
+/** Gợi ý điều khiển theo chế độ (tên phím lấy theo phím tắt hiện tại). */
+function helpText(mode: InteractiveMode): string {
+  switch (mode) {
+    case 'orbit':
+      return t(
+        'Kéo trái: xoay · Kéo phải: pan · Lăn: zoom · A/D Q/E W/S · R: về tâm',
+        'Left drag: rotate · Right drag: pan · Wheel: zoom · A/D Q/E W/S · R: recenter',
+      )
+    case 'free':
+      return t(
+        'WASD: bay · Q/E: xuống/lên · Shift: nhanh · Kéo trái: nhìn · Kéo phải: pan · Lăn: tiến/lùi',
+        'WASD: fly · Q/E: down/up · Shift: boost · Left drag: look · Right drag: pan · Wheel: forward/back',
+      )
+    case 'follow':
+      return t(
+        'Bám sát đối tượng (giữ pha chiếu sáng khi tua) · Kéo trái: xoay góc · Lăn: zoom',
+        'Tracks the object (keeps its lighting phase while time runs) · Left drag: rotate · Wheel: zoom',
+      )
+    case 'top':
+      return t(
+        'Nhìn từ trên xuống (khoá góc nghiêng) · Kéo trái / A/D: xoay ngang · Kéo phải: pan · Lăn: zoom',
+        'Looking straight down (tilt locked) · Left drag / A/D: turn · Right drag: pan · Wheel: zoom',
+      )
+    case 'side':
+      return t(
+        'Nhìn ngang mặt phẳng đĩa/quỹ đạo (khoá góc nghiêng) · Kéo trái / A/D: xoay ngang · Kéo phải: pan · Lăn: zoom',
+        'Edge-on view of the disc/orbital plane (tilt locked) · Left drag / A/D: turn · Right drag: pan · Wheel: zoom',
+      )
+  }
 }
-
-/** Gợi ý cử chỉ cho tablet (điện thoại: ẩn gợi ý cho gọn, xem thông báo lần đầu). */
-export const TOUCH_HELP =
-  '1 ngón: xoay · 2 ngón: zoom & di chuyển · Chạm: chọn · Chạm đúp: Focus · Giữ: menu · 3 ngón: ẩn/hiện giao diện'
 
 /** Bảng chọn chế độ camera + gợi ý phím. Ẩn khi đang chạy Cinematic Mode. */
 export function CameraModeHud() {
@@ -47,7 +68,15 @@ export function CameraModeHud() {
         setMode('follow')
         return
       }
-      useUiStore.getState().notify('Chọn một thiên thể trước để bật chế độ Follow.', 'follow')
+      useUiStore
+        .getState()
+        .notify(
+          t(
+            'Chọn một thiên thể trước để bật chế độ Follow.',
+            'Select an object first to use Follow mode.',
+          ),
+          'follow',
+        )
       return
     }
     setMode(next)
@@ -57,7 +86,7 @@ export function CameraModeHud() {
     <div className="phone:bottom-auto phone-p:top-2 phone-p:left-2 phone-l:top-2 phone-l:left-[calc(4.25rem+env(safe-area-inset-left))] pointer-events-none fixed bottom-4 left-4 flex flex-col gap-2 text-xs text-white/80 select-none max-xl:top-4 max-xl:bottom-auto">
       <div
         role="radiogroup"
-        aria-label="Chế độ camera"
+        aria-label={t('Chế độ camera', 'Camera mode')}
         className="pointer-events-auto flex w-fit overflow-hidden rounded-md border border-white/15 bg-black/70"
       >
         {MODES.map((m) => (
@@ -76,14 +105,14 @@ export function CameraModeHud() {
         ))}
         {!coarse && (
           <span
-            title="Nhấn C để chuyển nhanh Orbit / Free"
+            title={t('Nhấn C để chuyển nhanh Orbit / Free', 'Press C to toggle Orbit / Free')}
             className="border-l border-white/15 px-2 py-1.5 text-white/50"
           >
             C
           </span>
         )}
       </div>
-      <p className="phone:hidden max-w-lg text-white/55">{coarse ? TOUCH_HELP : HELP[mode]}</p>
+      <p className="phone:hidden max-w-lg text-white/55">{coarse ? touchHelp() : helpText(mode)}</p>
     </div>
   )
 }

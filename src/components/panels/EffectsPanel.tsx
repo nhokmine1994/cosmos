@@ -1,5 +1,6 @@
 import { Panel } from './Panel'
 import type { ToggleOption } from './SettingsPanel'
+import { t } from '@/i18n'
 
 interface EffectsPanelProps {
   bloomEnabled: boolean
@@ -28,7 +29,7 @@ export function EffectsPanel({
 }: EffectsPanelProps) {
   const pct = Math.round(bloomIntensity * 100)
   return (
-    <Panel title="Hiệu ứng" onClose={onClose}>
+    <Panel title={t('Hiệu ứng', 'Effects')} onClose={onClose}>
       <div className="flex flex-col gap-3">
         <div className="rounded-lg border border-white/10 bg-white/[0.03] p-2.5">
           <label className="flex cursor-pointer items-start gap-3">
@@ -39,15 +40,20 @@ export function EffectsPanel({
               className="mt-0.5 h-4 w-4 accent-sky-400"
             />
             <span>
-              <span className="block text-white/85">Bloom (hào quang sáng)</span>
+              <span className="block text-white/85">
+                {t('Bloom (hào quang sáng)', 'Bloom (bright glow)')}
+              </span>
               <span className="block text-xs text-white/45">
-                Quầng sáng mềm quanh sao sáng, lõi thiên hà và Mặt Trời, có nén chống cháy sáng.
+                {t(
+                  'Quầng sáng mềm quanh sao sáng, lõi thiên hà và Mặt Trời, có nén chống cháy sáng.',
+                  'Soft glow around bright stars, the galactic core and the Sun, with highlight compression.',
+                )}
               </span>
             </span>
           </label>
           <div className="mt-2.5 pl-7">
             <div className="flex items-center justify-between text-xs text-white/60">
-              <label htmlFor="cosmos-bloom-intensity">Cường độ</label>
+              <label htmlFor="cosmos-bloom-intensity">{t('Cường độ', 'Intensity')}</label>
               <span className="text-white/80 tabular-nums">{pct}%</span>
             </div>
             <input
@@ -88,7 +94,7 @@ export function EffectsPanel({
         onClick={onReset}
         className="mt-4 w-full rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/75 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none"
       >
-        Khôi phục mặc định
+        {t('Khôi phục mặc định', 'Reset to defaults')}
       </button>
     </Panel>
   )

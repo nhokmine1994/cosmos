@@ -13,6 +13,7 @@ import { toggleBookmark } from '@/features/objects'
 import { useLibraryStore } from '@/stores/useLibraryStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import { objectName } from './objectInfo'
+import { t } from '@/i18n'
 
 /**
  * Menu chuột phải trên một thiên thể: Focus, Xem chi tiết, Yêu thích; đối tượng tự tạo thêm
@@ -36,11 +37,20 @@ export function AppContextMenu() {
     ? []
     : [
         ...(created.kind === 'star' && !insideSystemOf(created.object.id)
-          ? [{ id: 'enter', label: 'Vào hệ', onSelect: run(() => enterCreatedSystem(object.id)) }]
+          ? [
+              {
+                id: 'enter',
+                label: t('Vào hệ', 'Enter system'),
+                onSelect: run(() => enterCreatedSystem(object.id)),
+              },
+            ]
           : []),
         {
           id: 'edit',
-          label: created.kind === 'moon' ? `Sửa ${created.object.name}` : 'Sửa',
+          label:
+            created.kind === 'moon'
+              ? `${t('Sửa', 'Edit')} ${created.object.name}`
+              : t('Sửa', 'Edit'),
           onSelect: run(() => openEdit(ownerId!)),
         },
         ...(created.kind === 'moon'
@@ -48,12 +58,12 @@ export function AppContextMenu() {
           : [
               {
                 id: 'duplicate',
-                label: 'Nhân bản',
+                label: t('Nhân bản', 'Duplicate'),
                 onSelect: run(() => duplicateCreated(object.id)),
               },
               {
                 id: 'delete',
-                label: 'Xoá…',
+                label: t('Xoá…', 'Delete…'),
                 shortcut: 'Del',
                 onSelect: run(() => requestDelete(object.id)),
               },
@@ -78,7 +88,7 @@ export function AppContextMenu() {
         },
         {
           id: 'follow',
-          label: 'Theo dõi (Follow)',
+          label: t('Theo dõi (Follow)', 'Follow'),
           onSelect: () => {
             close()
             followAny(object.id)
@@ -86,7 +96,7 @@ export function AppContextMenu() {
         },
         {
           id: 'details',
-          label: 'Xem chi tiết',
+          label: t('Xem chi tiết', 'View details'),
           onSelect: () => {
             const sel = useSelectionStore.getState()
             sel.select(object.id)
@@ -96,7 +106,9 @@ export function AppContextMenu() {
         },
         {
           id: 'bookmark',
-          label: bookmarks.includes(object.id) ? 'Bỏ yêu thích' : 'Yêu thích',
+          label: bookmarks.includes(object.id)
+            ? t('Bỏ yêu thích', 'Remove favorite')
+            : t('Yêu thích', 'Favorite'),
           onSelect: () => toggleBookmark(object.id, object.name),
         },
         ...createdItems,

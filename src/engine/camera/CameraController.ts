@@ -21,6 +21,7 @@ import {
   systemViewpoint,
   UNITS_PER_AU,
 } from './systemScale'
+import { t } from '@/i18n'
 
 /** dt tối đa mỗi frame: tab bị treo/giật không làm camera nhảy xa. */
 const MAX_DT = 0.1
@@ -670,7 +671,10 @@ export class CameraController {
           useUiStore
             .getState()
             .notify(
-              'Trong hệ sao không hỗ trợ chế độ bay tự do (Free); dùng Orbit, Follow, Top hoặc Side.',
+              t(
+                'Trong hệ sao không hỗ trợ chế độ bay tự do (Free); dùng Orbit, Follow, Top hoặc Side.',
+                'Free flight is not available inside a star system; use Orbit, Follow, Top or Side.',
+              ),
               'free',
             )
           this.freeNoticeShown = true

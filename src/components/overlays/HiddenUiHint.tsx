@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { HideUiIcon } from '@/components/toolbar/icons'
+import { t } from '@/i18n'
 
 /** Thời gian gợi ý hiện trước khi mờ hẳn (ms). */
 const HINT_MS = 2500
@@ -30,10 +31,14 @@ export function HiddenUiHint({ touch, onShow }: HiddenUiHintProps) {
       >
         <span className="rounded-full bg-black/60 px-4 py-1.5 text-center text-xs text-white/70">
           {touch ? (
-            'Chạm 3 ngón hoặc nút góc phải để hiện lại giao diện'
+            t(
+              'Chạm 3 ngón hoặc nút góc phải để hiện lại giao diện',
+              'Tap with 3 fingers or the corner button to show the interface',
+            )
           ) : (
             <>
-              Nhấn <kbd className="font-sans font-semibold text-white">H</kbd> để hiện lại giao diện
+              {t('Nhấn', 'Press')} <kbd className="font-sans font-semibold text-white">H</kbd>{' '}
+              {t('để hiện lại giao diện', 'to show the interface')}
             </>
           )}
         </span>
@@ -42,7 +47,7 @@ export function HiddenUiHint({ touch, onShow }: HiddenUiHintProps) {
         <button
           type="button"
           onClick={onShow}
-          aria-label="Hiện giao diện"
+          aria-label={t('Hiện giao diện', 'Show interface')}
           className="fixed right-[max(0.75rem,env(safe-area-inset-right))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white/50 active:bg-white/15"
         >
           <HideUiIcon />

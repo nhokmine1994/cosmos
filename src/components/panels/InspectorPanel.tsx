@@ -1,5 +1,6 @@
 import type { DataClass } from '@/types/celestial'
 import { BookmarkIcon, FocusIcon } from '@/components/toolbar/icons'
+import { t } from '@/i18n'
 
 export interface InspectorRow {
   label: string
@@ -47,7 +48,7 @@ const BUTTON =
 export function InspectorPanel(p: InspectorPanelProps) {
   return (
     <section
-      aria-label={`Thông tin: ${p.name}`}
+      aria-label={`${t('Thông tin', 'Details')}: ${p.name}`}
       className="cosmos-rise phone-p:top-[3.25rem] phone-p:right-2 phone-p:left-2 phone-p:max-h-[42vh] phone-p:w-auto phone-p:max-w-none phone-l:top-2 phone-l:right-[max(0.5rem,env(safe-area-inset-right))] phone-l:max-h-[calc(100dvh-1rem)] phone-l:w-[min(20rem,40vw)] fixed top-4 right-4 z-30 flex max-h-[calc(100vh-2rem)] w-[22rem] max-w-[calc(100vw-2rem)] flex-col rounded-2xl border border-white/10 bg-black/70 text-sm text-white/85 shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
     >
       <header className="flex items-start gap-2 p-4 pb-3">
@@ -63,7 +64,11 @@ export function InspectorPanel(p: InspectorPanelProps) {
         <button
           type="button"
           onClick={p.onToggleCollapsed}
-          aria-label={p.collapsed ? 'Mở rộng thông tin' : 'Thu gọn thông tin'}
+          aria-label={
+            p.collapsed
+              ? t('Mở rộng thông tin', 'Expand details')
+              : t('Thu gọn thông tin', 'Collapse details')
+          }
           className="rounded px-1.5 text-white/50 hover:text-white focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none"
         >
           {p.collapsed ? '▾' : '▴'}
@@ -71,7 +76,7 @@ export function InspectorPanel(p: InspectorPanelProps) {
         <button
           type="button"
           onClick={p.onClose}
-          aria-label="Bỏ chọn"
+          aria-label={t('Bỏ chọn', 'Deselect')}
           className="rounded px-1.5 text-lg leading-none text-white/50 hover:text-white focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none"
         >
           ×
@@ -85,7 +90,7 @@ export function InspectorPanel(p: InspectorPanelProps) {
               <FocusIcon /> Focus <kbd className="text-white/40">F</kbd>
             </button>
             <button type="button" onClick={p.onFollow} className={BUTTON}>
-              Theo dõi
+              {t('Theo dõi', 'Follow')}
             </button>
             <button
               type="button"
@@ -94,7 +99,7 @@ export function InspectorPanel(p: InspectorPanelProps) {
               className={BUTTON}
             >
               <BookmarkIcon filled={p.bookmarked} />
-              {p.bookmarked ? 'Đã yêu thích' : 'Yêu thích'}
+              {p.bookmarked ? t('Đã yêu thích', 'Favorited') : t('Yêu thích', 'Favorite')}
             </button>
             {p.extraActions?.map((a) => (
               <button
@@ -115,7 +120,7 @@ export function InspectorPanel(p: InspectorPanelProps) {
                 <dd className="min-w-0 flex-1 text-white/85">{r.value}</dd>
                 {r.dataClass && (
                   <span
-                    title={`Nguồn: ${p.dataClassLabels[r.dataClass]}`}
+                    title={`${t('Nguồn', 'Source')}: ${p.dataClassLabels[r.dataClass]}`}
                     className={`shrink-0 rounded border px-1 text-[10px] leading-4 ${CLASS_STYLE[r.dataClass]}`}
                   >
                     {p.dataClassLabels[r.dataClass]}

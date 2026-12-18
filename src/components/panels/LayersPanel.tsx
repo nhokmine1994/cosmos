@@ -1,5 +1,6 @@
 import { Panel } from './Panel'
 import type { ToggleOption } from './SettingsPanel'
+import { t } from '@/i18n'
 
 interface LayersPanelProps {
   layers: readonly ToggleOption[]
@@ -10,7 +11,7 @@ interface LayersPanelProps {
 /** Bảng bật/tắt lớp hiển thị. Chỉ hiển thị, dữ liệu do nơi gọi đưa vào. */
 export function LayersPanel({ layers, onReset, onClose }: LayersPanelProps) {
   return (
-    <Panel title="Lớp hiển thị" onClose={onClose}>
+    <Panel title={t('Lớp hiển thị', 'Layers')} onClose={onClose}>
       <div className="flex flex-col gap-3">
         {layers.map((t) => (
           <label key={t.id} className="flex cursor-pointer items-start gap-3">
@@ -32,7 +33,7 @@ export function LayersPanel({ layers, onReset, onClose }: LayersPanelProps) {
         onClick={onReset}
         className="mt-4 w-full rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/75 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none"
       >
-        Khôi phục mặc định
+        {t('Khôi phục mặc định', 'Reset to defaults')}
       </button>
     </Panel>
   )

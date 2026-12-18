@@ -1,3 +1,4 @@
+import './languageSync'
 import { CameraRig } from '@/engine/camera'
 import { AdaptiveQuality, QUALITY_PRESETS, useRenderQuality } from '@/engine/quality'
 import { RenderPipeline } from '@/engine/rendering'

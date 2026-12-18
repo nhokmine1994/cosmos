@@ -1,4 +1,5 @@
 import type { SurfaceType } from '@/types/creation'
+import { t } from '@/i18n'
 
 /** Giới hạn thông số (form, kiểm tra file nhập, kẹp giá trị). */
 export const LIMITS = {
@@ -32,12 +33,22 @@ export const PLACEMENT_BOUNDS = { radius: 500, halfThickness: 10.5 }
 export const SURFACES: readonly SurfaceType[] = ['rocky', 'desert', 'ocean', 'ice', 'lava', 'gas']
 
 export const SURFACE_LABEL: Record<SurfaceType, string> = {
-  rocky: 'Đá',
-  desert: 'Sa mạc',
-  ocean: 'Đại dương',
-  ice: 'Băng',
+  get rocky() {
+    return t('Đá', 'Rocky')
+  },
+  get desert() {
+    return t('Sa mạc', 'Desert')
+  },
+  get ocean() {
+    return t('Đại dương', 'Ocean')
+  },
+  get ice() {
+    return t('Băng', 'Ice')
+  },
   lava: 'Dung nham',
-  gas: 'Khí khổng lồ',
+  get gas() {
+    return t('Khí khổng lồ', 'Gas giant')
+  },
 }
 
 /** Màu gợi ý theo bề mặt (khi đổi bề mặt mà người dùng chưa tự chọn màu). */

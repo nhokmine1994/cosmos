@@ -21,6 +21,7 @@ import {
   ValidationError,
   vec3 as vec3Of,
 } from '@/utils/validate'
+import { t } from '@/i18n'
 
 /** Phiên làm việc: thứ được hỏi trước khi khôi phục (camera, thời gian, đối tượng đang chọn). */
 export interface SessionSnapshot {
@@ -134,7 +135,22 @@ export function parseSettings(v: unknown, defaults: AppSettings, path = 'setting
     sizeScale: pick('sizeScale', (x, p) => oneOf(x, SIZE_SCALES, p)),
     reducedMotion: pick('reducedMotion', bool),
     adaptiveQuality: pick('adaptiveQuality', bool),
+    language: pick('language', (x, p) => oneOf(x, LANGUAGES, p)),
+    keyBindings: pick('keyBindings', parseKeyBindings),
   }
+}
+
+const LANGUAGES = ['vi', 'en'] as const
+
+/** Phím tắt: id hành động → mã phím (KeyboardEvent.code). Mục không hợp lệ bị bỏ qua. */
+function parseKeyBindings(v: unknown, path: string): Record<string, string> {
+  const o = obj(v, path)
+  const out: Record<string, string> = {}
+  for (const [k, code] of Object.entries(o)) {
+    if (/^[a-zA-Z]{1,32}$/.test(k) && typeof code === 'string' && /^[A-Za-z0-9]{1,24}$/.test(code))
+      out[k] = code
+  }
+  return out
 }
 
 function parseSavedView(v: unknown, path: string): SavedView {
@@ -160,19 +176,30 @@ export function parseLibrary(v: unknown, path = 'library'): LibraryData {
 
 /** Đọc file xuất: kiểm tra định dạng, phiên bản, từng trường; lỗi có đường dẫn để báo người dùng. */
 export function parseExport(text: string, defaults: AppSettings): ParseResult<ExportFile> {
-  if (text.length > IMPORT_MAX_BYTES) return { ok: false, error: 'File quá lớn.' }
+  if (text.length > IMPORT_MAX_BYTES)
+    return { ok: false, error: t('File quá lớn.', 'File too large.') }
   let raw: unknown
   try {
     raw = JSON.parse(text)
   } catch {
-    return { ok: false, error: 'Không phải JSON hợp lệ.' }
+    return { ok: false, error: t('Không phải JSON hợp lệ.', 'Not valid JSON.') }
   }
   try {
     const o = obj(raw, 'file')
-    if (o.format !== EXPORT_FORMAT) return { ok: false, error: 'Không phải file xuất của COSMOS.' }
+    if (o.format !== EXPORT_FORMAT)
+      return {
+        ok: false,
+        error: t('Không phải file xuất của COSMOS.', 'Not a COSMOS export file.'),
+      }
     const version = num(o.version, 'version', 1)
     if (version > EXPORT_VERSION) {
-      return { ok: false, error: `File từ phiên bản mới hơn (v${version}); hãy cập nhật COSMOS.` }
+      return {
+        ok: false,
+        error: t(
+          `File từ phiên bản mới hơn (v${version}); hãy cập nhật COSMOS.`,
+          `File from a newer version (v${version}); please update COSMOS.`,
+        ),
+      }
     }
     return {
       ok: true,
@@ -187,7 +214,8 @@ export function parseExport(text: string, defaults: AppSettings): ParseResult<Ex
       },
     }
   } catch (e) {
-    if (e instanceof ValidationError) return { ok: false, error: `Dữ liệu sai ở ${e.message}` }
+    if (e instanceof ValidationError)
+      return { ok: false, error: `${t('Dữ liệu sai ở', 'Invalid data at')} ${e.message}` }
     throw e
   }
 }

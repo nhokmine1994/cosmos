@@ -12,14 +12,14 @@ import { BODIES, createdSystemBodies, systemLabels } from '@/features/solar-syst
 import { CATALOG, registerLabelElement } from '@/features/objects'
 import { createdStarLabels } from '@/features/creation'
 import { isStar } from '@/features/creation/model/factory'
-import { useEffect, useMemo } from 'react'
+import { Fragment, useEffect, useMemo } from 'react'
 import { displayedCreations, useCreationStore } from '@/stores/useCreationStore'
 import { FULLSCREEN_TOAST_KEY, useDisplayActions } from '@/hooks/useDisplayActions'
 import { useFullscreenState } from '@/hooks/useFullscreenState'
 import { usePresence } from '@/hooks/usePresence'
 import { useUiShortcuts } from '@/hooks/useUiShortcuts'
 import { useCoarsePointer, useLayoutAttribute } from '@/hooks/useLayout'
-import { TOUCH_HELP } from '@/components/controls/CameraModeHud'
+import { touchHelp } from '@/components/controls/touchHelp'
 import { useUiStore } from '@/stores/useUiStore'
 import { useObjectShortcuts } from '@/hooks/useObjectShortcuts'
 import { ConfirmDialog } from '@/components/overlays/ConfirmDialog'
@@ -61,6 +61,10 @@ export function UiLayer() {
   const { enterFullscreen, continueWindowed } = useDisplayActions()
   const fullscreen = useFullscreenState()
   const layout = useLayoutAttribute()
+  // Đổi ngôn ngữ: gắn lại cây giao diện để mọi chuỗi t() đổi ngay (trạng thái nằm trong store).
+  const language = useAppStore((s) => s.settings.language)
+  const setLanguage = (lang: 'vi' | 'en') =>
+    useAppStore.getState().updateSettings({ language: lang })
   const coarse = useCoarsePointer()
   const setUiHidden = useUiStore((s) => s.setUiHidden)
   const notify = useUiStore((s) => s.notify)
@@ -92,7 +96,7 @@ export function UiLayer() {
     } catch {
       // Trình duyệt chặn localStorage: vẫn nhắc (mỗi lần mở).
     }
-    notify(TOUCH_HELP, 'touch-help')
+    notify(touchHelp(), 'touch-help')
   }, [phase, coarse, notify])
 
   // Đọc phiên trước + autosave (IndexedDB) suốt vòng đời app.
@@ -104,7 +108,7 @@ export function UiLayer() {
   }, [fullscreen, dismissToastKey])
 
   return (
-    <>
+    <Fragment key={language}>
       {/* Luôn gắn: vòng lặp frame tự ẩn nhãn khi chưa vào hoặc đang ẩn giao diện. */}
       <ObjectLabels items={CATALOG} register={registerLabelElement} />
       <ObjectLabels items={systemLabelItems} register={systemLabels.register} />
@@ -150,8 +154,10 @@ export function UiLayer() {
           preferred={preferred}
           onEnterFullscreen={enterFullscreen}
           onContinueWindowed={continueWindowed}
+          language={language}
+          onLanguageChange={setLanguage}
         />
       )}
-    </>
+    </Fragment>
   )
 }

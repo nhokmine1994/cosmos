@@ -1,4 +1,5 @@
 import { BUTTON, ICON_BUTTON } from './fields'
+import { t } from '@/i18n'
 
 export interface StudioRow {
   id: string
@@ -57,16 +58,16 @@ export function CreationList(p: CreationListProps) {
         type="button"
         className={ICON_BUTTON}
         onClick={() => p.onEdit(r.id)}
-        aria-label={`Sửa ${r.name}`}
+        aria-label={`${t('Sửa', 'Edit')} ${r.name}`}
       >
-        Sửa
+        {t('Sửa', 'Edit')}
       </button>
       <button
         type="button"
         className={ICON_BUTTON}
         onClick={() => p.onDuplicate(r.id)}
-        aria-label={`Nhân bản ${r.name}`}
-        title="Nhân bản"
+        aria-label={`${t('Nhân bản', 'Duplicate')} ${r.name}`}
+        title={t('Nhân bản', 'Duplicate')}
       >
         ⧉
       </button>
@@ -74,8 +75,8 @@ export function CreationList(p: CreationListProps) {
         type="button"
         className={`${ICON_BUTTON} hover:text-rose-200`}
         onClick={() => p.onDelete(r.id)}
-        aria-label={`Xoá ${r.name}`}
-        title="Xoá"
+        aria-label={`${t('Xoá', 'Delete')} ${r.name}`}
+        title={t('Xoá', 'Delete')}
       >
         ✕
       </button>
@@ -86,19 +87,21 @@ export function CreationList(p: CreationListProps) {
     <>
       <div className="mb-3 grid grid-cols-3 gap-1.5">
         <button type="button" className={BUTTON} onClick={() => p.onCreatePlanet()}>
-          + Hành tinh
+          {t('+ Hành tinh', '+ Planet')}
         </button>
         <button type="button" className={BUTTON} onClick={p.onCreateStar}>
-          + Ngôi sao
+          {t('+ Ngôi sao', '+ Star')}
         </button>
         <button type="button" className={BUTTON} onClick={p.onCreateSystem}>
-          + Hệ sao
+          {t('+ Hệ sao', '+ System')}
         </button>
       </div>
       {empty && (
         <p className="mb-3 text-xs text-white/45">
-          Chưa có gì. Tạo hành tinh quanh Mặt Trời, hoặc một ngôi sao / hệ sao mới tại nơi bạn đang
-          nhìn.
+          {t(
+            'Chưa có gì. Tạo hành tinh quanh Mặt Trời, hoặc một ngôi sao / hệ sao mới tại nơi bạn đang nhìn.',
+            'Nothing yet. Create a planet around the Sun, or a new star / star system where you are looking.',
+          )}
         </p>
       )}
       {p.groups.map((g) =>
@@ -114,7 +117,7 @@ export function CreationList(p: CreationListProps) {
                   className={ICON_BUTTON}
                   onClick={() => p.onCreatePlanet(g.hostId)}
                 >
-                  + hành tinh
+                  {t('+ hành tinh', '+ planet')}
                 </button>
               )}
             </div>
@@ -131,7 +134,7 @@ export function CreationList(p: CreationListProps) {
           onClick={p.onClearAll}
           className={`${BUTTON} w-full hover:border-rose-300/40 hover:text-rose-100`}
         >
-          Xoá tất cả…
+          {t('Xoá tất cả…', 'Delete all…')}
         </button>
       )}
     </>

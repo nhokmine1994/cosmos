@@ -6,6 +6,7 @@ import { AdaptiveQualityController } from './AdaptiveQualityController'
 import { measureFrameCost } from './measureFrameCost'
 import { QUALITY_STEPS } from './qualitySteps'
 import { useRenderQuality } from './renderQualityStore'
+import { t } from '@/i18n'
 
 const ADAPTIVE_TOAST_KEY = 'adaptive-quality'
 
@@ -41,7 +42,13 @@ export function AdaptiveQuality({ enabled, baseScale }: AdaptiveQualityProps) {
           notifiedReduced.current = true
           useUiStore
             .getState()
-            .notify('GPU đang tải cao — đã tự giảm chi tiết để giữ 60 FPS.', ADAPTIVE_TOAST_KEY)
+            .notify(
+              t(
+                'GPU đang tải cao — đã tự giảm chi tiết để giữ 60 FPS.',
+                'The GPU is under heavy load — detail was reduced to hold 60 FPS.',
+              ),
+              ADAPTIVE_TOAST_KEY,
+            )
         } else if (level === 0 && notifiedReduced.current) {
           notifiedReduced.current = false
           useUiStore.getState().dismissToastKey(ADAPTIVE_TOAST_KEY)

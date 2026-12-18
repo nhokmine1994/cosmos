@@ -6,6 +6,7 @@ import {
   ResetTimeIcon,
   SlowerIcon,
 } from '@/components/toolbar/icons'
+import { t } from '@/i18n'
 
 export interface RatePreset {
   id: string
@@ -69,17 +70,20 @@ export function TimelineBar(p: TimelineBarProps) {
 
   return (
     <section
-      aria-label="Thời gian mô phỏng"
+      aria-label={t('Thời gian mô phỏng', 'Simulation time')}
       className="cosmos-rise phone:gap-x-2 phone:px-2 phone:py-1.5 phone:text-xs phone-l:bottom-2 fixed bottom-(--ui-bottom) left-1/2 z-30 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-2xl border border-white/10 bg-black/70 px-3 py-2 text-sm text-white/85 shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
     >
       <div className="flex items-center">
-        <IconButton label="Chậm hơn" onClick={p.onSlower} disabled={!p.canSlower}>
+        <IconButton label={t('Chậm hơn', 'Slower')} onClick={p.onSlower} disabled={!p.canSlower}>
           <SlowerIcon />
         </IconButton>
-        <IconButton label={p.playing ? 'Tạm dừng' : 'Chạy'} onClick={p.onTogglePlay}>
+        <IconButton
+          label={p.playing ? t('Tạm dừng', 'Pause') : t('Chạy', 'Play')}
+          onClick={p.onTogglePlay}
+        >
           {p.playing ? <PauseIcon /> : <PlayIcon />}
         </IconButton>
-        <IconButton label="Nhanh hơn" onClick={p.onFaster} disabled={!p.canFaster}>
+        <IconButton label={t('Nhanh hơn', 'Faster')} onClick={p.onFaster} disabled={!p.canFaster}>
           <FasterIcon />
         </IconButton>
       </div>
@@ -95,7 +99,11 @@ export function TimelineBar(p: TimelineBarProps) {
         <button
           type="button"
           aria-expanded={expanded}
-          aria-label={expanded ? 'Thu gọn thanh thời gian' : 'Thêm tuỳ chọn thời gian'}
+          aria-label={
+            expanded
+              ? t('Thu gọn thanh thời gian', 'Collapse timeline')
+              : t('Thêm tuỳ chọn thời gian', 'More time options')
+          }
           onClick={() => setExpanded((v) => !v)}
           className="grid h-9 w-9 place-items-center rounded-lg text-white/70 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none"
         >
@@ -104,7 +112,11 @@ export function TimelineBar(p: TimelineBarProps) {
       )}
       {showExtras && (
         <>
-          <div role="group" aria-label="Tốc độ" className="flex flex-wrap justify-center gap-1">
+          <div
+            role="group"
+            aria-label={t('Tốc độ', 'Speed')}
+            className="flex flex-wrap justify-center gap-1"
+          >
             {p.presets.map((r) => (
               <button
                 key={r.id}
@@ -128,7 +140,7 @@ export function TimelineBar(p: TimelineBarProps) {
           >
             <input
               type="date"
-              aria-label="Chọn ngày"
+              aria-label={t('Chọn ngày', 'Pick a date')}
               value={dateInput}
               min={p.minDate}
               max={p.maxDate}
@@ -142,9 +154,15 @@ export function TimelineBar(p: TimelineBarProps) {
               onMouseDown={(e) => e.preventDefault()}
               className={`${CHIP} border border-white/15 text-white/80 hover:bg-white/10`}
             >
-              Tới
+              {t('Tới', 'Go')}
             </button>
-            <IconButton label="Về hiện tại (đặt lại thời gian và tốc độ)" onClick={p.onReset}>
+            <IconButton
+              label={t(
+                'Về hiện tại (đặt lại thời gian và tốc độ)',
+                'Back to now (reset time and speed)',
+              )}
+              onClick={p.onReset}
+            >
               <ResetTimeIcon />
             </IconButton>
           </form>
@@ -156,7 +174,7 @@ export function TimelineBar(p: TimelineBarProps) {
               onChange={(e) => p.onSizeExaggeratedChange(e.target.checked)}
               className="h-4 w-4 accent-sky-400"
             />
-            Phóng to hành tinh
+            {t('Phóng to hành tinh', 'Enlarge planets')}
           </label>
         </>
       )}

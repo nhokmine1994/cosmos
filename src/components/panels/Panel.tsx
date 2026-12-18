@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { t } from '@/i18n'
 
 interface PanelProps {
   title: string
@@ -27,7 +28,7 @@ export function Panel({ title, onClose, children, actions, wide }: PanelProps) {
         <button
           type="button"
           onClick={onClose}
-          aria-label={`Đóng ${title}`}
+          aria-label={`${t('Đóng', 'Close')} ${title}`}
           className="rounded px-1.5 text-lg leading-none text-white/50 hover:text-white focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none"
         >
           ×

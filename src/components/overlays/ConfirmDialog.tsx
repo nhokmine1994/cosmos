@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { t } from '@/i18n'
 
 interface ConfirmDialogProps {
   title: string
@@ -52,7 +53,7 @@ export function ConfirmDialog({
             onClick={onCancel}
             className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/80 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none"
           >
-            Huỷ
+            {t('Huỷ', 'Cancel')}
           </button>
           <button
             type="button"

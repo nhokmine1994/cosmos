@@ -11,7 +11,7 @@ import { CINEMATIC_STOPS } from './cinematicTour'
 import { FreeCameraModel, type ViewInfo } from './FreeCameraModel'
 import { InputController, type FrameInput } from './InputController'
 import { OrbitCameraModel, SIDE_PHI, TOP_PHI, type OrbitLimits } from './OrbitCameraModel'
-import { emitPointerClick, emitPointerHover } from './pointerBus'
+import { emitPointerClick, emitPointerHover, emitPointerMultiTap } from './pointerBus'
 import type { CameraRigApi, CameraView } from './rigApi'
 import {
   getSystemDirectory,
@@ -186,6 +186,7 @@ export class CameraController {
     })
     this.input.onClick = emitPointerClick
     this.input.onHover = emitPointerHover
+    this.input.onMultiTap = emitPointerMultiTap
   }
 
   api(): CameraRigApi {

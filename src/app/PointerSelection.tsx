@@ -9,10 +9,15 @@ import { focusAny } from './navigation'
 
 /** Hai lần click trái lên cùng đối tượng trong khoảng này (ms) = Focus. */
 const DOUBLE_CLICK_MS = 350
+/** Chạm đúp bằng ngón tay chậm hơn chuột. */
+const DOUBLE_TAP_MS = 450
+/** Bán kính chạm tối thiểu (px): đầu ngón tay ~ 9 mm. */
+const TOUCH_PICK_RADIUS = 24
 
 /**
- * Chọn bằng chuột cho mọi nguồn marker (thiên hà, Hệ Mặt Trời): click trái chọn, double-click
- * Focus, click phải mở menu, rê chuột đổi con trỏ. Đặt trong canvas (cần vòng lặp frame).
+ * Chọn bằng chuột/cảm ứng cho mọi nguồn marker (thiên hà, Hệ Mặt Trời): click/chạm chọn,
+ * double-click/chạm đúp Focus, click phải/nhấn giữ mở menu, chạm 3 ngón ẩn/hiện giao diện,
+ * rê chuột đổi con trỏ. Đặt trong canvas (cần vòng lặp frame).
  */
 export function PointerSelection() {
   const canvas = useThree((s) => s.gl.domElement)
@@ -24,9 +29,13 @@ export function PointerSelection() {
       onHover: (p) => {
         pointer.current = p
       },
-      onClick: (x, y, button) => {
+      onMultiTap: (fingers) => {
+        const ui = useUiStore.getState()
+        if (fingers >= 3 && ui.phase === 'explore') ui.toggleUiHidden()
+      },
+      onClick: (x, y, button, touch) => {
         if (useUiStore.getState().phase !== 'explore') return
-        const id = pickAt(x, y)
+        const id = pickAt(x, y, touch ? TOUCH_PICK_RADIUS : 0)
         const sel = useSelectionStore.getState()
         if (button === 2) {
           if (id) {
@@ -41,7 +50,7 @@ export function PointerSelection() {
           return
         }
         const now = performance.now()
-        if (id && last.id === id && now - last.time < DOUBLE_CLICK_MS) {
+        if (id && last.id === id && now - last.time < (touch ? DOUBLE_TAP_MS : DOUBLE_CLICK_MS)) {
           focusAny(id)
           last = { id: '', time: 0 }
           return

@@ -125,6 +125,8 @@ async function open(cdp) {
   await cdp.send('Page.navigate', { url })
   await sleep(3000)
   await cdp.evaluate(HELPERS)
+  // Hồ sơ mới: bỏ phần giới thiệu lần đầu (thử riêng ở onboarding-e2e.mjs).
+  await cdp.evaluate(`localStorage.setItem('cosmos-onboarding', '1')`)
   await cdp.evaluate(`__t.btn('CONTINUE WINDOWED').click()`)
   await sleep(8000)
   await cdp.evaluate(HELPERS)

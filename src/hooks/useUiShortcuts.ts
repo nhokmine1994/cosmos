@@ -1,7 +1,9 @@
 import { useEffect } from 'react'
 import { isAction } from '@/features/keybindings'
+import { endOnboarding } from '@/app/onboarding'
 import { useCinematicStore } from '@/stores/useCinematicStore'
 import { useCreationStore } from '@/stores/useCreationStore'
+import { useOnboardingStore } from '@/stores/useOnboardingStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import { useUiStore } from '@/stores/useUiStore'
 
@@ -12,7 +14,7 @@ function isTyping(e: KeyboardEvent): boolean {
 
 /**
  * ESC đóng lớp trên cùng: hộp xác nhận → menu chuột phải → form Creation Studio (về danh sách)
- * → bảng đang mở → bỏ chọn đối tượng.
+ * → bảng đang mở → phần giới thiệu → bỏ chọn đối tượng.
  */
 function closeTopmost() {
   const cin = useCinematicStore.getState()
@@ -24,6 +26,7 @@ function closeTopmost() {
   else if (sel.contextMenu) sel.closeContextMenu()
   else if (ui.openPanel === 'create' && creation.draft) creation.setDraft(null)
   else if (ui.openPanel) ui.closePanel()
+  else if (useOnboardingStore.getState().active) endOnboarding()
   else if (sel.selectedId) sel.select(null)
 }
 
@@ -38,6 +41,7 @@ export function useUiShortcuts() {
       else if (
         isAction(e, 'cinematic') &&
         ui.phase === 'explore' &&
+        !useOnboardingStore.getState().active &&
         (!ui.uiHidden || useCinematicStore.getState().active)
       ) {
         useCinematicStore.getState().toggle()

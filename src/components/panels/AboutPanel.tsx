@@ -1,15 +1,17 @@
 import { t } from '@/i18n'
+import { BUTTON } from '@/components/creation/fields'
 import { Panel } from './Panel'
 
 interface AboutPanelProps {
   onClose: () => void
+  onReplayTour: () => void
 }
 
 const LINK = 'underline decoration-white/30 underline-offset-2 hover:text-white'
 const HEADING = 'mb-1.5 font-semibold tracking-wider text-white/85 uppercase'
 
 /** Bảng Giới thiệu: mô tả ngắn ứng dụng, nguồn dữ liệu thiên văn và ghi nguồn texture hành tinh. */
-export function AboutPanel({ onClose }: AboutPanelProps) {
+export function AboutPanel({ onClose, onReplayTour }: AboutPanelProps) {
   return (
     <Panel title={t('Giới thiệu', 'About')} onClose={onClose} wide>
       <div className="space-y-4 text-xs leading-relaxed text-white/75">
@@ -21,6 +23,13 @@ export function AboutPanel({ onClose }: AboutPanelProps) {
               'An interactive 3D simulator for exploring the Milky Way & the Solar System, running entirely in the browser (Vite, React, TypeScript, Three.js / React Three Fiber).',
             )}
           </p>
+          <button
+            type="button"
+            onClick={onReplayTour}
+            className={`${BUTTON} mt-3 w-full pointer-coarse:py-3.5`}
+          >
+            {t('Xem lại giới thiệu', 'Replay the tour')}
+          </button>
         </section>
 
         <section className="border-t border-white/10 pt-3">

@@ -3,6 +3,9 @@
 /* Bố cục điện thoại (data-layout do useLayoutAttribute ghi lên <html>): phone = cả hai hướng. */
 @custom-variant phone (&:where([data-layout='portrait'] *, [data-layout='landscape'] *));
 @custom-variant phone-p (&:where([data-layout='portrait'] *));
+/* Cửa sổ thấp (laptop 1366×768, tablet ngang): toolbar thu nhỏ để không tràn. */
+@custom-variant short-fine (@media (pointer: fine) and (min-height: 480px) and (max-height: 720px));
+@custom-variant short-coarse (@media (pointer: coarse) and (min-width: 640px) and (min-height: 480px) and (max-height: 800px));
 @custom-variant phone-l (&:where([data-layout='landscape'] *));
 
 :root {

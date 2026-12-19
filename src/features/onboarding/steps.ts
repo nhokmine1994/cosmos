@@ -137,8 +137,8 @@ export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
     title: () => t('Trái Đất', 'Earth'),
     body: () =>
       t(
-        'Nhà của chúng ta, cùng Mặt Trăng quay quanh. Mọi thiên thể có tên đều chọn và bay tới được.',
-        'Home, with the Moon in orbit. You can select and fly to any object with a name.',
+        'Nhà của chúng ta, cùng Mặt Trăng. Thiên thể nào có tên cũng bay tới được.',
+        'Home, with its Moon. You can fly to any object with a name.',
       ),
     destination: { kind: 'system', bodyId: 'earth', zoomOut: 1.5 },
     mouse: (k) => [
@@ -148,11 +148,19 @@ export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
         action: t('bay tới', 'fly to it'),
       },
       { input: t('Bấm chuột phải', 'Right-click'), action: t('mở menu', 'open its menu') },
+      {
+        input: t('Lăn vào Trái Đất', 'Scroll into Earth'),
+        action: t('zoom xuống tận mặt đất', 'zoom all the way to the ground'),
+      },
     ],
     touch: () => [
       { input: t('Chạm', 'Tap'), action: t('chọn thiên thể', 'select an object') },
       { input: t('Chạm đúp', 'Double tap'), action: t('bay tới', 'fly to it') },
       { input: t('Nhấn giữ', 'Press and hold'), action: t('mở menu', 'open its menu') },
+      {
+        input: t('Mở 2 ngón', 'Pinch out'),
+        action: t('zoom xuống tận mặt đất', 'zoom all the way to the ground'),
+      },
     ],
   },
   {

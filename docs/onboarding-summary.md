@@ -10,6 +10,8 @@ Nhánh `onboarding` (từ `dev` `8f0c2e5`), gộp vào `dev`. Kế hoạch, mặ
 - **Xem lại giới thiệu** trong Cài đặt và bảng Giới thiệu; xong thì camera về đúng chỗ cũ.
 - Cờ `cosmos-onboarding` trong localStorage, ghi khi xem hết hoặc bỏ qua.
 
+Bổ sung sau khi zoom Trái Đất lên `dev`: chặng Trái Đất có thêm dòng "Lăn vào Trái Đất: zoom xuống tận mặt đất" (cảm ứng: "Mở 2 ngón"). Video hướng dẫn tiếng Anh: lời thoại và cách quay lại ở [`video-script.md`](video-script.md); file video không nằm trong repo.
+
 Sửa kèm: bảng Cài đặt trên máy tính cao hơn màn hình 1080p mà không cuộn được (có từ khi thêm bảng phím tắt), nay cuộn được; nút "BỎ QUA" lúc camera bay vào nay có tiếng Anh.
 
 ## Cấu trúc

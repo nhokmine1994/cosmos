@@ -100,7 +100,7 @@ export function PlanetEditor(p: PlanetEditorProps) {
       />
       <Section title={t('Vị trí', 'Position')}>
         <SelectField
-          label="Quay quanh"
+          label={t('Quay quanh', 'Orbits')}
           value={planet.hostId}
           options={p.hosts}
           onChange={p.onHostChange}

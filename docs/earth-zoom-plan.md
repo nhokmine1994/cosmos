@@ -12,7 +12,7 @@ Nhánh `earth-zoom` từ `dev` (`8f0c2e5`). Viết trước khi code. Mục tiê
 | EOxCloudless 2018–2025                                               | CC BY-**NC**-SA 4.0 (cấm thương mại, chia sẻ cùng giấy phép) | như trên                                 | Không mặc định: đẹp hơn (ít mây) nhưng không phải giấy phép mở hoàn toàn |
 | NASA GIBS Blue Marble                                                | Public domain                                                | `*`                                      | Không cần: chỉ tới z8, texture 2K hiện có đã đủ vai trò nền              |
 
-**Cập nhật 19/12/2026:** Hau chọn lớp 2018 (`s2cloudless-2018_3857`, CC BY-NC-SA 4.0) vì COSMOS phi thương mại; thay cho lớp 2016 ở bảng trên.
+**Cập nhật 19/12/2026:** Hau chọn lớp 2024 (`s2cloudless-2024_3857`, CC BY-NC-SA 4.0) vì COSMOS phi thương mại; thay cho lớp 2016 ở bảng trên.
 
 Lớp ảnh là một hằng số (`IMAGERY` trong `config.ts`), đổi năm chỉ cần sửa một chỗ (kèm dòng ghi nguồn). Máy chủ EOX có giới hạn tải khi đông: giới hạn số request song song, huỷ ô không còn cần, lùi dần khi lỗi.
 

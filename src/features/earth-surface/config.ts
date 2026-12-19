@@ -2,15 +2,15 @@
 export const EARTH_KM = 6371
 
 /**
- * Ảnh vệ tinh: EOxCloudless 2018, CC BY-NC-SA 4.0: CHỈ dùng phi thương mại (Hau chọn 19/12/2026).
+ * Ảnh vệ tinh: EOxCloudless 2024, CC BY-NC-SA 4.0: CHỈ dùng phi thương mại (Hau chọn 19/12/2026).
  * Nếu COSMOS có mục đích thương mại thì quay về lớp 2016 (`s2cloudless_3857`, CC BY 4.0).
  * Đổi lớp thì đổi luôn năm, dữ liệu và giấy phép ở đây; dòng ghi nguồn đọc từ các trường này.
  */
 export const IMAGERY = {
   url: (z: number, x: number, y: number) =>
-    `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2018_3857/default/g/${z}/${y}/${x}.jpg`,
-  year: '2018',
-  dataYears: '2017 & 2018',
+    `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/${z}/${y}/${x}.jpg`,
+  year: '2024',
+  dataYears: '2024',
   license: 'CC BY-NC-SA 4.0',
   licenseUrl: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
   /** Dưới mức này texture 2K có sẵn đã đủ nét. */

@@ -1,3 +1,4 @@
+import { storableView } from '@/features/my-location/privacyView'
 import { focusAny } from '@/app/navigation'
 import { LibraryPanel, type LibraryItem } from '@/components/panels/LibraryPanel'
 import { getCameraRig } from '@/engine/camera'
@@ -39,8 +40,19 @@ export function AppLibraryPanel() {
       favorites={favoriteItems}
       suggestedViewName={rig ? suggestViewName(rig.getView()) : t('Góc nhìn', 'View')}
       onSaveView={(name) => {
-        const view = getCameraRig()?.getView()
-        if (!view) return
+        const storable = storableView()
+        if (!storable) return
+        if (storable.masked) {
+          notify(
+            t(
+              'Không lưu góc nhìn này vì nó cho biết vị trí của bạn.',
+              'This view was not saved because it reveals your location.',
+            ),
+            'library',
+          )
+          return
+        }
+        const { view } = storable
         const saved = useLibraryStore.getState().addView(name, view, simClock.ms)
         notify(t(`Đã lưu góc nhìn "${saved.name}"`, `Saved view "${saved.name}"`), 'library')
       }}

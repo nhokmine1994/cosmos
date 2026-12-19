@@ -1,5 +1,6 @@
 import { getCameraRig, type CameraView } from '@/engine/camera'
 import { simClock } from '@/engine/time'
+import { storableView } from '@/features/my-location/privacyView'
 import { useAppStore } from '@/stores/useAppStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import { useSimStore } from '@/stores/useSimStore'
@@ -7,11 +8,11 @@ import type { SessionSnapshot } from './snapshot'
 
 /** Chụp phiên hiện tại; null khi camera chưa sẵn sàng. */
 export function captureSession(): SessionSnapshot | null {
-  const rig = getCameraRig()
-  if (!rig) return null
+  const storable = storableView()
+  if (!storable) return null
   return {
     savedAt: Date.now(),
-    camera: rig.getView(),
+    camera: storable.view,
     simTimeMs: simClock.ms,
     timeScale: useAppStore.getState().settings.timeScale,
     playing: useSimStore.getState().playing,

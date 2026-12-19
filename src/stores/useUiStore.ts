@@ -30,6 +30,8 @@ export interface ConfirmRequest {
   title: string
   message: string
   confirmLabel: string
+  /** 'danger' (mặc định): nút đỏ cho thao tác xoá; 'neutral': câu hỏi thường. */
+  tone?: 'danger' | 'neutral'
   onConfirm: () => void
 }
 

@@ -165,6 +165,15 @@ export const InfoIcon = () => (
   </Icon>
 )
 
+/** Vị trí của tôi: ống ngắm. */
+export const LocateIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="6.5" />
+    <circle cx="12" cy="12" r="1.8" />
+    <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
+  </Icon>
+)
+
 export const SandboxIcon = () => (
   <Icon>
     <circle cx="12" cy="12" r="2.2" />

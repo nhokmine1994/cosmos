@@ -31,17 +31,26 @@ Lớp ảnh là một hằng số (`IMAGERY` trong `config.ts`), đổi năm ch�
 - Chỉ gọi mạng ngoài khi camera gần hơn ~3 bán kính (Focus dừng ở 4 nên không gọi). Công tắc "Trái Đất chi tiết" trong Cài đặt để tắt hẳn.
 - Dòng ghi nguồn luôn hiện trên cảnh khi có ảnh vệ tinh, kể cả khi ẩn giao diện (điều khoản của EOX).
 
+## "Vị trí của tôi" (Hau thêm ngày 19/12/2026)
+
+- Nút trên toolbar. Bấm → hộp giải thích ngắn → "Tiếp tục" mới gọi Geolocation API (lúc đó trình duyệt mới hỏi quyền). Đã định vị rồi trong cùng phiên thì bấm lại đi thẳng.
+- Từ chối / không có / quá 15 giây / trình duyệt không hỗ trợ → một thông báo nhẹ, app chạy tiếp.
+- Toạ độ chỉ nằm trong bộ nhớ của tab (`useLocationStore`, không persist). Hai chỗ có thể lọt ra và cách chặn:
+  - **Tự lưu phiên / xuất JSON / lưu góc nhìn**: góc nhìn cách vị trí dưới 150 km thì tự lưu và xuất ghi góc nhìn Trái Đất chung chung; lưu góc nhìn có tên thì từ chối kèm lý do.
+  - **Ô bản đồ**: ảnh quanh đó vẫn phải tải từ EOX và AWS, nên họ biết khu vực đang xem (không biết toạ độ chính xác). Không tránh được khi bay tới đó → nói rõ trong hộp giải thích trước khi người dùng đồng ý.
+
 ## Tiêu chí nghiệm thu
 
-| #   | Tiêu chí                                                                                                                                                                                          |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | **Liền mạch:** zoom từ Focus Trái Đất xuống ≤ 2 km và ngược lại chỉ bằng con lăn; không có frame nào camera nhảy (bước tỉ lệ khoảng cách giữa hai frame không quá 2 lần frame lân cận).           |
-| 2   | **Đúng chỗ:** tâm nhìn ở toạ độ Hà Nội, Everest, Grand Canyon hiện đúng nơi; độ cao đỉnh Everest lấy từ DEM trong 8.848 ± 150 m; ô ảnh và texture nền khớp bờ biển.                               |
-| 3   | **Địa hình:** nghiêng camera thấy núi nhô lên khỏi đường chân trời; camera không chui xuống đất.                                                                                                  |
-| 4   | **Tải theo ô:** ở toàn cảnh thiên hà, toàn cảnh hệ và Focus Trái Đất có 0 request ra ngoài; một khung nhìn 1080p ≤ 250 ô vẽ; không quá 6 request song song mỗi nguồn; bộ nhớ đệm có trần.         |
-| 5   | **Mất mạng:** chặn cả hai nguồn → vẫn zoom được, thấy texture cũ, có thông báo trên dải trạng thái, 0 exception; mở lại mạng thì tự tải tiếp.                                                     |
-| 6   | **Cảm ứng (giả lập):** 1 ngón kéo mặt đất, chụm zoom, 2 ngón nghiêng; nút ≥ 40 px; không đè timeline/toolbar ở 375×812 và 812×375.                                                                |
-| 7   | **Ghi nguồn:** trên cảnh, trong Giới thiệu, trong `docs/credits.md`, đúng câu chữ EOX và danh sách Tilezen.                                                                                       |
-| 8   | **Lưu góc nhìn:** góc nhìn mặt đất lưu / khôi phục / xuất / nhập đúng; file cũ vẫn nhập được; `persistence-e2e` vẫn đạt.                                                                          |
-| 9   | **Hiệu năng (1080p, Cao, GTX 1060):** các góc nhìn cũ không chậm hơn `dev` quá 5%; góc nhìn mặt đất ≤ 1,5 ms/frame (Trái Đất cận cảnh hiện ~0,57 ms; Iris Xe ước chậm hơn 5–7 lần → còn < 16 ms). |
-| 10  | `format:check`, `lint`, `typecheck`, unit test, `build` đạt; `/cosmos/dev/` chạy được cả hai nguồn, 0 lỗi console.                                                                                |
+| #   | Tiêu chí                                                                                                                                                                                                                                                        |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Liền mạch:** zoom từ Focus Trái Đất xuống ≤ 2 km và ngược lại chỉ bằng con lăn; không có frame nào camera nhảy (bước tỉ lệ khoảng cách giữa hai frame không quá 2 lần frame lân cận).                                                                         |
+| 2   | **Đúng chỗ:** tâm nhìn ở toạ độ Hà Nội, Everest, Grand Canyon hiện đúng nơi; độ cao đỉnh Everest lấy từ DEM trong 8.848 ± 150 m; ô ảnh và texture nền khớp bờ biển.                                                                                             |
+| 3   | **Địa hình:** nghiêng camera thấy núi nhô lên khỏi đường chân trời; camera không chui xuống đất.                                                                                                                                                                |
+| 4   | **Tải theo ô:** ở toàn cảnh thiên hà, toàn cảnh hệ và Focus Trái Đất có 0 request ra ngoài; một khung nhìn 1080p ≤ 250 ô vẽ; không quá 6 request song song mỗi nguồn; bộ nhớ đệm có trần.                                                                       |
+| 5   | **Mất mạng:** chặn cả hai nguồn → vẫn zoom được, thấy texture cũ, có thông báo trên dải trạng thái, 0 exception; mở lại mạng thì tự tải tiếp.                                                                                                                   |
+| 6   | **Cảm ứng (giả lập):** 1 ngón kéo mặt đất, chụm zoom, 2 ngón nghiêng; nút ≥ 40 px; không đè timeline/toolbar ở 375×812 và 812×375.                                                                                                                              |
+| 7   | **Ghi nguồn:** trên cảnh, trong Giới thiệu, trong `docs/credits.md`, đúng câu chữ EOX và danh sách Tilezen.                                                                                                                                                     |
+| 8   | **Lưu góc nhìn:** góc nhìn mặt đất lưu / khôi phục / xuất / nhập đúng; file cũ vẫn nhập được; `persistence-e2e` vẫn đạt.                                                                                                                                        |
+| 9   | **Hiệu năng (1080p, Cao, GTX 1060):** các góc nhìn cũ không chậm hơn `dev` quá 5%; góc nhìn mặt đất ≤ 1,5 ms/frame (Trái Đất cận cảnh hiện ~0,57 ms; Iris Xe ước chậm hơn 5–7 lần → còn < 16 ms).                                                               |
+| 10  | `format:check`, `lint`, `typecheck`, unit test, `build` đạt; `/cosmos/dev/` chạy được cả hai nguồn, 0 lỗi console.                                                                                                                                              |
+| 11  | **Vị trí của tôi:** không gọi Geolocation trước khi người dùng đọc giải thích và bấm Tiếp tục; từ chối / lỗi chỉ báo nhẹ; bay tới và đánh dấu đúng chỗ; toạ độ không có trong IndexedDB, localStorage, file xuất hay bất kỳ request nào; tải lại trang là quên. |

@@ -113,14 +113,24 @@ export function isTileVisible(node: TileNode, { camera, frustum }: SelectInput):
 }
 
 /**
+ * Ô nhìn xiên bị ép dẹt trên màn hình (chiều dọc co theo độ cao / khoảng cách) nên không cần nét như
+ * ô ngay dưới camera: nới ngưỡng chia tới 1,7 lần về phía chân trời.
+ */
+function obliqueness(distance: number, altitude: number): number {
+  return Math.min(1.7, Math.max(1, (distance / altitude) ** 0.4))
+}
+
+/**
  * Duyệt quadtree: chia ô cho tới khi texel đủ nhỏ. Chỉ thay ô cha bằng 4 ô con khi các ô con nhìn
  * thấy đều đã có lưới — không bao giờ có lỗ thủng.
  */
 export function selectTiles(roots: readonly TileNode[], input: SelectInput): Selection {
   const out: Selection = { draw: [], pending: [] }
+  const altitude = Math.max(0.05, input.camera.length() - EARTH_KM)
   const visit = (node: TileNode) => {
-    const texelPx = ((node.sizeKm / 256) * input.pxPerRad) / tileDistance(node, input.camera)
-    if (node.z < MAX_TILE_ZOOM && texelPx > input.maxTexelPx) {
+    const distance = tileDistance(node, input.camera)
+    const texelPx = ((node.sizeKm / 256) * input.pxPerRad) / distance
+    if (node.z < MAX_TILE_ZOOM && texelPx > input.maxTexelPx * obliqueness(distance, altitude)) {
       node.children ??= [0, 1, 2, 3].map((i) =>
         createNode(node.z + 1, node.x * 2 + (i & 1), node.y * 2 + (i >> 1), node),
       )

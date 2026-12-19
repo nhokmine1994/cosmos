@@ -12,6 +12,9 @@ import {
 } from 'three'
 import type { CreatedStar } from '@/types/creation'
 
+/** Phần dữ liệu cần để vẽ điểm sáng (sao tự tạo, sao có hành tinh thật). */
+export type GlowStar = Pick<CreatedStar, 'id' | 'position' | 'color' | 'luminosity' | 'glow'>
+
 const _v = new Vector3()
 const _c = new Color()
 
@@ -64,14 +67,14 @@ export class StarGlowField {
   })
   private geometry = new BufferGeometry()
   private readonly points = new Points(this.geometry, this.material)
-  private stars: readonly CreatedStar[] = []
+  private stars: readonly GlowStar[] = []
 
   constructor() {
     this.points.frustumCulled = false
     this.group.add(this.points)
   }
 
-  setStars(stars: readonly CreatedStar[]) {
+  setStars(stars: readonly GlowStar[]) {
     this.stars = stars
     const n = stars.length
     const positions = new Float32Array(n * 3)

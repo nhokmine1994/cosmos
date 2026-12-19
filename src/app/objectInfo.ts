@@ -15,6 +15,13 @@ import {
   createdSubtitle,
 } from '@/features/creation'
 import {
+  exoName,
+  exoSearchables,
+  exoSubtitle,
+  getExoSystem,
+  planetCount,
+} from '@/features/exoplanets'
+import {
   englishName,
   getGaiaStar,
   SELECTABLE_GAIA_STARS,
@@ -35,7 +42,8 @@ import {
  * mục tìm kiếm. Mặt Trời có ở cả hai nguồn — dùng bản danh mục (đầy đủ dữ kiện hơn).
  */
 export function objectName(id: string): string | undefined {
-  const known = getCatalogObject(id)?.name ?? bodyById(id)?.name ?? getGaiaStar(id)?.name
+  const known =
+    getCatalogObject(id)?.name ?? bodyById(id)?.name ?? getGaiaStar(id)?.name ?? exoName(id)
   if (known) return known
   const e = createdEntity(id)
   return e && createdName(e)
@@ -43,11 +51,15 @@ export function objectName(id: string): string | undefined {
 
 export function objectSubtitle(id: string): string | undefined {
   const o = getCatalogObject(id)
-  if (o) return `${KIND_LABEL[o.kind]} · ${o.type}`
+  const exo = getExoSystem(id)
+  const planets = exo ? ` · ${planetCount(exo.planets.length)}` : ''
+  if (o) return `${KIND_LABEL[o.kind]} · ${o.type}${planets}`
   const b = bodyById(id)
   if (b) return bodySubtitle(b)
   const g = getGaiaStar(id)
-  if (g) return gaiaSubtitle(g)
+  if (g) return gaiaSubtitle(g) + planets
+  const x = exoSubtitle(id)
+  if (x) return x
   const e = createdEntity(id)
   return e && createdSubtitle(e)
 }
@@ -78,6 +90,7 @@ const searchBuiltIn = createSearchIndex<Searchable>([
   ...CATALOG.map(catalogSearchable),
   ...SYSTEM_SEARCHABLES,
   ...GAIA_SEARCHABLES,
+  ...exoSearchables(),
 ])
 
 /** Chỉ mục đối tượng tự tạo — dựng lại khi danh sách đổi (tham chiếu mảng mới). */

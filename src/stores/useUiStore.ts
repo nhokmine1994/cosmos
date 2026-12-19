@@ -23,7 +23,15 @@ let nextToastId = 1
 
 /** Bảng nổi đang mở (mỗi lúc một bảng). */
 export type PanelId =
-  'settings' | 'layers' | 'effects' | 'search' | 'library' | 'create' | 'about' | 'sandbox'
+  | 'settings'
+  | 'layers'
+  | 'effects'
+  | 'search'
+  | 'library'
+  | 'create'
+  | 'about'
+  | 'sandbox'
+  | 'exoplanets'
 
 /** Hộp thoại xác nhận (thao tác quan trọng như xoá). */
 export interface ConfirmRequest {

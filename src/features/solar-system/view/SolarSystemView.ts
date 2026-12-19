@@ -216,7 +216,9 @@ export class SolarSystemView {
     this.moonOrbitKey = ''
     const host = model.bodies[0].created
     this.light.color.set(
-      host ? new Color(host.tint).lerp(new Color('#ffffff'), 0.5) : new Color('#ffffff'),
+      host
+        ? new Color(host.tint).lerp(new Color('#ffffff'), host.lightWhiteness ?? 0.5)
+        : new Color('#ffffff'),
     )
   }
 

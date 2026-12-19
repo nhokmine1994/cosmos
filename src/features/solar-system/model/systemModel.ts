@@ -11,6 +11,8 @@ import {
 import type { CreatedObject, CreatedPlanet, CreatedStar } from '@/types/creation'
 import type { BodyRotation, PlanetEntry } from '@/types/solarSystem'
 import { raDecToScene } from '../ephemeris/frames'
+import { EXO_SYSTEMS, getExoSystem } from '@/features/exoplanets/model'
+import { exoSystemModel } from './exoModel'
 import { exaggeratedPlanetRadius } from './sizeScale'
 import { BODIES, SOLAR_MODEL, type SystemBody, type SystemModel } from './solarSystem'
 import { t } from '@/i18n'
@@ -122,13 +124,15 @@ function planetBodies(p: CreatedPlanet, host: CreatedStar | null, parentIndex: n
 }
 
 /**
- * Mô hình hệ của sao chủ `hostId` ('sun' hoặc sao tự tạo) gồm cả đối tượng tự tạo quanh nó.
+ * Mô hình hệ của sao chủ `hostId` ('sun', sao có hành tinh thật hoặc sao tự tạo) gồm cả đối tượng tự tạo quanh nó.
  * Không có gì tự tạo quanh Mặt Trời → `SOLAR_MODEL` (cùng tham chiếu). Sao chủ không còn → null.
  */
 export function buildSystemModel(
   hostId: string,
   creations: readonly CreatedObject[],
 ): SystemModel | null {
+  const exo = getExoSystem(hostId)
+  if (exo) return exoSystemModel(exo)
   const host = hostId === 'sun' ? null : creations.find((o) => o.id === hostId)
   if (host === undefined || (host && !isStar(host))) return null
   const planets = creations.filter((o): o is CreatedPlanet => isPlanet(o) && o.hostId === hostId)
@@ -161,4 +165,9 @@ export function createdSystemBodies(creations: readonly CreatedObject[]): System
     out.push(body, ...moons)
   }
   return out
+}
+
+/** Mọi sao và hành tinh của các hệ có thật (nhãn DOM trong cảnh hệ). */
+export function exoSystemBodies(): SystemBody[] {
+  return EXO_SYSTEMS.flatMap((s) => exoSystemModel(s).bodies)
 }

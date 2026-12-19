@@ -156,6 +156,40 @@ export function AboutPanel({ onClose, onReplayTour }: AboutPanelProps) {
         </section>
 
         <section className="border-t border-white/10 pt-3">
+          <h4 className={HEADING}>{t('Hệ hành tinh xa', 'Exoplanet systems')}</h4>
+          <p className="text-white/60">
+            {t('Số liệu từ ', 'Data from the ')}
+            <a
+              href="https://exoplanetarchive.ipac.caltech.edu/"
+              target="_blank"
+              rel="noreferrer"
+              className={LINK}
+            >
+              NASA Exoplanet Archive
+            </a>{' '}
+            (
+            <a
+              href="https://doi.org/10.26133/NEA13"
+              target="_blank"
+              rel="noreferrer"
+              className={LINK}
+            >
+              DOI 10.26133/NEA13
+            </a>
+            ).{' '}
+            <span className="text-white/50">
+              This research has made use of the NASA Exoplanet Archive, which is operated by the
+              California Institute of Technology, under contract with the National Aeronautics and
+              Space Administration under the Exoplanet Exploration Program.
+            </span>{' '}
+            {t(
+              'Màu sắc, mây và bề mặt của các hành tinh này là minh hoạ.',
+              'The colours, clouds and surfaces of these planets are illustrative.',
+            )}
+          </p>
+        </section>
+
+        <section className="border-t border-white/10 pt-3">
           <h4 className={HEADING}>{t('Dữ liệu thiên văn', 'Astronomical data')}</h4>
           <p className="text-white/60">
             {t(

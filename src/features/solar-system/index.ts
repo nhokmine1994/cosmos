@@ -16,4 +16,4 @@ export {
   orbitalPeriodDays,
   rotationPeriodDays,
 } from './model/bodyInfo'
-export { buildSystemModel, createdSystemBodies } from './model/systemModel'
+export { buildSystemModel, createdSystemBodies, exoSystemBodies } from './model/systemModel'

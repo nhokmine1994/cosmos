@@ -51,6 +51,8 @@ npm run format       # Prettier
 
 **Sao lân cận (Gaia DR3):** lớp "Sao lân cận (Gaia)" — 2.620 sao thật trong ~65 năm ánh sáng, tải lười từ file tĩnh khi lại gần Mặt Trời; 21 sao có tên (Barnard, Wolf 359, Tau Ceti, 61 Cygni…) tìm và Focus được, Inspector có thị sai, cấp sao G, màu BP−RP, mã Gaia DR3. Tạo lại dữ liệu: `node scripts/fetch-gaia-nearby.mjs`.
 
+**Hệ hành tinh xa:** nút trên toolbar mở danh sách 15 hệ có thật (TRAPPIST-1, Proxima Centauri, Kepler-90…), bấm là bay vào và thấy các hành tinh quay quanh sao. Cũng vào được bằng tìm kiếm, bấm đúp hoặc chuột phải vào sao. Quỹ đạo, kích thước theo NASA Exoplanet Archive; màu, mây và bề mặt là minh hoạ (Inspector ghi rõ từng mục). Tạo lại dữ liệu: `node scripts/fetch-exoplanets.mjs`.
+
 **Mở app:** màn hình chào → ENTER COSMOS (Fullscreen; trình duyệt từ chối thì chạy cửa sổ + thông báo) hoặc CONTINUE WINDOWED → camera bay vào (BỎ QUA, hoặc kéo/lăn/bấm phím để cầm lái ngay). Không bao giờ tự bật Fullscreen nếu người dùng chưa bấm.
 
 **Giới thiệu lần đầu:** lần đầu trên mỗi thiết bị, thẻ giới thiệu dẫn qua 6 chặng (Milky Way → Hệ Mặt Trời → Sao Thổ) kèm cách điều khiển; Bỏ qua hoặc ESC bất cứ lúc nào. Xem lại: Cài đặt hoặc bảng Giới thiệu → **Xem lại giới thiệu**. Cờ `cosmos-onboarding` trong localStorage; nội dung ở `src/features/onboarding/steps.ts`.
@@ -75,6 +77,7 @@ src/
     my-location/   locate (nút định vị) · privacyView (che góc nhìn lộ vị trí trước khi lưu / xuất)
     solar-system/  ephemeris/ (Kepler, hệ toạ độ) · model/ (vị trí theo thời gian, thang kích thước, thông tin) ·
                textures/ (thủ tục, Web Worker) · view/ (cảnh AU, floating origin) · components/
+    exoplanets/    15 hệ hành tinh có thật (chỉ đọc): dữ liệu, kiểu dáng minh hoạ, thông tin, marker
     persistence/   snapshot.ts (kiểu + kiểm tra file, thuần) · session (chụp/áp dụng phiên, tự lưu) · exportFile (xuất/nhập)
     creation/  model/ (giới hạn, vật lý, sinh hệ, lịch sử Undo, đọc dữ liệu — thuần) · actions · info · directory (hệ sao cho camera) ·
                view/ + components/ (sao tự tạo ở thang thiên hà)
@@ -88,6 +91,7 @@ src/
 tests/         Unit test (Vitest); fixtures/ (file xuất mẫu)
 scripts/       persistence-e2e.mjs: thử lưu/khôi phục/nhập trên Chrome, Edge headless;
                earth-zoom-e2e.mjs: zoom mặt đất, mất mạng, cảm ứng, định vị (cần dev server);
+               exoplanets-e2e.mjs: vào 15 hệ hành tinh xa, tìm kiếm, khôi phục, điện thoại (cần dev server);
                onboarding-e2e.mjs: thử phần giới thiệu lần đầu (máy tính + điện thoại giả lập)
 docs/          Spec 1.1, đối chiếu spec, tóm tắt từng phase
 ```

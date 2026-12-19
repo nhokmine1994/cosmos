@@ -57,6 +57,7 @@ Bản đầu có hai frame ~40–65 ms lúc xuống gần. Đã sửa: shader v�
 
 - **Chưa đo trên Iris Xe và điện thoại thật.** Suy từ GTX 1060 (Iris Xe ước chậm hơn 5–7 lần): mặt đất ~5–9 ms/frame.
 - Ảnh 2016 còn mây ở vùng núi nhiệt đới và tuyết cháy trắng ở đỉnh cao. Ảnh 2018 trở đi đẹp hơn nhưng là CC BY-NC-SA (phi thương mại). Đổi được bằng hằng số `IMAGERY` cùng dòng ghi nguồn.
+- Ngoài biển có ranh giới màu thấy rõ: ảnh gốc của EOX chỉ phủ vùng gần bờ, xa bờ là màu nền.
 - Nét nhất ~10 m/px: thấy đường lớn, sông, khu phố, không thấy từng nhà.
 - Trái Đất là hình cầu, không phải ellipsoid WGS84; không có đáy biển; địa hình không đổ bóng lên nhau.
 - Phụ thuộc hai máy chủ ngoài không cam kết thời gian hoạt động; hỏng thì về texture cũ.

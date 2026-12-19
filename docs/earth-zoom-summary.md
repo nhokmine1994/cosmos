@@ -19,19 +19,19 @@ Nhánh `earth-zoom` từ `dev` (`8f0c2e5`), làm ngày 19/12/2026. Kế hoạch 
 
 ## Kết quả theo tiêu chí
 
-| #   | Kết quả                                                                                                                                                                                       |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | **Đạt.** Con lăn xuống 1,4 km và lên lại. Khoảng cách đổi nhiều nhất 1,4% giữa hai frame, hướng nhìn quay nhiều nhất 0,03 rad                                                                 |
-| 2   | **Đạt.** Hà Nội, Everest, Grand Canyon, Phú Sĩ đúng chỗ (xem ảnh chụp). Đỉnh Everest từ DEM: 8.738 m                                                                                          |
-| 3   | **Đạt.** Núi nhô khỏi chân trời khi nghiêng; unit test: camera luôn cao hơn địa hình                                                                                                          |
-| 4   | **Đạt.** 0 request ngoài ở toàn cảnh thiên hà, toàn cảnh hệ, Focus Trái Đất. Tối đa 6 request song song mỗi nguồn. Dưới 250 ô mỗi khung nhìn. Bộ nhớ đệm 320 ảnh + 96 DEM (cảm ứng: 160 + 48) |
-| 5   | **Đạt.** Chặn cả hai nguồn: vẫn ở mặt đất, hiện thông báo, 0 exception; mở lại thì tự tải tiếp                                                                                                |
-| 6   | **Đạt (giả lập).** 375×812 và 812×375: kéo, chụm, nghiêng; nút ≥ 40 px; không đè nút khác                                                                                                     |
-| 7   | **Đạt.** Trên cảnh (cả khi ẩn giao diện), trong Giới thiệu, trong `docs/credits.md`                                                                                                           |
-| 8   | **Đạt.** Góc nhìn mặt đất giữ nguyên sau tải lại + Khôi phục; `persistence-e2e` đạt hết, gồm nhập file v1 và v2                                                                               |
-| 9   | **Đạt.** Bảng dưới                                                                                                                                                                            |
-| 10  | **Đạt.** format:check, lint, typecheck, 196 unit test, build. Trang `/cosmos/dev/`: xem mục cuối                                                                                              |
-| 11  | **Đạt.** Với toạ độ giả: không gọi trước khi bấm Tiếp tục; từ chối và lỗi chỉ báo nhẹ; dấu đúng chỗ; không thấy toạ độ trong IndexedDB, localStorage, sessionStorage hay request nào          |
+| #   | Kết quả                                                                                                                                                                                                    |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Đạt.** Con lăn xuống 1,4 km và lên lại. Khoảng cách đổi nhiều nhất 1,4% giữa hai frame, hướng nhìn quay nhiều nhất 0,03 rad                                                                              |
+| 2   | **Đạt.** Hà Nội, Everest, Grand Canyon, Phú Sĩ đúng chỗ (xem ảnh chụp). Đỉnh Everest từ DEM: 8.738 m                                                                                                       |
+| 3   | **Đạt.** Núi nhô khỏi chân trời khi nghiêng; unit test: camera luôn cao hơn địa hình                                                                                                                       |
+| 4   | **Đạt.** 0 request ngoài ở toàn cảnh thiên hà, toàn cảnh hệ, Focus Trái Đất. Tối đa 6 request song song mỗi nguồn. Dưới 250 ô mỗi khung nhìn. Bộ nhớ đệm 320 ảnh + 96 DEM (cảm ứng: 160 + 48)              |
+| 5   | **Đạt.** Chặn cả hai nguồn: vẫn ở mặt đất, hiện thông báo, 0 exception; mở lại thì tự tải tiếp                                                                                                             |
+| 6   | **Đạt (giả lập).** 375×812 và 812×375: kéo, chụm, nghiêng; nút ≥ 40 px; không đè nút khác                                                                                                                  |
+| 7   | **Đạt.** Trên cảnh (cả khi ẩn giao diện), trong Giới thiệu, trong `docs/credits.md`                                                                                                                        |
+| 8   | **Đạt.** Góc nhìn mặt đất giữ nguyên sau tải lại + Khôi phục; `persistence-e2e` đạt hết, gồm nhập file v1 và v2                                                                                            |
+| 9   | **Đạt.** Bảng dưới                                                                                                                                                                                         |
+| 10  | **Đạt.** format:check, lint, typecheck, 205 unit test (sau khi gộp onboarding), build, `onboarding-e2e`. Trang `/cosmos/dev/` sau deploy: 225 ô ảnh + 50 ô địa hình tải được, 0 request lỗi, 0 lỗi console |
+| 11  | **Đạt.** Với toạ độ giả: không gọi trước khi bấm Tiếp tục; từ chối và lỗi chỉ báo nhẹ; dấu đúng chỗ; không thấy toạ độ trong IndexedDB, localStorage, sessionStorage hay request nào                       |
 
 ### Hiệu năng (GTX 1060, 1920×1080, Cao, `__cosmos.benchmark(120, 3)`, ms/frame)
 

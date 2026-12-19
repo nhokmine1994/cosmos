@@ -49,6 +49,8 @@ npm run format       # Prettier
 
 **Mở app:** màn hình chào → ENTER COSMOS (Fullscreen; trình duyệt từ chối thì chạy cửa sổ + thông báo) hoặc CONTINUE WINDOWED → camera bay vào (BỎ QUA, hoặc kéo/lăn/bấm phím để cầm lái ngay). Không bao giờ tự bật Fullscreen nếu người dùng chưa bấm.
 
+**Giới thiệu lần đầu:** lần đầu trên mỗi thiết bị, thẻ giới thiệu dẫn qua 6 chặng (Milky Way → Hệ Mặt Trời → Sao Thổ) kèm cách điều khiển; Bỏ qua hoặc ESC bất cứ lúc nào. Xem lại: Cài đặt hoặc bảng Giới thiệu → **Xem lại giới thiệu**. Cờ `cosmos-onboarding` trong localStorage; nội dung ở `src/features/onboarding/steps.ts`.
+
 ## Cấu trúc
 
 ```
@@ -79,6 +81,7 @@ src/
   utils/       Hàm tiện ích thuần
 tests/         Unit test (Vitest); fixtures/ (file xuất mẫu)
 scripts/       persistence-e2e.mjs: thử lưu/khôi phục/nhập trên Chrome, Edge headless
+               onboarding-e2e.mjs: thử phần giới thiệu lần đầu (máy tính + điện thoại giả lập)
 docs/          Spec 1.1, đối chiếu spec, tóm tắt từng phase
 ```
 

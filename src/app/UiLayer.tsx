@@ -9,7 +9,7 @@ import { SplashScreen } from '@/components/overlays/SplashScreen'
 import { ToastStack } from '@/components/overlays/ToastStack'
 import { ObjectLabels } from '@/components/overlays/ObjectLabels'
 import { startSessionPersistence } from '@/features/persistence'
-import { BODIES, createdSystemBodies, systemLabels } from '@/features/solar-system'
+import { BODIES, createdSystemBodies, exoSystemBodies, systemLabels } from '@/features/solar-system'
 import { CATALOG, registerLabelElement } from '@/features/objects'
 import { createdStarLabels } from '@/features/creation'
 import { nearbyLabels, SELECTABLE_GAIA_STARS } from '@/features/nearby-stars'
@@ -44,6 +44,8 @@ import { hasSeenOnboarding } from '@/features/onboarding'
 import { AppOnboarding } from './AppOnboarding'
 import { replayOnboarding, startOnboardingIfNew } from './onboarding'
 import { AppToolbar } from './AppToolbar'
+import { AppExoplanetsPanel } from './AppExoplanetsPanel'
+import { exoStarLabels, STANDALONE_EXO_STARS } from '@/features/exoplanets'
 
 /** Đã nhắc cử chỉ cảm ứng (localStorage). */
 const TOUCH_HELP_KEY = 'cosmos-touch-help'
@@ -90,7 +92,7 @@ export function UiLayer() {
   const { systemLabelItems, starLabelItems } = useMemo(() => {
     const created = displayedCreations({ objects: creationObjects, draft: creationDraft })
     return {
-      systemLabelItems: [...BODIES, ...createdSystemBodies(created)],
+      systemLabelItems: [...BODIES, ...exoSystemBodies(), ...createdSystemBodies(created)],
       starLabelItems: created.filter(isStar),
     }
   }, [creationObjects, creationDraft])
@@ -127,6 +129,7 @@ export function UiLayer() {
       <ObjectLabels items={systemLabelItems} register={systemLabels.register} />
       <ObjectLabels items={starLabelItems} register={createdStarLabels.register} />
       <ObjectLabels items={SELECTABLE_GAIA_STARS} register={nearbyLabels.register} />
+      <ObjectLabels items={STANDALONE_EXO_STARS} register={exoStarLabels.register} />
       {exploring && onboarding && (
         <>
           <AppOnboarding />
@@ -148,6 +151,7 @@ export function UiLayer() {
             <AboutPanel onClose={closePanel} onReplayTour={replayOnboarding} />
           )}
           {openPanel === 'sandbox' && <AppSandbox />}
+          {openPanel === 'exoplanets' && <AppExoplanetsPanel />}
           <AppRestorePrompt />
           {!sheetOpen && <AppInspector />}
           <AppContextMenu />

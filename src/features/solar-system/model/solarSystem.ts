@@ -43,6 +43,8 @@ export interface SystemBody {
     atmosphereColor?: string
     glow?: number
     luminosity?: number
+    /** Sao chủ: ánh sáng chiếu hành tinh pha trắng bao nhiêu (0–1, mặc định 0,5). */
+    lightWhiteness?: number
   }
 }
 

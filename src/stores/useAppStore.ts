@@ -19,6 +19,7 @@ export const DEFAULT_LAYERS: LayerVisibility = {
   grid: false,
   orbits: true,
   nearbyStars: true,
+  exoplanets: true,
 }
 
 export const DEFAULT_EFFECTS: EffectSettings = {
@@ -44,7 +45,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
 
 interface AppState {
   viewMode: ViewMode
-  /** Sao chủ của hệ đang vào / vào gần nhất ('sun' hoặc id sao tự tạo). */
+  /** Sao chủ của hệ đang vào / vào gần nhất ('sun', id sao tự tạo hoặc id sao có hành tinh thật). */
   systemHost: string
   cameraMode: CameraMode
   selected: SelectedObject | null

@@ -6,6 +6,7 @@ import {
   EnterFullscreenIcon,
   ExploreIcon,
   ExitFullscreenIcon,
+  ExoplanetsIcon,
   HideUiIcon,
   InfoIcon,
   LayersIcon,
@@ -64,6 +65,12 @@ export function AppToolbar() {
         icon={<LocateIcon />}
         label={t('Vị trí của tôi (trên Trái Đất)', 'My location (on Earth)')}
         onClick={requestMyLocation}
+      />
+      <ToolbarButton
+        icon={<ExoplanetsIcon />}
+        label={t('Hệ hành tinh xa', 'Exoplanet systems')}
+        pressed={openPanel === 'exoplanets'}
+        onClick={() => togglePanel('exoplanets')}
       />
       <ToolbarButton
         icon={<LayersIcon />}

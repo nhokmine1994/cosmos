@@ -158,6 +158,17 @@ export const CinematicIcon = () => (
 )
 
 /** Giới thiệu / nguồn dữ liệu. */
+/** Hệ hành tinh xa: sao ở giữa, hai quỹ đạo có hành tinh. */
+export const ExoplanetsIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="1.8" />
+    <ellipse cx="12" cy="12" rx="5.5" ry="4.2" />
+    <ellipse cx="12" cy="12" rx="9.5" ry="7.5" />
+    <circle cx="17.2" cy="10.6" r="1" fill="currentColor" />
+    <circle cx="4.4" cy="16.4" r="1.4" fill="currentColor" />
+  </Icon>
+)
+
 export const InfoIcon = () => (
   <Icon>
     <circle cx="12" cy="12" r="9" />

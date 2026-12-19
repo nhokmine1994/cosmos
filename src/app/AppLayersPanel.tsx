@@ -23,6 +23,14 @@ function layerText(): { id: LayerId; label: string; hint: string }[] {
       ),
     },
     {
+      id: 'exoplanets',
+      label: t('Hệ hành tinh xa', 'Exoplanet systems'),
+      hint: t(
+        'Sao có hành tinh thật ngoài Hệ Mặt Trời, theo NASA Exoplanet Archive.',
+        'Stars with real planets beyond the Solar System, from the NASA Exoplanet Archive.',
+      ),
+    },
+    {
       id: 'nebulae',
       label: t('Tinh vân', 'Nebulae'),
       hint: t(
@@ -55,8 +63,8 @@ function layerText(): { id: LayerId; label: string; hint: string }[] {
       id: 'orbits',
       label: t('Quỹ đạo', 'Orbits'),
       hint: t(
-        'Quỹ đạo hành tinh và vệ tinh trong Hệ Mặt Trời.',
-        'Orbits of planets and moons in the Solar System.',
+        'Quỹ đạo hành tinh và vệ tinh trong hệ sao đang xem.',
+        'Orbits of planets and moons in the star system you are viewing.',
       ),
     },
   ]

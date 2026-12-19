@@ -1,6 +1,7 @@
 import { focusAny } from '@/app/navigation'
 import { useMemo, useState } from 'react'
 import { SearchPanel, type SearchItem, type SearchSection } from '@/components/search/SearchPanel'
+import { EXO_SYSTEMS } from '@/features/exoplanets'
 import { CATALOG, popularObjects } from '@/features/objects'
 import { useCreationStore } from '@/stores/useCreationStore'
 import { useLibraryStore } from '@/stores/useLibraryStore'
@@ -13,6 +14,11 @@ const POPULAR = [
   ...['earth', 'mars', 'jupiter', 'saturn'],
   ...popularObjects(CATALOG).map((o) => o.id),
 ].slice(0, 10)
+
+/** Vài hệ hành tinh xa tiêu biểu; danh sách đủ nằm ở bảng riêng. */
+const EXO_PICKS = ['trappist-1', 'proxima', 'kepler-90', '51-peg'].flatMap((key) =>
+  EXO_SYSTEMS.filter((s) => s.key === key).map((s) => s.id),
+)
 
 const lookup = (ids: readonly string[]) =>
   ids.map(toSearchItem).filter((it): it is SearchItem => !!it)
@@ -44,6 +50,7 @@ export function AppSearch() {
       },
       { title: t('Yêu thích', 'Favorites'), items: lookup(bookmarks) },
       { title: t('Phổ biến', 'Popular'), items: lookup(POPULAR) },
+      { title: t('Hệ hành tinh xa', 'Exoplanet systems'), items: lookup(EXO_PICKS) },
     ]
   }, [query, history, bookmarks, clearHistory, created])
 

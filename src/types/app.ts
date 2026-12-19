@@ -27,6 +27,8 @@ export interface LayerVisibility {
   orbits: boolean
   /** Sao lân cận thật từ Gaia DR3 quanh Mặt Trời (Phase 8). */
   nearbyStars: boolean
+  /** Sao có hành tinh thật ngoài Hệ Mặt Trời (NASA Exoplanet Archive). */
+  exoplanets: boolean
 }
 
 export type LayerId = keyof LayerVisibility

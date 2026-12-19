@@ -9,6 +9,7 @@ import {
   openEdit,
   requestDelete,
 } from '@/features/creation/actions'
+import { enterExoSystem, getExoSystem, insideExoSystem } from '@/features/exoplanets'
 import { toggleBookmark } from '@/features/objects'
 import { useLibraryStore } from '@/stores/useLibraryStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
@@ -71,6 +72,16 @@ export function AppContextMenu() {
               },
             ]),
       ]
+  const exoItems =
+    getExoSystem(object.id) && !insideExoSystem(object.id)
+      ? [
+          {
+            id: 'enter',
+            label: t('Vào hệ', 'Enter system'),
+            onSelect: run(() => enterExoSystem(object.id)),
+          },
+        ]
+      : []
 
   return (
     <ContextMenu
@@ -114,6 +125,7 @@ export function AppContextMenu() {
           onSelect: () => toggleBookmark(object.id, object.name),
         },
         ...createdItems,
+        ...exoItems,
       ]}
     />
   )

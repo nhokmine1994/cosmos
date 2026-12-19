@@ -1,3 +1,4 @@
+import { EXO_SYSTEMS } from '@/features/exoplanets/model'
 import { SUN_POSITION } from '@/features/objects/coordinates'
 import type { CreatedObject, CreatedPlanet, CreatedStar, SurfaceType, Vec3 } from '@/types/creation'
 import {
@@ -205,7 +206,9 @@ export function starPlacementError(
       'Quá gần Mặt Trời (cần cách ít nhất 1,5 năm ánh sáng).',
       'Too close to the Sun (must be at least 1.5 light-years away).',
     )
-  const other = objects.find((o) => isStar(o) && o.id !== excludeId && near(o.position))
+  const other =
+    EXO_SYSTEMS.find((s) => near(s.position)) ??
+    objects.find((o) => isStar(o) && o.id !== excludeId && near(o.position))
   return other
     ? t(
         `Quá gần ${other.name} (cần cách ít nhất 1,5 năm ánh sáng).`,

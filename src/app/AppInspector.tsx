@@ -16,7 +16,9 @@ import { useAppStore } from '@/stores/useAppStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import type { CatalogObject } from '@/types/celestial'
 import { CreatedInspector } from './AppCreatedInspector'
+import { ExoPlanetInspector, ExoStarInspector } from './AppExoInspector'
 import { GaiaInspector } from './AppGaiaInspector'
+import { getExoPlanet, getExoSystem } from '@/features/exoplanets'
 import { getGaiaStar } from '@/features/nearby-stars'
 import {
   CAMERA_DISTANCE_REFRESH_MS,
@@ -42,6 +44,10 @@ function useBodyDistances(id: string) {
 export function AppInspector() {
   const selectedId = useSelectionStore((s) => s.selectedId)
   if (!selectedId) return null
+  const exo = getExoSystem(selectedId)
+  if (exo) return <ExoStarInspector key={selectedId} system={exo} />
+  const exoPlanet = getExoPlanet(selectedId)
+  if (exoPlanet) return <ExoPlanetInspector key={selectedId} planet={exoPlanet} />
   const object = getCatalogObject(selectedId)
   if (object) return <CatalogInspector key={selectedId} object={object} />
   const body = bodyById(selectedId)

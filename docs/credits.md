@@ -75,3 +75,13 @@ Nguồn duy nhất app gọi ra ngoài lúc chạy. Chỉ tải khi camera cách
 - **Kết quả**: 2.620 sao trong bán kính ~65 năm ánh sáng, lưu tĩnh ở `public/data/gaia-nearby.json` (149 KB, ~67 KB gzip; tải lười khi camera lại gần Mặt Trời, không gọi máy chủ Gaia lúc chạy). 21 sao có tên (Barnard, Wolf 359, Tau Ceti, 61 Cygni…) ở `src/data/gaia-named.json`.
 - **Thay đổi đã thực hiện**: chỉ giữ 6 cột, làm tròn (l, b: 4 chữ số; thị sai: 3; cấp sao/màu: 2). Khoảng cách = 1/thị sai; nhiệt độ ước tính từ BP−RP theo bảng sao dãy chính của Pecaut & Mamajek (2013, bản cập nhật trên trang của E. Mamajek) — là giá trị suy ra (Derived).
 - Sao quá sáng (Sirius, Alpha Centauri A, Procyon, Vega…) không có thị sai Gaia đáng tin → dùng bản ghi có sẵn trong danh mục gốc.
+
+## Hệ hành tinh xa — NASA Exoplanet Archive
+
+- **Nguồn**: [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/), bảng _Planetary Systems Composite Parameters_, [DOI 10.26133/NEA13](https://doi.org/10.26133/NEA13), tải ngày 19/12/2026.
+- **Ghi nguồn** (cũng có trong Giới thiệu): _This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program._
+- **Dữ liệu**: 15 hệ, 48 hành tinh, lưu tĩnh ở `src/data/exoplanets.json` (tạo lại: `node scripts/fetch-exoplanets.mjs`). Lúc chạy app không gọi máy chủ của Archive.
+- **Thay đổi đã thực hiện**: làm tròn; giá trị thiếu giữ là thiếu.
+  - HR 8799: bán trục lớn và chu kỳ lấy từ Zurlo et al. 2016, vì số trong bảng gộp đến từ nhiều bài báo và làm quỹ đạo cắt nhau.
+  - Kepler-186, Kepler-90: bán trục lớn tính lại từ chu kỳ và khối lượng sao, vì số trong bảng gộp trái định luật Kepler tới 30 %.
+- **Không phải dữ liệu**: màu, mây, bề mặt, hướng mặt phẳng quỹ đạo và hướng cận điểm là minh hoạ. Riêng tông xanh của HD 189733 b theo phép đo của kính Hubble.

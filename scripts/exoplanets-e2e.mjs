@@ -277,6 +277,59 @@ check(
   restored,
 )
 
+// Góc nhìn đã lưu: lưu ở hành tinh này, bay sang hệ khác rồi quay lại.
+await click('Đã lưu')
+await until(`!!document.querySelector('input[aria-label="Tên góc nhìn"]')`)
+const suggested = await ev(`document.querySelector('input[aria-label="Tên góc nhìn"]').placeholder`)
+await click('Lưu góc nhìn')
+await sleep(400)
+await ev(`import('/src/app/navigation.ts').then((m) => m.focusAny('exo-kepler-90'))`)
+const left = await settled('exo-kepler-90')
+await ev(
+  `[...document.querySelectorAll('li.group button')].find((b) => b.textContent.startsWith(${J(suggested)})).click()`,
+)
+check(
+  'góc nhìn đã lưu về đúng hành tinh',
+  left &&
+    suggested.includes('TRAPPIST-1 g') &&
+    (await settled('exo-trappist-1', 'exo-trappist-1-g')),
+  suggested,
+)
+
+// Lăn ra xa thì về thang thiên hà.
+for (let i = 0; i < 80 && (await ev(`window.__cosmos.rig().scale()`)) === 'system'; i++) {
+  await send('Input.dispatchMouseEvent', {
+    type: 'mouseWheel',
+    x: 960,
+    y: 500,
+    deltaX: 0,
+    deltaY: 600,
+  })
+  await sleep(120)
+}
+check('lăn ra khỏi hệ về thiên hà', (await ev(`window.__cosmos.rig().scale()`)) === 'galaxy')
+
+// Màn hình laptop thấp: toolbar vẫn nằm trọn trong cửa sổ hoặc cuộn được.
+await size(1366, 640, false)
+await sleep(500)
+const bar = await ev(
+  `(() => { const n = document.querySelector('nav'); const r = n.getBoundingClientRect(); const s = [n, ...n.querySelectorAll('*')].some((e) => e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)); const b = [...n.querySelectorAll('button')].at(-1).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, last: b.bottom, scrolls: s } })()`,
+)
+check(
+  'toolbar ở cửa sổ cao 640 px',
+  bar.top >= 0 && bar.bottom <= 640 && (bar.last <= 640 || bar.scrolls),
+  bar,
+)
+await shot('low-window')
+await size(1024, 700, true)
+await sleep(500)
+const tablet = await ev(
+  `(() => { const r = document.querySelector('nav').getBoundingClientRect(); return [r.top, r.bottom] })()`,
+)
+check('toolbar ở tablet ngang 1024×700', tablet[0] >= 0 && tablet[1] <= 700, tablet)
+await click('Đóng Đã lưu')
+await size(1920, 1080, false)
+
 // Bấm đúp và menu chuột phải ở thang thiên hà.
 await ev(`window.__cosmos.rig().flyTo({ position: [0, 3, 272], target: [0, 0.2, 266.7] }, 0.1)`)
 await until(`window.__cosmos.rig().scale() === 'galaxy'`)

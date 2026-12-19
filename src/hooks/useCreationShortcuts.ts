@@ -8,6 +8,7 @@ import {
   undoCreation,
 } from '@/features/creation/actions'
 import { useCreationStore } from '@/stores/useCreationStore'
+import { useOnboardingStore } from '@/stores/useOnboardingStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import { useUiStore } from '@/stores/useUiStore'
 
@@ -26,6 +27,7 @@ export function useCreationShortcuts() {
       if (isTyping(e)) return
       const ui = useUiStore.getState()
       if (ui.phase !== 'explore' || ui.uiHidden || ui.confirm) return
+      if (useOnboardingStore.getState().active) return
       const mod = e.ctrlKey || e.metaKey
       if (mod && !e.altKey && (e.code === 'KeyZ' || e.code === 'KeyY')) {
         e.preventDefault()

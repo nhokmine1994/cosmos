@@ -5,6 +5,8 @@ import { useAppStore } from '@/stores/useAppStore'
 import { useUiStore } from '@/stores/useUiStore'
 import type { QualityLevel } from '@/types/app'
 import { useCoarsePointer } from '@/hooks/useLayout'
+import { BUTTON } from '@/components/creation/fields'
+import { replayOnboarding } from './onboarding'
 import { AppKeyBindings } from './AppKeyBindings'
 import { formatNumber, LANGS, t, type Lang } from '@/i18n'
 
@@ -97,6 +99,13 @@ export function AppSettingsPanel() {
         },
       ]}
     >
+      <button
+        type="button"
+        onClick={replayOnboarding}
+        className={`${BUTTON} mt-4 w-full pointer-coarse:py-3.5`}
+      >
+        {t('Xem lại giới thiệu', 'Replay the tour')}
+      </button>
       {!coarse && <AppKeyBindings />}
     </SettingsPanel>
   )

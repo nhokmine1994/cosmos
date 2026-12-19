@@ -39,6 +39,10 @@ import { AppSearch } from './AppSearch'
 import { AppSettingsPanel } from './AppSettingsPanel'
 import { AppTimeline } from './AppTimeline'
 import { useAppStore } from '@/stores/useAppStore'
+import { useOnboardingStore } from '@/stores/useOnboardingStore'
+import { hasSeenOnboarding } from '@/features/onboarding'
+import { AppOnboarding } from './AppOnboarding'
+import { replayOnboarding, startOnboardingIfNew } from './onboarding'
 import { AppToolbar } from './AppToolbar'
 
 /** Đã nhắc cử chỉ cảm ứng (localStorage). */
@@ -59,6 +63,7 @@ export function UiLayer() {
   const closePanel = useUiStore((s) => s.closePanel)
   const inSystem = useAppStore((s) => s.viewMode === 'solar-system')
   const cinematic = useCinematicStore((s) => s.active)
+  const onboarding = useOnboardingStore((s) => s.active)
   const exploring = phase === 'explore' && !uiHidden
   const splash = usePresence(phase === 'splash', SPLASH_EXIT_MS)
   const { enterFullscreen, continueWindowed } = useDisplayActions()
@@ -90,9 +95,14 @@ export function UiLayer() {
     }
   }, [creationObjects, creationDraft])
 
-  // Lần đầu khám phá trên cảm ứng: nhắc cử chỉ một lần (điện thoại ẩn dòng gợi ý của HUD).
+  // Lần đầu trên thiết bị này: camera bay vào xong thì giới thiệu.
   useEffect(() => {
-    if (phase !== 'explore' || !coarse) return
+    if (phase === 'explore') startOnboardingIfNew()
+  }, [phase])
+
+  // Cảm ứng: nhắc cử chỉ một lần khi không đang giới thiệu (điện thoại ẩn dòng gợi ý của HUD).
+  useEffect(() => {
+    if (phase !== 'explore' || !coarse || onboarding || !hasSeenOnboarding()) return
     try {
       if (localStorage.getItem(TOUCH_HELP_KEY)) return
       localStorage.setItem(TOUCH_HELP_KEY, '1')
@@ -100,7 +110,7 @@ export function UiLayer() {
       // Trình duyệt chặn localStorage: vẫn nhắc (mỗi lần mở).
     }
     notify(touchHelp(), 'touch-help')
-  }, [phase, coarse, notify])
+  }, [phase, coarse, onboarding, notify])
 
   // Đọc phiên trước + autosave (IndexedDB) suốt vòng đời app.
   useEffect(() => startSessionPersistence(), [])
@@ -117,7 +127,15 @@ export function UiLayer() {
       <ObjectLabels items={systemLabelItems} register={systemLabels.register} />
       <ObjectLabels items={starLabelItems} register={createdStarLabels.register} />
       <ObjectLabels items={SELECTABLE_GAIA_STARS} register={nearbyLabels.register} />
-      {exploring && !cinematic && (
+      {exploring && onboarding && (
+        <>
+          <AppOnboarding />
+          {/* Điện thoại: không đủ chỗ cho cả thẻ giới thiệu và Inspector. */}
+          {layout === 'desktop' && <AppInspector />}
+          <AppContextMenu />
+        </>
+      )}
+      {exploring && !cinematic && !onboarding && (
         <>
           <AppToolbar />
           {openPanel === 'settings' && <AppSettingsPanel />}
@@ -126,7 +144,9 @@ export function UiLayer() {
           {openPanel === 'search' && <AppSearch />}
           {openPanel === 'library' && <AppLibraryPanel />}
           {openPanel === 'create' && <AppCreationStudio />}
-          {openPanel === 'about' && <AboutPanel onClose={closePanel} />}
+          {openPanel === 'about' && (
+            <AboutPanel onClose={closePanel} onReplayTour={replayOnboarding} />
+          )}
           {openPanel === 'sandbox' && <AppSandbox />}
           <AppRestorePrompt />
           {!sheetOpen && <AppInspector />}
@@ -138,8 +158,8 @@ export function UiLayer() {
       {exploring && cinematic && <CinematicOverlay />}
       {inSystem && phase !== 'splash' && (
         <AppEarthSurface
-          showHud={exploring && !cinematic && !sheetOpen}
-          showPin={exploring && !cinematic}
+          showHud={exploring && !cinematic && !onboarding && !sheetOpen}
+          showPin={exploring && !cinematic && !onboarding}
         />
       )}
       {phase === 'intro' && !uiHidden && (

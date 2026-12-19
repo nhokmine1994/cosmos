@@ -157,6 +157,8 @@ async function openApp(keepPrompt = false) {
     `!!window.__cosmos && [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'CONTINUE WINDOWED')`,
   )
   await ev(HELPERS)
+  // Bỏ phần giới thiệu lần đầu (thử riêng ở onboarding-e2e.mjs).
+  await ev(`localStorage.setItem('cosmos-onboarding', '1')`)
   await ev(`__t.btn('CONTINUE WINDOWED').click()`)
   await sleep(6000)
   // Trả lời hộp "Khôi phục phiên trước?": chưa trả lời thì app chưa tự lưu phiên.

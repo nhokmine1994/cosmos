@@ -2,12 +2,17 @@
 export const EARTH_KM = 6371
 
 /**
- * Ảnh vệ tinh: EOxCloudless 2016 — lớp toàn cầu duy nhất của EOX theo CC BY 4.0 (2018 trở đi là
- * CC BY-NC-SA, 2017 chỉ phủ châu Âu). Đổi lớp thì đổi luôn `year` và giấy phép trong phần ghi nguồn.
+ * Ảnh vệ tinh: EOxCloudless 2018, CC BY-NC-SA 4.0: CHỈ dùng phi thương mại (Hau chọn 19/12/2026).
+ * Nếu COSMOS có mục đích thương mại thì quay về lớp 2016 (`s2cloudless_3857`, CC BY 4.0).
+ * Đổi lớp thì đổi luôn năm, dữ liệu và giấy phép ở đây; dòng ghi nguồn đọc từ các trường này.
  */
 export const IMAGERY = {
   url: (z: number, x: number, y: number) =>
-    `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`,
+    `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2018_3857/default/g/${z}/${y}/${x}.jpg`,
+  year: '2018',
+  dataYears: '2017 & 2018',
+  license: 'CC BY-NC-SA 4.0',
+  licenseUrl: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
   /** Dưới mức này texture 2K có sẵn đã đủ nét. */
   minZoom: 3,
   /** Mức sâu nhất có ảnh gốc (~10 m/px ở xích đạo); sâu hơn máy chủ chỉ phóng to. */
@@ -36,7 +41,6 @@ export const LINKS = {
   eoxCloudless: 'https://cloudless.eox.at',
   eox: 'https://eox.at',
   eoxMaps: 'https://maps.eox.at',
-  ccBy: 'https://creativecommons.org/licenses/by/4.0/',
   terrainTiles: 'https://registry.opendata.aws/terrain-tiles/',
   terrainAttribution: 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md',
 } as const

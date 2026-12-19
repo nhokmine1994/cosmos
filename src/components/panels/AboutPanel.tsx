@@ -1,4 +1,4 @@
-import { LINKS } from '@/features/earth-surface'
+import { IMAGERY, LINKS } from '@/features/earth-surface'
 import { t } from '@/i18n'
 import { BUTTON } from '@/components/creation/fields'
 import { Panel } from './Panel'
@@ -93,13 +93,13 @@ export function AboutPanel({ onClose, onReplayTour }: AboutPanelProps) {
               <a href={LINKS.eoxCloudless} target="_blank" rel="noreferrer" className={LINK}>
                 EOxCloudless
               </a>{' '}
-              2016 by{' '}
+              {IMAGERY.year} by{' '}
               <a href={LINKS.eox} target="_blank" rel="noreferrer" className={LINK}>
                 EOX IT Services GmbH
               </a>{' '}
-              (Contains modified Copernicus Sentinel data 2016 & 2017),{' '}
-              <a href={LINKS.ccBy} target="_blank" rel="noreferrer" className={LINK}>
-                CC BY 4.0
+              (Contains modified Copernicus Sentinel data {IMAGERY.dataYears}),{' '}
+              <a href={IMAGERY.licenseUrl} target="_blank" rel="noreferrer" className={LINK}>
+                {IMAGERY.license}
               </a>
               {t(', qua ', ', served by ')}
               <a href={LINKS.eoxMaps} target="_blank" rel="noreferrer" className={LINK}>

@@ -17,6 +17,7 @@ import {
   type Quaternion,
   type ShaderMaterial,
   type WebGLRenderer,
+  type WebGLRenderTarget,
 } from 'three'
 import { createAtmosphereMaterial } from '@/features/solar-system/view/atmosphere'
 import { DETAIL_ENTER, DETAIL_EXIT, EARTH_KM, ELEVATION, IMAGERY, MIN_TILE_ZOOM } from '../config'
@@ -181,6 +182,24 @@ export class EarthSurfaceView {
     // Vẽ sau cùng, chỉ mặt trước: không cần depth (vật liệu gốc ghi log depth, khác cảnh này).
     this.rim.material.depthTest = false
     this.scene.add(this.sky, this.rim)
+  }
+
+  /**
+   * Dựng ô gốc và vẽ thử một lần vào `target` 1×1 (và ra canvas nếu `target` = null) để GPU biên dịch
+   * shader ngay ở màn hình chào, không phải giữa lúc đang zoom (~60 ms).
+   */
+  prewarm(target: WebGLRenderTarget | null) {
+    const now = performance.now()
+    for (const node of this.roots) if (!node.ready) this.buildTile(node, now)
+    const shown = [this.sky, this.rim, ...this.caps, ...[...this.tiles.values()].map((t) => t.mesh)]
+    const before = shown.map((m) => m.visible)
+    for (const m of shown) m.visible = true
+    this.sky.scale.setScalar(this.camera.far * 0.5)
+    const previous = this.gl.getRenderTarget()
+    this.gl.setRenderTarget(target)
+    this.gl.render(this.scene, this.camera)
+    this.gl.setRenderTarget(previous)
+    shown.forEach((m, i) => (m.visible = before[i]))
   }
 
   /** Có nên dùng bề mặt chi tiết ở khoảng cách này không (bán kính Trái Đất, có trễ). */

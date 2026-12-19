@@ -1,3 +1,4 @@
+import { HalfFloatType, WebGLRenderTarget } from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { registerSystemNavigator, systemViewpoint } from '@/engine/camera'
@@ -59,6 +60,11 @@ export function SolarSystem() {
   // Bề mặt Trái Đất chi tiết: điện thoại dùng bộ nhớ đệm nhỏ hơn.
   useEffect(() => {
     const surface = new EarthSurfaceView(gl, window.matchMedia('(pointer: coarse)').matches)
+    // Hai đường vẽ (bloom bật: vào target; tắt: thẳng ra canvas) dùng hai bản shader khác nhau.
+    const probe = new WebGLRenderTarget(1, 1, { type: HalfFloatType })
+    surface.prewarm(probe)
+    surface.prewarm(null)
+    probe.dispose()
     view.attachEarthSurface(surface)
     const timer = setInterval(
       () => useSurfaceStore.getState().setStatus(surface.stats()),

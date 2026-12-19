@@ -192,7 +192,6 @@ export class CameraController {
   private grounded = false
   /** Góc nhìn mặt đất cần tới ngay khi vào chế độ mặt đất (khôi phục / góc nhìn đã lưu). */
   private pendingSurface: { view: SurfaceView; seconds: number } | null = null
-  private surfaceNoticeShown = false
   /** Đang quay từ hướng nhìn lúc rời mặt đất sang hướng của chuyến bay. */
   private readonly takeoffFrom = new Quaternion()
   private takeoff = 1
@@ -778,7 +777,6 @@ export class CameraController {
       const orbitGoal = this.sysOrbit.radiusGoal / this.sysOrbit.radius
       if (orbitGoal < 1) this.surface.setRangeGoal(this.sysOrbit.radiusGoal / radius - 1)
       this.setGrounded(true)
-      this.notifySurface()
     }
     if (this.pendingSurface) {
       this.surface.goTo(this.pendingSurface.view, this.pendingSurface.seconds)
@@ -811,20 +809,6 @@ export class CameraController {
   private setGrounded(on: boolean) {
     this.grounded = on
     useSurfaceStore.getState().setGrounded(on)
-  }
-
-  private notifySurface() {
-    if (this.surfaceNoticeShown) return
-    this.surfaceNoticeShown = true
-    useUiStore
-      .getState()
-      .notify(
-        t(
-          'Đang xuống mặt đất — kéo phải (hoặc 2 ngón) để nghiêng, thấy núi đồi.',
-          'Approaching the ground — right-drag (or two fingers) to tilt and see the terrain.',
-        ),
-        'surface',
-      )
   }
 
   /** Tới một góc nhìn mặt đất: đang ở mặt đất thì đi thẳng, không thì bay tới phía trên rồi hạ xuống. */

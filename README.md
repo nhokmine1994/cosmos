@@ -37,6 +37,10 @@ npm run format       # Prettier
 
 **Lưu:** cài đặt, lớp hiển thị, yêu thích, góc nhìn đã lưu tự lưu vào IndexedDB của trình duyệt. Camera, thời điểm mô phỏng, tốc độ và đối tượng đang chọn tự lưu mỗi vài giây; mở lại app thì hỏi **Khôi phục** / **Bắt đầu mới**. **B** hoặc nút "Đã lưu" trên toolbar: lưu góc nhìn hiện tại có tên (bấm để bay lại, ✎ đổi tên, × xoá), danh sách Yêu thích, **Xuất JSON** (một file mang theo mọi thứ trên) / **Nhập JSON…** (mở lại y hệt trên máy hoặc trình duyệt khác; file sai báo lỗi kèm vị trí).
 
+**Xuống mặt Trái Đất:** cứ zoom vào Trái Đất, dưới 1 bán kính là camera gắn với mặt đất, thấp nhất ~1 km. Kéo trái / 1 ngón: di chuyển · kéo phải / 2 ngón cùng chiều: nghiêng, xoay · lăn / chụm: zoom · **R** hướng Bắc. Thanh nhỏ ở dưới: độ cao, toạ độ, **Nghiêng 3D**, **Bắc**. Ảnh Sentinel-2 (EOX) và địa hình (AWS Terrain Tiles) tải theo phần đang nhìn; mất mạng thì dùng texture có sẵn. Tắt ở Cài đặt → **Trái Đất chi tiết**.
+
+**Vị trí của tôi:** nút ống ngắm trên toolbar → giải thích → trình duyệt hỏi quyền → bay tới và đánh dấu. Toạ độ chỉ ở trong tab, không lưu, không gửi.
+
 **Cảm ứng (điện thoại / tablet):** 1 ngón kéo xoay · 2 ngón chụm/mở zoom, kéo cùng chiều pan · chạm chọn · chạm đúp Focus · nhấn giữ mở menu · chạm 3 ngón ẩn/hiện giao diện (khi ẩn có nút "Hiện giao diện"). Điện thoại dọc: toolbar ở đáy, bảng thành bottom sheet; ngang: toolbar bên trái.
 
 **Ngôn ngữ:** Tiếng Việt / English trong Cài đặt hoặc góc trên màn hình chào; đổi ngay toàn bộ giao diện, dữ liệu, tìm kiếm (tìm được bằng cả tên Việt và Anh).
@@ -65,6 +69,8 @@ src/
   features/    Mỗi tính năng một thư mục
     galaxy/    generation/ (hàm thuần sinh dữ liệu) · materials/ · shaders/ (GLSL) · components/ (R3F, cả lưới)
     objects/   Danh mục thiên thể: toạ độ, tìm kiếm, chọn, focus, bố trí nhãn (thuần) · MarkerField · components/
+    earth-surface/ tiles/ (Mercator, Terrarium, quadtree, hàng đợi tải — thuần) · view/ (cảnh theo km, vật liệu, trời)
+    my-location/   locate (nút định vị) · privacyView (che góc nhìn lộ vị trí trước khi lưu / xuất)
     solar-system/  ephemeris/ (Kepler, hệ toạ độ) · model/ (vị trí theo thời gian, thang kích thước, thông tin) ·
                textures/ (thủ tục, Web Worker) · view/ (cảnh AU, floating origin) · components/
     persistence/   snapshot.ts (kiểu + kiểm tra file, thuần) · session (chụp/áp dụng phiên, tự lưu) · exportFile (xuất/nhập)
@@ -78,7 +84,8 @@ src/
   types/       Kiểu dùng chung
   utils/       Hàm tiện ích thuần
 tests/         Unit test (Vitest); fixtures/ (file xuất mẫu)
-scripts/       persistence-e2e.mjs: thử lưu/khôi phục/nhập trên Chrome, Edge headless
+scripts/       persistence-e2e.mjs: thử lưu/khôi phục/nhập trên Chrome, Edge headless;
+               earth-zoom-e2e.mjs: zoom mặt đất, mất mạng, cảm ứng, định vị (cần dev server)
 docs/          Spec 1.1, đối chiếu spec, tóm tắt từng phase
 ```
 
@@ -127,6 +134,7 @@ Ghi lại trong lúc làm, chưa làm:
 - Dịch nốt chuỗi hiếm gặp (thông báo lỗi chi tiết khi nhập file, tên mặc định của đối tượng tự tạo).
 - Bật/tắt từng nhóm hiệu ứng (spec §6.3): Bloom, Nebula, Dust…
 - Cinematic Mode: hành trình camera tự động nhiều điểm, dùng lại `CameraFlight`.
+- Mặt đất: ảnh EOxCloudless mới hơn nếu chấp nhận giấy phép phi thương mại; tìm địa danh; nhãn thành phố; bóng núi đổ.
 - Tooltip xem nhanh khi rê chuột lên marker (tên + loại), trước khi click.
 - Danh mục lớn hơn (Hipparcos sáng nhất, Messier) nạp lười theo vùng; tìm kiếm khi đó chuyển sang Web Worker.
 - Tìm theo chòm sao ("Orion" → các sao của chòm), lọc kết quả theo loại.

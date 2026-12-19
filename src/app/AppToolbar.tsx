@@ -9,6 +9,7 @@ import {
   HideUiIcon,
   InfoIcon,
   LayersIcon,
+  LocateIcon,
   SavedIcon,
   SearchIcon,
   SandboxIcon,
@@ -16,6 +17,7 @@ import {
 } from '@/components/toolbar/icons'
 import { ToolbarButton } from '@/components/toolbar/ToolbarButton'
 import { getCameraRig, OVERVIEW_POSE } from '@/engine/camera'
+import { requestMyLocation } from '@/features/my-location/locate'
 import { useDisplayActions } from '@/hooks/useDisplayActions'
 import { useFullscreenState } from '@/hooks/useFullscreenState'
 import { useCinematicStore } from '@/stores/useCinematicStore'
@@ -57,6 +59,11 @@ export function AppToolbar() {
         shortcut={k('search')}
         pressed={openPanel === 'search'}
         onClick={() => togglePanel('search')}
+      />
+      <ToolbarButton
+        icon={<LocateIcon />}
+        label={t('Vị trí của tôi (trên Trái Đất)', 'My location (on Earth)')}
+        onClick={requestMyLocation}
       />
       <ToolbarButton
         icon={<LayersIcon />}

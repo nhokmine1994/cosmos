@@ -29,6 +29,7 @@ import { useCreationShortcuts } from '@/hooks/useCreationShortcuts'
 import { useCinematicStore } from '@/stores/useCinematicStore'
 import { AppContextMenu } from './AppContextMenu'
 import { AppCreationStudio } from './AppCreationStudio'
+import { AppEarthSurface } from './AppEarthSurface'
 import { AppEffectsPanel } from './AppEffectsPanel'
 import { AppInspector } from './AppInspector'
 import { AppLayersPanel } from './AppLayersPanel'
@@ -155,6 +156,12 @@ export function UiLayer() {
         </>
       )}
       {exploring && cinematic && <CinematicOverlay />}
+      {inSystem && phase !== 'splash' && (
+        <AppEarthSurface
+          showHud={exploring && !cinematic && !onboarding && !sheetOpen}
+          showPin={exploring && !cinematic && !onboarding}
+        />
+      )}
       {phase === 'intro' && !uiHidden && (
         <IntroSkipButton onSkip={() => getCameraRig()?.skipFlight()} />
       )}

@@ -60,6 +60,18 @@ const SIZE_SCALES: readonly SizeScale[] = ['exaggerated', 'true']
 const COORD_MAX = 1e6
 const vec3 = (v: unknown, path: string) => vec3Of(v, path, COORD_MAX)
 
+/** Góc nhìn mặt đất (Trái Đất): giá trị ngoài khoảng là file hỏng, camera tự kẹp phần còn lại. */
+function parseSurface(v: unknown, path: string) {
+  const o = obj(v, path)
+  return {
+    lat: num(o.lat, `${path}.lat`, -90, 90),
+    lon: num(o.lon, `${path}.lon`, -180, 180),
+    range: num(o.range, `${path}.range`, 0, 10),
+    heading: num(o.heading, `${path}.heading`, -360, 360),
+    tilt: num(o.tilt, `${path}.tilt`, 0, 90),
+  }
+}
+
 export function parseCameraView(v: unknown, path = 'camera'): CameraView {
   const o = obj(v, path)
   const position = vec3(o.position, `${path}.position`)
@@ -74,10 +86,19 @@ export function parseCameraView(v: unknown, path = 'camera'): CameraView {
   }
   if (o.scale === 'system') {
     const anchor = id(o.anchor, `${path}.anchor`)
+    const surface =
+      o.surface === undefined ? {} : { surface: parseSurface(o.surface, `${path}.surface`) }
     if (o.host === undefined || o.host === 'sun') {
-      return { scale: 'system', anchor, position, target }
+      return { scale: 'system', anchor, position, target, ...surface }
     }
-    return { scale: 'system', host: id(o.host, `${path}.host`), anchor, position, target }
+    return {
+      scale: 'system',
+      host: id(o.host, `${path}.host`),
+      anchor,
+      position,
+      target,
+      ...surface,
+    }
   }
   return fail(`${path}.scale`, 'cần galaxy hoặc system')
 }
@@ -135,6 +156,7 @@ export function parseSettings(v: unknown, defaults: AppSettings, path = 'setting
     sizeScale: pick('sizeScale', (x, p) => oneOf(x, SIZE_SCALES, p)),
     reducedMotion: pick('reducedMotion', bool),
     adaptiveQuality: pick('adaptiveQuality', bool),
+    earthDetail: pick('earthDetail', bool),
     language: pick('language', (x, p) => oneOf(x, LANGUAGES, p)),
     keyBindings: pick('keyBindings', parseKeyBindings),
   }

@@ -37,6 +37,24 @@ export interface SystemMarkerInput {
   labels: boolean
   selectedId: string | null
   hoveredId: string | null
+  /** Thiên thể che khuất những gì ở sau nó (Trái Đất khi camera ở sát mặt đất); −1 = không. */
+  occluder: number
+}
+
+/** Tia từ camera tới điểm (x, y, z) có bị quả cầu tâm (cx, cy, cz) bán kính r chặn trước đó không. */
+export function isOccluded(
+  x: number,
+  y: number,
+  z: number,
+  cx: number,
+  cy: number,
+  cz: number,
+  r: number,
+): boolean {
+  const d = Math.hypot(x, y, z)
+  const along = (x * cx + y * cy + z * cz) / d
+  if (along <= 0 || along > d) return false
+  return cx * cx + cy * cy + cz * cz - along * along < r * r
 }
 
 /**
@@ -105,7 +123,20 @@ export class SystemMarkers {
       pos.setXYZ(i, x, y, z)
       const dist = Math.hypot(x, y, z)
       _v.set(x, y, z).project(camera)
-      const inFront = _v.z < 1 && Math.abs(_v.x) < 1.2 && Math.abs(_v.y) < 1.2
+      const o = s.occluder
+      const hidden =
+        o >= 0 &&
+        o !== i &&
+        isOccluded(
+          x,
+          y,
+          z,
+          s.relative[o * 3],
+          s.relative[o * 3 + 1],
+          s.relative[o * 3 + 2],
+          s.radii[o],
+        )
+      const inFront = !hidden && _v.z < 1 && Math.abs(_v.x) < 1.2 && Math.abs(_v.y) < 1.2
       screen[i * 3] = inFront ? size.left + ((_v.x + 1) / 2) * size.width : NaN
       screen[i * 3 + 1] = size.top + ((1 - _v.y) / 2) * size.height
       screen[i * 3 + 2] = (s.radii[i] * pxPerUnit) / Math.max(dist, 1e-12)
@@ -131,6 +162,8 @@ export class SystemMarkers {
       sizes.setX(i, Number.isNaN(sx) || alpha <= 0.01 ? 0 : markerPx)
       alphas.setX(i, alpha)
       if (Number.isNaN(sx) || s.blend < 0.5) return
+      // Đang ở sát mặt đất: tên và vùng bấm của chính thiên thể đó phủ cả màn hình, bỏ qua.
+      if (i === s.occluder && radiusPx > size.height * 0.75) return
       const visible = alpha > 0.25 || radiusPx > 3
       if (!visible) return
       picks.push({

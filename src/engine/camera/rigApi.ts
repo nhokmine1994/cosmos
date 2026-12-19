@@ -1,5 +1,6 @@
 import type { Vector3Tuple } from 'three'
 import type { CameraPose } from './cinematicPoses'
+import type { SurfaceView } from './SurfaceCameraModel'
 
 /** API điều khiển camera từ ngoài (UI, dev tools, sau này: "bay tới đối tượng"). */
 type Vec3 = [number, number, number]
@@ -8,11 +9,19 @@ type Vec3 = [number, number, number]
  * Góc nhìn lưu được (autosave, góc nhìn đã đặt tên, xuất JSON):
  * - galaxy: đơn vị cảnh thiên hà; `mode` Orbit/Free;
  * - system: AU, tương đối với thiên thể neo (`anchor`) → khôi phục đúng dù thời gian khác;
- *   `host` = sao chủ của hệ (không có = Mặt Trời).
+ *   `host` = sao chủ của hệ (không có = Mặt Trời);
+ *   `surface` = góc nhìn mặt đất gắn với thiên thể neo (có thì thay cho position/target).
  */
 export type CameraView =
   | { scale: 'galaxy'; mode: 'orbit' | 'free'; position: Vec3; target: Vec3 }
-  | { scale: 'system'; host?: string; anchor: string; position: Vec3; target: Vec3 }
+  | {
+      scale: 'system'
+      host?: string
+      anchor: string
+      position: Vec3
+      target: Vec3
+      surface?: SurfaceView
+    }
 
 export interface CameraRigApi {
   /** Đặt tức thì vị trí camera và điểm nhìn (không quán tính). */
@@ -34,6 +43,9 @@ export interface CameraRigApi {
   getView: () => CameraView
   /** Đặt góc nhìn: `seconds` 0 = tức thì, > 0 = bay (tự vào/ra Hệ Mặt Trời khi cần). */
   setView: (view: CameraView, seconds?: number) => void
+  /** Đang ở chế độ mặt đất: nghiêng camera (độ) hoặc quay về hướng Bắc, nhìn thẳng xuống. */
+  setSurfaceTilt: (tilt: number) => void
+  resetSurfaceNorth: () => void
 }
 
 let current: CameraRigApi | null = null

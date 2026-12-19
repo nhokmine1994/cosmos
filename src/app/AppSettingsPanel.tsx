@@ -78,6 +78,16 @@ export function AppSettingsPanel() {
           onChange: (adaptiveQuality) => update({ adaptiveQuality }),
         },
         {
+          id: 'earth-detail',
+          label: t('Trái Đất chi tiết', 'Detailed Earth'),
+          hint: t(
+            'Khi xuống gần Trái Đất, tải ảnh vệ tinh (EOX) và địa hình (AWS) qua mạng. Tắt để tiết kiệm dữ liệu.',
+            'Near Earth, streams satellite imagery (EOX) and terrain (AWS). Turn off to save data.',
+          ),
+          checked: settings.earthDetail,
+          onChange: (earthDetail) => update({ earthDetail }),
+        },
+        {
           id: 'reduced-motion',
           label: t('Giảm chuyển động', 'Reduce motion'),
           hint: t(

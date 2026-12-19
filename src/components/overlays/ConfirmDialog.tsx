@@ -5,18 +5,20 @@ interface ConfirmDialogProps {
   title: string
   message: string
   confirmLabel: string
+  tone?: 'danger' | 'neutral'
   onConfirm: () => void
   onCancel: () => void
 }
 
 /**
- * Hộp thoại xác nhận cho thao tác quan trọng (xoá). Nút Huỷ được focus sẵn (Enter nhầm không xoá);
+ * Hộp thoại xác nhận cho thao tác quan trọng (xoá, xin dùng vị trí). Nút Huỷ được focus sẵn (Enter nhầm không xoá);
  * ESC hoặc bấm ra ngoài = Huỷ.
  */
 export function ConfirmDialog({
   title,
   message,
   confirmLabel,
+  tone = 'danger',
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -58,7 +60,11 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onConfirm}
-            className="rounded-lg border border-rose-300/50 bg-rose-500/25 px-3 py-1.5 text-xs font-semibold text-rose-100 hover:bg-rose-500/40 focus-visible:ring-2 focus-visible:ring-rose-300 focus-visible:outline-none"
+            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold focus-visible:ring-2 focus-visible:outline-none ${
+              tone === 'danger'
+                ? 'border-rose-300/50 bg-rose-500/25 text-rose-100 hover:bg-rose-500/40 focus-visible:ring-rose-300'
+                : 'border-sky-300/50 bg-sky-500/25 text-sky-100 hover:bg-sky-500/40 focus-visible:ring-sky-300'
+            }`}
           >
             {confirmLabel}
           </button>

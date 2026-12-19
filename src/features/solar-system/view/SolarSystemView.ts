@@ -4,6 +4,7 @@ import {
   Color,
   PerspectiveCamera,
   PointLight,
+  Quaternion,
   Scene,
   SphereGeometry,
   Vector3,
@@ -11,7 +12,8 @@ import {
   type ShaderMaterial,
   type Texture,
 } from 'three'
-import { systemViewpoint, type SystemNavigator } from '@/engine/camera'
+import { systemViewpoint, type SurfaceBody, type SystemNavigator } from '@/engine/camera'
+import { directionFromLatLon, EARTH_KM, type EarthSurfaceView } from '@/features/earth-surface'
 import { centuriesSinceJ2000, daysSinceJ2000 } from '../ephemeris/time'
 import {
   computeSystemState,
@@ -29,6 +31,7 @@ import {
   updateMoonOrbit,
   updatePlanetOrbit,
 } from './orbitLines'
+import { placeLocationPin } from './locationPin'
 import { SystemMarkers } from './SystemMarkers'
 
 /** Tốc độ chuyển thang kích thước (phần/giây): ~0,7 s từ thật sang phóng đại. */
@@ -47,6 +50,12 @@ export interface SystemRenderInput {
   atmosphereGlow: boolean
   selectedId: string | null
   hoveredId: string | null
+  /** Bề mặt Trái Đất chi tiết: ngưỡng chia ô (px mỗi texel); null = tắt. */
+  earthTexelPx: number | null
+  /** 0 → 1: thời gian trôi quá nhanh, giữ ánh sáng mặt đất ổn định. */
+  steadyLight: number
+  /** Điểm cần đánh dấu trên Trái Đất (độ); null = không có. */
+  pin: { lat: number; lon: number } | null
 }
 
 /** Vật thể của một thiên thể trong cảnh, giữ lại giữa các lần đổi mô hình nếu `signature` không đổi. */
@@ -75,6 +84,15 @@ function signature(b: SystemBody): string {
 }
 
 const _sun = new Vector3()
+const _frame = new Quaternion()
+const _spin = new Quaternion()
+const _toLocal = new Quaternion()
+const _camLocal = new Vector3()
+const _sunLocal = new Vector3()
+const _lookLocal = new Quaternion()
+const _Y = new Vector3(0, 1, 0)
+const _pin = new Vector3()
+const _toCamera = new Vector3()
 
 /**
  * Cảnh của hệ sao đang vào (Hệ Mặt Trời hoặc hệ tự tạo; không React): mesh, ánh sáng, quỹ đạo,
@@ -89,6 +107,14 @@ export class SolarSystemView {
   readonly navigator: SystemNavigator
   /** Gọi khi cần texture chưa có (texture bề mặt của hành tinh tự tạo sinh khi dùng lần đầu). */
   private onNeedTexture: (key: string) => void = () => {}
+  /** Bề mặt chi tiết của Trái Đất (gắn khi có WebGL; không có thì chỉ dùng quả cầu). */
+  private earthSurface: EarthSurfaceView | null = null
+  private readonly earthBody: SurfaceBody = {
+    frame: (out) => this.earthFrame(out),
+    heightAt: (lat, lon) => (this.earthSurface?.heightAt(lat, lon) ?? 0) / EARTH_KM,
+  }
+  /** Cho phép xuống mặt đất (theo cài đặt "Trái Đất chi tiết"). */
+  private surfaceEnabled = true
   model: SystemModel = SOLAR_MODEL
   state: SystemState = createSystemState()
   private exaggeration = 1
@@ -127,8 +153,16 @@ export class SolarSystemView {
         const k = b?.kind === 'sun' ? 8 : b?.planet?.rings ? 7 : 4
         return this.navigator.bodyRadius(id) * k
       },
+      surface: (id) =>
+        id === 'earth' && this.surfaceEnabled && this.earthSurface && this.model.index.has('earth')
+          ? this.earthBody
+          : null,
       hostId: () => this.model.hostId,
     }
+  }
+
+  attachEarthSurface(surface: EarthSurfaceView | null) {
+    this.earthSurface = surface
   }
 
   setTextureRequester(fn: (key: string) => void) {
@@ -187,8 +221,9 @@ export class SolarSystemView {
   }
 
   /** Mỗi frame, trước camera: vị trí theo thời gian mô phỏng, thang kích thước, quỹ đạo. */
-  update(ms: number, delta: number, exaggerated: boolean) {
+  update(ms: number, delta: number, exaggerated: boolean, surfaceEnabled = true) {
     this.lastDelta = delta
+    this.surfaceEnabled = surfaceEnabled
     const target = exaggerated ? 1 : 0
     const step = EXAGGERATION_RATE * delta
     this.exaggeration += Math.max(-step, Math.min(step, target - this.exaggeration))
@@ -281,9 +316,14 @@ export class SolarSystemView {
     }
 
     this.placeOrbitLines(input.orbits, pxPerUnit, vp.blend)
+    const onSurface = this.updateEarthSurface(input, size.height, cloudOffset)
+
+    this.writeShade(onSurface)
 
     gl.clearDepth()
     gl.render(this.scene, this.camera)
+    // Trái Đất ở gần là vật gần nhất: vẽ đè sau cùng trong cảnh riêng của nó.
+    if (onSurface) this.earthSurface!.render()
 
     this.markers.update(rootState, this.camera, this.lastDelta, {
       relative: this.relative,
@@ -292,7 +332,110 @@ export class SolarSystemView {
       labels: input.labels,
       selectedId: input.selectedId,
       hoveredId: input.hoveredId,
+      occluder: onSurface ? this.model.index.get('earth')! : -1,
     })
+    this.placePin(input.pin, size, pxPerUnit)
+  }
+
+  /** Báo cho marker thiên hà biết mảng trời đang bị Trái Đất che. */
+  private writeShade(onSurface: boolean) {
+    systemViewpoint.shadeCos = 2
+    if (!onSurface) return
+    const i = this.model.index.get('earth')!
+    const rel = this.relative
+    const d = _toCamera.set(rel[i * 3], rel[i * 3 + 1], rel[i * 3 + 2]).length()
+    const sin = Math.min(1, this.state.radii[i] / d)
+    systemViewpoint.shadeDirection.copy(_toCamera).divideScalar(d)
+    systemViewpoint.shadeCos = Math.sqrt(1 - sin * sin)
+  }
+
+  /** Chiếu điểm đánh dấu trên mặt đất ra màn hình; khuất sau đường chân trời hoặc quá xa thì ẩn. */
+  private placePin(pin: SystemRenderInput['pin'], size: RootState['size'], pxPerUnit: number) {
+    const i = pin ? this.model.index.get('earth') : undefined
+    if (!pin || i === undefined || !this.slots[i].objects.isEarthShader) {
+      placeLocationPin(null)
+      return
+    }
+    const r = this.state.radii[i]
+    const rel = this.relative
+    const height = this.earthBody.heightAt(pin.lat, pin.lon)
+    this.earthFrame(_frame)
+    directionFromLatLon((pin.lat * Math.PI) / 180, (pin.lon * Math.PI) / 180, _pin)
+    _pin.applyQuaternion(_frame)
+    _toCamera.set(-rel[i * 3], -rel[i * 3 + 1], -rel[i * 3 + 2])
+    const discPx = (r * pxPerUnit) / _toCamera.length()
+    const above = _toCamera.dot(_pin) > r * (1 + height)
+    _pin
+      .multiplyScalar(r * (1 + height))
+      .sub(_toCamera)
+      .project(this.camera)
+    const onScreen = _pin.z < 1 && Math.abs(_pin.x) < 1.1 && Math.abs(_pin.y) < 1.1
+    placeLocationPin(
+      above && onScreen && discPx > 30
+        ? {
+            x: size.left + ((_pin.x + 1) / 2) * size.width,
+            y: size.top + ((1 - _pin.y) / 2) * size.height,
+          }
+        : null,
+    )
+  }
+
+  /** Hệ gắn với Trái Đất → trục cảnh, theo góc quay của frame hiện tại. */
+  private earthFrame(out: Quaternion) {
+    const i = this.model.index.get('earth')!
+    out
+      .copy(this.slots[i].objects.tilt.quaternion)
+      .multiply(_spin.setFromAxisAngle(_Y, this.state.spin[i]))
+  }
+
+  /**
+   * Ở gần Trái Đất: thay quả cầu + khí quyển bằng bề mặt nhiều mức chi tiết. Trả về true nếu frame
+   * này vẽ bề mặt đó.
+   */
+  private updateEarthSurface(
+    input: SystemRenderInput,
+    heightPx: number,
+    cloudOffset: number,
+  ): boolean {
+    const i = this.model.index.get('earth')
+    const surface = this.earthSurface
+    if (!surface) return false
+    const objects = i === undefined ? undefined : this.slots[i].objects
+    if (i === undefined || !objects?.isEarthShader) {
+      surface.deactivate()
+      return false
+    }
+    const rel = this.relative
+    const k = EARTH_KM / this.state.radii[i]
+    _camLocal.set(-rel[i * 3], -rel[i * 3 + 1], -rel[i * 3 + 2]).multiplyScalar(k)
+    const show = input.earthTexelPx !== null && surface.shouldShow(_camLocal.length() / EARTH_KM)
+    objects.spin.visible = !show
+    if (!show) {
+      surface.deactivate()
+      return false
+    }
+    if (objects.atmosphere) objects.atmosphere.visible = false
+    this.earthFrame(_frame)
+    _toLocal.copy(_frame).invert()
+    const u = (objects.material as ShaderMaterial).uniforms
+    surface.update({
+      position: _camLocal.applyQuaternion(_toLocal),
+      quaternion: _lookLocal.copy(_toLocal).multiply(this.camera.quaternion).normalize(),
+      fov: this.camera.fov,
+      aspect: this.camera.aspect,
+      heightPx,
+      sun: _sunLocal.copy(u.uSunDir.value as Vector3).applyQuaternion(_toLocal),
+      cloudOffset,
+      base: {
+        day: u.uDayMap.value as Texture,
+        night: u.uNightMap.value as Texture,
+        clouds: u.uCloudsMap.value as Texture,
+      },
+      atmosphere: input.atmosphereGlow,
+      maxTexelPx: input.earthTexelPx!,
+      steadyLight: input.steadyLight,
+    })
+    return true
   }
 
   /** Lượt vẽ đè (sau bloom): marker. */
@@ -303,6 +446,8 @@ export class SolarSystemView {
   }
 
   dispose() {
+    this.earthSurface?.dispose()
+    this.earthSurface = null
     this.sphere.dispose()
     this.blackPlaceholder.dispose()
     this.ringPlaceholder.dispose()

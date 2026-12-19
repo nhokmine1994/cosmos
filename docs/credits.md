@@ -24,6 +24,35 @@ Mọi ảnh đều đã được thay đổi kích thước về bội số củ
 - **Giấy phép CC BY 4.0**: [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Thay đổi đã thực hiện: thu gọn kích thước (1K cho Sao Thuỷ, Sao Kim, Sao Thổ, Sao Thiên Vương, Sao Hải Vương, Mặt Trăng; `1024×32` cho vành đai Sao Thổ; 2K cho Trái Đất, Sao Hoả, Sao Mộc) và nén lại sang định dạng WebP (riêng `earth-clouds.webp` chuyển kênh xám trước khi nén).
 - **Lý do dùng Solar System Scope cho 9 file**: máy chủ `eoimages.gsfc.nasa.gov` không phản hồi trực tiếp trong môi trường tải và nhiều hành tinh (Sao Kim khí quyển, Sao Thổ, vành đai tách alpha, Sao Thiên Vương, Sao Hải Vương) không có sẵn bản đồ equirectangular 2:1 kín cực liền mạch dạng public domain trực tiếp.
 
+## Mặt đất Trái Đất (tải qua mạng khi xuống gần)
+
+Nguồn duy nhất app gọi ra ngoài lúc chạy. Chỉ tải khi camera cách tâm Trái Đất dưới ~3 bán kính, chỉ phần đang nhìn; tắt được ở Cài đặt → "Trái Đất chi tiết". Không key, không tài khoản. Kiểm tra giấy phép và CORS ngày 19/12/2026.
+
+### Ảnh vệ tinh — EOxCloudless 2016 (EOX)
+
+- **Ghi nguồn (hiện trên cảnh mọi lúc có ảnh, và trong Giới thiệu)**: [EOxCloudless](https://cloudless.eox.at) 2016 by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2016 & 2017), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), qua [EOX::Maps](https://maps.eox.at).
+- **Lớp**: `s2cloudless_3857` (WMTS, JPEG 256 px, dùng mức 3–14, ~10 m/px). CORS trả đúng origin gọi tới.
+- **Giấy phép theo năm**: 2016 (toàn cầu) và 2017 (chỉ châu Âu) là CC BY 4.0; 2018 trở đi là CC BY-**NC-SA** 4.0 nên không dùng.
+- **Thay đổi lúc hiển thị**: tăng sáng vùng tối, chiếu sáng theo địa hình, sương xa; không sửa và không lưu lại ảnh.
+- Dịch vụ cung cấp "nguyên trạng", có giới hạn tải khi đông: app tải tối đa 6 ô cùng lúc, huỷ ô không còn cần, lùi dần khi lỗi.
+
+### Địa hình — Terrain Tiles (Mapzen / Tilezen Joerd, AWS Open Data)
+
+- **Trích dẫn**: _Terrain Tiles was accessed on 2026-12-19 from https://registry.opendata.aws/terrain-tiles._ Mapzen.
+- **Định dạng**: Terrarium PNG, `s3.amazonaws.com/elevation-tiles-prod/terrarium`, dùng mức 0–12, `Access-Control-Allow-Origin: *`. Phần dưới mực nước biển kẹp về 0 m.
+- **Ghi nguồn bắt buộc** (nguyên văn từ [Tilezen Joerd](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)):
+  - ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736;
+  - Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017;
+  - Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich;
+  - Canada terrain data contains information licensed under the Open Government Licence – Canada;
+  - Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers;
+  - Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration
+  - Mexico terrain data source: INEGI, Continental relief, 2016;
+  - New Zealand terrain data Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved);
+  - Norway terrain data © Kartverket;
+  - United Kingdom terrain data © Environment Agency copyright and/or database right 2015. All rights reserved;
+  - United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
+
 ## Dữ liệu thiên văn
 
 - **Phần tử quỹ đạo hành tinh (1800–2050)**: NASA JPL — _Keplerian Elements for Approximate Positions of the Major Planets_ (E. M. Standish, bảng 1, hệ hoàng đạo J2000).
@@ -43,6 +72,6 @@ Mọi ảnh đều đã được thay đổi kích thước về bội số củ
   WHERE parallax > 50 AND parallax_over_error > 5 AND phot_g_mean_mag IS NOT NULL
   ```
 
-- **Kết quả**: 2.620 sao trong bán kính ~65 năm ánh sáng, lưu tĩnh ở `public/data/gaia-nearby.json` (149 KB, ~67 KB gzip; tải lười khi camera lại gần Mặt Trời — app không gọi mạng ngoài lúc chạy). 21 sao có tên (Barnard, Wolf 359, Tau Ceti, 61 Cygni…) ở `src/data/gaia-named.json`.
+- **Kết quả**: 2.620 sao trong bán kính ~65 năm ánh sáng, lưu tĩnh ở `public/data/gaia-nearby.json` (149 KB, ~67 KB gzip; tải lười khi camera lại gần Mặt Trời, không gọi máy chủ Gaia lúc chạy). 21 sao có tên (Barnard, Wolf 359, Tau Ceti, 61 Cygni…) ở `src/data/gaia-named.json`.
 - **Thay đổi đã thực hiện**: chỉ giữ 6 cột, làm tròn (l, b: 4 chữ số; thị sai: 3; cấp sao/màu: 2). Khoảng cách = 1/thị sai; nhiệt độ ước tính từ BP−RP theo bảng sao dãy chính của Pecaut & Mamajek (2013, bản cập nhật trên trang của E. Mamajek) — là giá trị suy ra (Derived).
 - Sao quá sáng (Sirius, Alpha Centauri A, Procyon, Vega…) không có thị sai Gaia đáng tin → dùng bản ghi có sẵn trong danh mục gốc.

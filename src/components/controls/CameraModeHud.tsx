@@ -3,6 +3,7 @@ import { useCoarsePointer } from '@/hooks/useLayout'
 import { useKeyLabel } from '@/hooks/useKeyLabel'
 import { useAppStore } from '@/stores/useAppStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
+import { useSurfaceStore } from '@/stores/useSurfaceStore'
 import { useUiStore } from '@/stores/useUiStore'
 import type { CameraMode } from '@/types/app'
 import { t } from '@/i18n'
@@ -50,12 +51,26 @@ function helpText(mode: InteractiveMode, k: (id: string) => string): string {
   }
 }
 
+/** Gợi ý khi đang ở gần mặt Trái Đất (camera mặt đất, xem SurfaceCameraModel). */
+function groundHelp(coarse: boolean, k: (id: string) => string): string {
+  return coarse
+    ? t(
+        '1 ngón: kéo mặt đất · Chụm: zoom · 2 ngón kéo: nghiêng / xoay',
+        'One finger: move the ground · Pinch: zoom · Two-finger drag: tilt / turn',
+      )
+    : t(
+        `Kéo trái: di chuyển · Kéo phải: nghiêng / xoay · Lăn: zoom · ${k('left')}/${k('right')} ${k('down')}/${k('up')} · ${k('recenter')}: hướng Bắc`,
+        `Left drag: move · Right drag: tilt / turn · Wheel: zoom · ${k('left')}/${k('right')} ${k('down')}/${k('up')} · ${k('recenter')}: face north`,
+      )
+}
+
 /** Bảng chọn chế độ camera + gợi ý phím. Ẩn khi đang chạy Cinematic Mode. */
 export function CameraModeHud() {
   const mode = useAppStore((s) => s.cameraMode)
   const viewMode = useAppStore((s) => s.viewMode)
   const setMode = useAppStore((s) => s.setCameraMode)
   const coarse = useCoarsePointer()
+  const grounded = useSurfaceStore((s) => s.grounded)
   const k = useKeyLabel()
 
   if (mode === 'cinematic') return null
@@ -119,7 +134,7 @@ export function CameraModeHud() {
         )}
       </div>
       <p className="phone:hidden max-w-lg text-white/55">
-        {coarse ? touchHelp() : helpText(mode, k)}
+        {grounded ? groundHelp(coarse, k) : coarse ? touchHelp() : helpText(mode, k)}
       </p>
     </div>
   )

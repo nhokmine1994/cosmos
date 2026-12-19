@@ -37,6 +37,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   sizeScale: 'exaggerated',
   reducedMotion: false,
   adaptiveQuality: true,
+  earthDetail: true,
   language: 'vi',
   keyBindings: {},
 }

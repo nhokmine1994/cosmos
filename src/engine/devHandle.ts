@@ -1,9 +1,11 @@
 import type { RootState } from '@react-three/fiber'
 import { getCameraRig } from './camera/rigApi'
+import { getSystemNavigator, systemViewpoint, type SystemNavigator } from './camera/systemScale'
 import { renderFrame } from './rendering/frameRenderer'
 import { useRenderQuality } from './quality/renderQualityStore'
 import { useAppStore } from '@/stores/useAppStore'
 import { useCreationStore } from '@/stores/useCreationStore'
+import { useSurfaceStore } from '@/stores/useSurfaceStore'
 import type { AppSettings } from '@/types/app'
 
 interface GpuStats {
@@ -37,6 +39,10 @@ interface DevHandle {
   settings: (patch?: Partial<AppSettings>) => AppSettings
   /** Store Creation Studio của app đang chạy (thử tạo / hoàn tác từ console). */
   creation: typeof useCreationStore
+  /** Trạng thái mặt đất (độ cao, toạ độ, đang tải, mất mạng). */
+  surface: () => ReturnType<typeof useSurfaceStore.getState>
+  /** Camera hệ (AU) và vị trí / bán kính / độ cao địa hình của thiên thể. */
+  system: () => { viewpoint: typeof systemViewpoint; navigator: SystemNavigator | null }
   /** API camera (focusSystemBody, getView…). */
   rig: typeof getCameraRig
 }
@@ -131,6 +137,8 @@ export function exposeDevHandle(state: RootState) {
     forceQuality: (level) => useRenderQuality.getState().setOverride(level),
     creation: useCreationStore,
     rig: getCameraRig,
+    surface: () => useSurfaceStore.getState(),
+    system: () => ({ viewpoint: systemViewpoint, navigator: getSystemNavigator() }),
     settings: (patch) => {
       if (patch) useAppStore.getState().updateSettings(patch)
       return useAppStore.getState().settings

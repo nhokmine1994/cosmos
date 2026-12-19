@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { idbDelete, idbGet, idbSet } from '@/services/idb'
+import { useOnboardingStore } from '@/stores/useOnboardingStore'
 import { useUiStore } from '@/stores/useUiStore'
 import { applySession, captureSession } from './session'
 import { readStoredSession, type SessionSnapshot } from './snapshot'
@@ -38,6 +39,8 @@ let lastSaved = ''
 async function save(force = false) {
   if (useSessionStore.getState().status !== 'ready') return
   if (useUiStore.getState().phase !== 'explore') return
+  // Góc nhìn của phần giới thiệu không phải phiên của người dùng.
+  if (useOnboardingStore.getState().active) return
   const s = captureSession()
   if (!s) return
   // So sánh bỏ qua savedAt: không ghi lại khi không có gì đổi.

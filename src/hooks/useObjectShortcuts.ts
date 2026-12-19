@@ -1,6 +1,7 @@
 import { focusAny } from '@/app/navigation'
 import { useEffect } from 'react'
 import { isAction } from '@/features/keybindings'
+import { useOnboardingStore } from '@/stores/useOnboardingStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import { useUiStore } from '@/stores/useUiStore'
 
@@ -16,17 +17,21 @@ export function useObjectShortcuts() {
       if (e.repeat || isTyping(e)) return
       const ui = useUiStore.getState()
       if (ui.phase !== 'explore' || ui.uiHidden) return
+      // Đang giới thiệu: chỉ giữ phím bay tới đối tượng chọn.
+      const onboarding = useOnboardingStore.getState().active
       const openSearch =
         (e.code === 'KeyK' && (e.ctrlKey || e.metaKey) && !e.altKey) ||
         (isAction(e, 'search') && !e.ctrlKey && !e.metaKey && !e.altKey)
       if (openSearch) {
         e.preventDefault()
+        if (onboarding) return
         if (ui.openPanel !== 'search') ui.togglePanel('search')
         return
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return
       const selected = useSelectionStore.getState().selectedId
       if (isAction(e, 'focus') && selected) focusAny(selected)
+      if (onboarding) return
       if (isAction(e, 'library')) ui.togglePanel('library')
       if (isAction(e, 'sandbox')) ui.togglePanel('sandbox')
     }

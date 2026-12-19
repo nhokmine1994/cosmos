@@ -1,13 +1,13 @@
 // Kiểm thử zoom xuống mặt Trái Đất + "Vị trí của tôi" trên Chrome headless qua DevTools Protocol.
 // node scripts/earth-zoom-e2e.mjs <chrome.exe> <thư mục tạm (profile + ảnh chụp)> <cổng debug> <url dev server> [nhóm,nhóm…]
 // Cần bản dev (`npm run dev`): dùng window.__cosmos. Gọi mạng thật tới EOX và AWS.
-// Nhóm: places, zoom, offline, touch, locate (mặc định: tất cả). Vị trí dùng để thử là toạ độ giả.
+// Nhóm: places, zoom, offline, save, touch, locate (mặc định: tất cả). Vị trí dùng để thử là toạ độ giả.
 import { spawn } from 'node:child_process'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const [, , exe, dir, port, url, only] = process.argv
-const groups = only ? only.split(',') : ['places', 'zoom', 'offline', 'touch', 'locate']
+const groups = only ? only.split(',') : ['places', 'zoom', 'offline', 'save', 'touch', 'locate']
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const KM = 6371
 const IMAGERY_HOST = 'tiles.maps.eox.at'
@@ -134,7 +134,7 @@ const HELPERS = `window.__t = {
   range: () => { const v = __cosmos.rig().getView(); return v.surface ? v.surface.range * ${KM} : null },
   distance: () => Math.hypot(...__cosmos.rig().getView().position),
   ground: (lat, lon, rangeKm, tilt = 0, heading = 0, seconds = 0) => __cosmos.rig().setView({ scale: 'system', anchor: 'earth', position: [0, 0, 0.05], target: [0, 0, 0], surface: { lat, lon, range: rangeKm / ${KM}, heading, tilt } }, seconds),
-  store: () => import('/src/stores/useSurfaceStore.ts').then((m) => m.useSurfaceStore.getState()),
+  store: async () => __cosmos.surface(),
   idle: async () => { const s = await __t.store(); return s.grounded && !s.loading && s.showsImagery },
   dump: () => new Promise((r) => { const q = indexedDB.open('cosmos'); q.onsuccess = () => { const g = q.result.transaction('kv').objectStore('kv'); const out = {}; g.openCursor().onsuccess = (e) => { const c = e.target.result; if (c) { out[c.key] = c.value; c.continue() } else r(JSON.stringify(out) + JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage })) } } }),
 }; true`
@@ -150,7 +150,7 @@ async function viewport(width, height, mobile = false) {
   })
   await send('Emulation.setTouchEmulationEnabled', { enabled: mobile, maxTouchPoints: 5 })
 }
-async function openApp() {
+async function openApp(keepPrompt = false) {
   await send('Page.navigate', { url })
   await sleep(1500)
   await until(
@@ -160,7 +160,7 @@ async function openApp() {
   await ev(`__t.btn('CONTINUE WINDOWED').click()`)
   await sleep(6000)
   // Trả lời hộp "Khôi phục phiên trước?": chưa trả lời thì app chưa tự lưu phiên.
-  await ev(`__t.btn('Bắt đầu mới')?.click()`)
+  if (!keepPrompt) await ev(`__t.btn('Bắt đầu mới')?.click()`)
 }
 /** Đợi ô tải xong và lưới dựng xong. */
 async function settle(ms = 40_000) {
@@ -198,13 +198,14 @@ async function zoom() {
 
   // Ghi vị trí camera hệ mỗi frame để tìm bước nhảy.
   await ev(`(async () => {
-    const { systemViewpoint, getSystemNavigator } = await import('/src/engine/camera/index.ts')
-    const { Vector3, Quaternion } = await import('/src/engine/camera/index.ts').then(() => __cosmos.get().camera.position.constructor).then((V) => ({ Vector3: V, Quaternion: __cosmos.get().camera.quaternion.constructor }))
+    const systemViewpoint = __cosmos.system().viewpoint
+    const Vector3 = systemViewpoint.position.constructor
+    const Quaternion = systemViewpoint.quaternion.constructor
     const p = new Vector3(), q = new Quaternion()
     window.__trace = []; window.__tracing = true
     const tick = () => {
       if (!window.__tracing) return
-      const nav = getSystemNavigator()
+      const nav = __cosmos.system().navigator
       if (nav && nav.bodyPosition('earth', p)) {
         const d = systemViewpoint.position.distanceTo(p) / nav.bodyRadius('earth')
         __trace.push([performance.now(), d, systemViewpoint.quaternion.angleTo(q)])
@@ -268,16 +269,13 @@ async function places() {
     await ev(`__t.ground(${lat}, ${lon}, ${range}, ${tilt}, ${heading})`)
     const ok = await settle()
     await shot(`place-${name}`)
-    const stats = await ev(
-      `__t.stats ? __t.stats() : __t.store().then((s) => ({ alt: s.altitudeKm, loading: s.loading, drawn: s.drawn }))`,
-    )
+    const stats = await ev(`__t.store().then((s) => ({ alt: s.altitudeKm, loading: s.loading }))`)
     check(ok, `${name}: tiles loaded`, stats)
   }
   const peakKm = await ev(`(async () => {
-    const { getSystemNavigator } = await import('/src/engine/camera/index.ts')
     __t.ground(27.9881, 86.925, 6)
     await new Promise((r) => setTimeout(r, 9000))
-    const s = getSystemNavigator().surface('earth')
+    const s = __cosmos.system().navigator.surface('earth')
     let m = 0
     for (let a = -0.02; a <= 0.02; a += 0.001) for (let b = -0.02; b <= 0.02; b += 0.001) m = Math.max(m, s.heightAt(27.9881 + a, 86.925 + b))
     return m * ${KM}
@@ -318,6 +316,49 @@ async function offline() {
   await send('Network.setBlockedURLs', { urls: [] })
   check(await settle(60_000), 'network back: tiles load again')
   await shot('offline-recovered')
+}
+
+async function save() {
+  await openApp()
+  await ev(`__t.ground(27.9881, 86.925, 28, 72, 20)`)
+  await settle()
+  await sleep(4000)
+  const before = await ev(`__cosmos.rig().getView()`)
+  await ev(
+    `document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyH', key: 'h', bubbles: true }))`,
+  )
+  await sleep(800)
+  check(
+    await ev(
+      `!document.querySelector('section[aria-label="Góc nhìn mặt đất"]') && !!document.querySelector('[data-testid="earth-attribution"]')`,
+    ),
+    'interface hidden: credit line stays',
+  )
+  await openApp(true)
+  await ev(`__t.btn('Khôi phục').click()`)
+  await sleep(12_000)
+  const after = await ev(`__cosmos.rig().getView()`)
+  const same = ['lat', 'lon', 'range', 'heading', 'tilt'].every(
+    (k) => Math.abs((after.surface?.[k] ?? 1e9) - before.surface[k]) < 1e-6,
+  )
+  check(same, 'ground view survives reload + restore', after.surface ?? after)
+
+  await ev(`__cosmos.settings({ earthDetail: false })`)
+  await sleep(1500)
+  external = []
+  await ev(`__cosmos.rig().focusSystemBody('earth')`)
+  await sleep(6000)
+  for (let i = 0; i < 25; i++) {
+    await wheel(-120)
+    await sleep(60)
+  }
+  await sleep(2500)
+  check(
+    external.length === 0 && (await ev(`__t.range()`)) === null,
+    'detailed Earth off: no requests, old orbit limit',
+    external.length,
+  )
+  await ev(`__cosmos.settings({ earthDetail: true })`)
 }
 
 async function touch() {
@@ -510,7 +551,7 @@ async function locate() {
   check(await ev(`__geo === undefined`).catch(() => true), 'reload forgets the position')
 }
 
-const run = { places, zoom, offline, touch, locate }
+const run = { places, zoom, offline, save, touch, locate }
 try {
   for (const g of groups) {
     console.log(`--- ${g}`)

@@ -45,11 +45,21 @@ varying vec3 vView;
 void main() {
   vec3 up = normalize(vUp);
   float sun = dot(up, uSunDir);
-  vec3 base = texture2D(uDayMap, vBaseUv).rgb;
-  vec3 a = mix(base, texture2D(uImageA, uRectA.xy + vUv * uRectA.z).rgb, uRectA.w);
-  vec3 b = mix(base, texture2D(uImageB, uRectB.xy + vUv * uRectB.z).rgb, uRectB.w);
-  vec3 surface = mix(base, mix(a, b, uFade), uImagery);
-
+  // Rẽ nhánh theo uniform: ô đã có ảnh riêng (đa số) chỉ đọc đúng một texture.
+  bool settled = uFade >= 1.0 && uRectB.w > 0.5;
+  vec3 base = vec3(0.0);
+  if (!settled || uImagery < 1.0) base = texture2D(uDayMap, vBaseUv).rgb;
+  vec3 surface = base;
+  if (uImagery > 0.0) {
+    vec3 b = base;
+    if (uRectB.w > 0.5) b = texture2D(uImageB, uRectB.xy + vUv * uRectB.z).rgb;
+    if (uFade < 1.0) {
+      vec3 a = base;
+      if (uRectA.w > 0.5) a = texture2D(uImageA, uRectA.xy + vUv * uRectA.z).rgb;
+      b = mix(a, b, uFade);
+    }
+    surface = mix(base, b, uImagery);
+  }
   // Ảnh Sentinel-2 vốn tối, qua tone mapping càng chìm: nâng vùng tối khi xem gần như bản đồ ảnh.
   vec3 lifted = pow(surface, vec3(0.8));
   lifted *= mix(1.45, 0.72, smoothstep(0.1, 0.7, dot(lifted, vec3(0.3, 0.55, 0.15))));

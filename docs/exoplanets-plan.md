@@ -6,7 +6,7 @@ Nhánh `exoplanets` từ `dev` (`54917bb`). Viết trước khi code. Mục tiê
 
 - **NASA Exoplanet Archive**, bảng Planetary Systems Composite Parameters (DOI 10.26133/NEA13), truy vấn TAP, không key, miễn phí. Ghi nguồn theo câu Archive yêu cầu, ở Giới thiệu và `docs/credits.md`.
 - Máy chủ **không có CORS**, nên dữ liệu cắt sẵn bằng `scripts/fetch-exoplanets.mjs` vào `src/data/exoplanets.json`, đóng gói cùng app. Lúc chạy không gọi mạng.
-- Bảng gộp trộn số từ nhiều bài báo. Riêng HR 8799 trộn xong thì quỹ đạo cắt nhau, nên lấy bán trục lớn và chu kỳ từ một bài duy nhất (Zurlo et al. 2016). Script dừng nếu hệ nào có quỹ đạo cắt nhau.
+- Bảng gộp trộn số từ nhiều bài báo. Riêng HR 8799 trộn xong thì quỹ đạo cắt nhau, nên lấy bán trục lớn và chu kỳ từ một bài duy nhất (Zurlo et al. 2016). Kepler-186 và Kepler-90 có khoảng cách lệch với chu kỳ tới 30 % (trái định luật Kepler), nên khoảng cách tính lại từ chu kỳ đo được và khối lượng sao. Script dừng nếu hệ nào có quỹ đạo cắt nhau.
 
 ## 15 hệ
 

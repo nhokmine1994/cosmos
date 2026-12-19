@@ -115,6 +115,24 @@ const MASS_KIND = {
   'M-R relationship': 'estimate',
 }
 
+/** Lệch quá mức này so với định luật Kepler III: bảng gộp đã trộn a với sao của bài báo khác. */
+const KEPLER_TOLERANCE = 0.1
+
+/**
+ * Bán trục lớn (AU) khớp với chu kỳ và khối lượng sao. Chu kỳ đo chính xác hơn a nhiều bậc, nên khi
+ * một hệ có hành tinh lệch thì tính lại a của cả hệ từ chu kỳ (ghi `aFromPeriod`).
+ */
+function consistentAxes(planets, massSolar) {
+  const axis = (p) => Math.cbrt(massSolar * (p.periodDays / 365.25) ** 2)
+  // a ∝ P^(2/3): lệch theo chu kỳ = lệch theo a mũ 3/2.
+  const off = (p) => Math.abs((p.aAu / axis(p)) ** 1.5 - 1)
+  if (!planets.some((p) => off(p) > KEPLER_TOLERANCE)) return { planets, aFromPeriod: false }
+  return {
+    planets: planets.map((p) => ({ ...p, aAu: +axis(p).toPrecision(4) })),
+    aFromPeriod: true,
+  }
+}
+
 const hosts = SYSTEMS.map((s) => quote(s.host)).join(',')
 const rows = await query(`select ${COLUMNS} from pscomppars where hostname in (${hosts})`)
 
@@ -142,7 +160,8 @@ for (const s of SYSTEMS) {
     if (orbits.size !== mine.length) throw new Error(`${s.host}: thiếu quỹ đạo từ ${s.orbitRef}`)
   }
 
-  const planets = mine
+  const massSolar = num(common(mine, 'st_mass'))
+  const raw = mine
     .map((r) => {
       const own = orbits.get(r.pl_name)
       const p = {
@@ -166,6 +185,7 @@ for (const s of SYSTEMS) {
       return p
     })
     .sort((a, b) => a.aAu - b.aAu)
+  const { planets, aFromPeriod } = consistentAxes(raw, massSolar)
   for (let i = 1; i < planets.length; i++) {
     const [p, q] = [planets[i - 1], planets[i]]
     if (p.aAu * (1 + (p.e ?? 0)) >= q.aAu * (1 - (q.e ?? 0)))
@@ -188,10 +208,11 @@ for (const s of SYSTEMS) {
       spectralType: common(mine, 'st_spectype') || null,
       teffK: num(common(mine, 'st_teff')),
       radiusSolar: num(common(mine, 'st_rad')),
-      massSolar: num(common(mine, 'st_mass')),
+      massSolar,
       luminositySolar: +Math.pow(10, Number(common(mine, 'st_lum'))).toPrecision(4),
     },
     ...(s.orbitRef ? { orbitRef: s.orbitRef } : {}),
+    ...(aFromPeriod ? { aFromPeriod } : {}),
     planets,
   })
 }

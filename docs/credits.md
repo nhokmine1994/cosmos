@@ -28,11 +28,11 @@ Mọi ảnh đều đã được thay đổi kích thước về bội số củ
 
 Nguồn duy nhất app gọi ra ngoài lúc chạy. Chỉ tải khi camera cách tâm Trái Đất dưới ~3 bán kính, chỉ phần đang nhìn; tắt được ở Cài đặt → "Trái Đất chi tiết". Không key, không tài khoản. Kiểm tra giấy phép và CORS ngày 19/12/2026.
 
-### Ảnh vệ tinh — EOxCloudless 2018 (EOX)
+### Ảnh vệ tinh — EOxCloudless 2024 (EOX)
 
-- **Ghi nguồn (hiện trên cảnh mọi lúc có ảnh, và trong Giới thiệu)**: [EOxCloudless](https://cloudless.eox.at) 2018 by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2017 & 2018), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), qua [EOX::Maps](https://maps.eox.at).
-- **Lớp**: `s2cloudless-2018_3857` (WMTS, JPEG 256 px, dùng mức 3–14, ~10 m/px). CORS trả đúng origin gọi tới.
-- **Giấy phép theo năm**: 2016 (toàn cầu) và 2017 (chỉ châu Âu) là CC BY 4.0; 2018 trở đi là CC BY-**NC-SA** 4.0: **chỉ dùng phi thương mại**, ảnh phái sinh chia sẻ theo cùng giấy phép. Hau chọn 2018 ngày 19/12/2026 vì COSMOS phi thương mại; nếu điều đó thay đổi thì quay về lớp 2016 (`IMAGERY` trong `src/features/earth-surface/config.ts`).
+- **Ghi nguồn (hiện trên cảnh mọi lúc có ảnh, và trong Giới thiệu)**: [EOxCloudless](https://cloudless.eox.at) 2024 by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2024), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), qua [EOX::Maps](https://maps.eox.at).
+- **Lớp**: `s2cloudless-2024_3857` (WMTS, JPEG 256 px, dùng mức 3–14, ~10 m/px). CORS trả đúng origin gọi tới.
+- **Giấy phép theo năm**: 2016 (toàn cầu) và 2017 (chỉ châu Âu) là CC BY 4.0; 2018 trở đi là CC BY-**NC-SA** 4.0: **chỉ dùng phi thương mại**, ảnh phái sinh chia sẻ theo cùng giấy phép. Hau chọn 2024 ngày 19/12/2026 vì COSMOS phi thương mại; nếu điều đó thay đổi thì quay về lớp 2016 (`IMAGERY` trong `src/features/earth-surface/config.ts`).
 - **Thay đổi lúc hiển thị**: tăng sáng vùng tối, chiếu sáng theo địa hình, sương xa; không sửa và không lưu lại ảnh.
 - Dịch vụ cung cấp "nguyên trạng", có giới hạn tải khi đông: app tải tối đa 6 ô cùng lúc, huỷ ô không còn cần, lùi dần khi lỗi.
 

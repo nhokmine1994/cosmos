@@ -20,10 +20,12 @@ import { t } from '@/i18n'
 /** 1 đơn vị cảnh = 100 năm ánh sáng. */
 const LY_PER_UNIT = 100
 
-const DESCRIPTION = t(
-  'Đối tượng do bạn tạo trong Creation Studio. Mọi số liệu là mô phỏng (ước lượng theo định luật Kepler và quan hệ khối lượng – độ sáng), không phải quan sát thực.',
-  "An object you created in Creation Studio. All figures are simulated (estimated from Kepler's laws and the mass–luminosity relation), not real observations.",
-)
+// Hàm (không phải hằng): chuỗi phải theo ngôn ngữ lúc hiện, không phải lúc nạp file.
+const description = () =>
+  t(
+    'Đối tượng do bạn tạo trong Creation Studio. Mọi số liệu là mô phỏng (ước lượng theo định luật Kepler và quan hệ khối lượng – độ sáng), không phải quan sát thực.',
+    "An object you created in Creation Studio. All figures are simulated (estimated from Kepler's laws and the mass–luminosity relation), not real observations.",
+  )
 
 function starDistanceRows(star: CreatedStar, cameraLy: number | null): InspectorRow[] {
   const [x, y, z] = star.position
@@ -85,7 +87,7 @@ export function CreatedInspector({ id }: { id: string }) {
       name={name}
       subtitle={createdSubtitle(entity)}
       rows={rows}
-      description={DESCRIPTION}
+      description={description()}
       extraActions={actions}
     />
   )

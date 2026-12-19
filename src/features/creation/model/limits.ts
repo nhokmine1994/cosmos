@@ -45,7 +45,9 @@ export const SURFACE_LABEL: Record<SurfaceType, string> = {
   get ice() {
     return t('Băng', 'Ice')
   },
-  lava: 'Dung nham',
+  get lava() {
+    return t('Dung nham', 'Lava')
+  },
   get gas() {
     return t('Khí khổng lồ', 'Gas giant')
   },

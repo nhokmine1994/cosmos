@@ -8,6 +8,7 @@ import type { LabelCandidate } from '@/utils/screen/labelLayout'
 import { placeLabels } from '@/utils/screen/placeLabels'
 import { labelDistance } from './labelDistance'
 import { catalogLabels } from './labelRegistry'
+import { isBehindNearBody } from '@/engine/camera'
 import { createMarkerMaterial, MARKER_SHAPE } from '@/engine/rendering/markers'
 import { markerAppearance, pickRadiusPx } from './markerAppearance'
 import type { ScreenCandidate } from '@/utils/screen/picking'
@@ -17,6 +18,7 @@ const LABEL_CHAR_PX = 7
 const LABEL_HEIGHT_PX = 18
 
 const _v = new Vector3()
+const _d = new Vector3()
 
 /** Đủ thông tin để vẽ marker (thiên thể danh mục, sao tự tạo). */
 export type MarkerObject = Pick<
@@ -92,9 +94,14 @@ export class MarkerField {
     let selectedSize = 0
     let hoveredSize = 0
     this.objects.forEach((o, i) => {
-      const visible = s.active && s.layers[this.layer ?? KIND_LAYER[o.kind]] && o.id !== s.hiddenId
       _v.set(...o.position)
       const dist = _v.distanceTo(camera.position)
+      _d.subVectors(_v, camera.position).divideScalar(dist || 1)
+      const visible =
+        s.active &&
+        s.layers[this.layer ?? KIND_LAYER[o.kind]] &&
+        o.id !== s.hiddenId &&
+        !isBehindNearBody(_d)
       const look = markerAppearance(o, dist, pxPerUnit, size.height)
       sizes.setX(i, visible ? look.sizePx : 0)
       alphas.setX(i, look.alpha)

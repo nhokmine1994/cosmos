@@ -1,5 +1,6 @@
 export { SolarSystem } from './components/SolarSystem'
 export { systemLabels } from './view/SystemMarkers'
+export { registerLocationPin } from './view/locationPin'
 export { BODIES, BODY_INDEX, SOLAR_SYSTEM, type SystemBody } from './model/solarSystem'
 export {
   BODY_KIND_KEYWORDS,

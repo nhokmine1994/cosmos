@@ -58,6 +58,8 @@ export interface AppSettings {
   reducedMotion: boolean
   /** Tự hạ độ phân giải/chi tiết khi FPS tụt dưới ~55. */
   adaptiveQuality: boolean
+  /** Tải ảnh vệ tinh và địa hình khi xuống gần Trái Đất (gọi mạng ngoài). */
+  earthDetail: boolean
   /** Ngôn ngữ giao diện. */
   language: 'vi' | 'en'
   /** Phím tắt đã đổi: id hành động → KeyboardEvent.code (chỉ lưu phần khác mặc định). */

@@ -1,3 +1,4 @@
+import { LINKS } from '@/features/earth-surface'
 import { t } from '@/i18n'
 import { Panel } from './Panel'
 
@@ -7,6 +8,10 @@ interface AboutPanelProps {
 
 const LINK = 'underline decoration-white/30 underline-offset-2 hover:text-white'
 const HEADING = 'mb-1.5 font-semibold tracking-wider text-white/85 uppercase'
+
+/** Câu ghi nguồn bắt buộc của từng bộ dữ liệu địa hình (Tilezen Joerd, docs/attribution.md), giữ nguyên văn. */
+const TERRAIN_CREDITS =
+  'ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736; Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017; Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich; Canada terrain data contains information licensed under the Open Government Licence – Canada; Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers; Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration; Mexico terrain data source: INEGI, Continental relief, 2016; New Zealand terrain data Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved); Norway terrain data © Kartverket; United Kingdom terrain data © Environment Agency copyright and/or database right 2015. All rights reserved; United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.'
 
 /** Bảng Giới thiệu: mô tả ngắn ứng dụng, nguồn dữ liệu thiên văn và ghi nguồn texture hành tinh. */
 export function AboutPanel({ onClose }: AboutPanelProps) {
@@ -72,6 +77,45 @@ export function AboutPanel({ onClose }: AboutPanelProps) {
         </section>
 
         <section className="border-t border-white/10 pt-3">
+          <h4 className={HEADING}>{t('Mặt đất Trái Đất', 'Earth surface')}</h4>
+          <ul className="space-y-2 text-white/65">
+            <li>
+              <span className="font-medium text-white/85">{t('Ảnh vệ tinh:', 'Imagery:')}</span>{' '}
+              <a href={LINKS.eoxCloudless} target="_blank" rel="noreferrer" className={LINK}>
+                EOxCloudless
+              </a>{' '}
+              2016 by{' '}
+              <a href={LINKS.eox} target="_blank" rel="noreferrer" className={LINK}>
+                EOX IT Services GmbH
+              </a>{' '}
+              (Contains modified Copernicus Sentinel data 2016 & 2017),{' '}
+              <a href={LINKS.ccBy} target="_blank" rel="noreferrer" className={LINK}>
+                CC BY 4.0
+              </a>
+              {t(', qua ', ', served by ')}
+              <a href={LINKS.eoxMaps} target="_blank" rel="noreferrer" className={LINK}>
+                EOX::Maps
+              </a>
+              .
+            </li>
+            <li>
+              <span className="font-medium text-white/85">{t('Địa hình:', 'Terrain:')}</span>{' '}
+              <a href={LINKS.terrainTiles} target="_blank" rel="noreferrer" className={LINK}>
+                Terrain Tiles
+              </a>{' '}
+              (Mapzen / Tilezen, AWS Open Data).{' '}
+              <span className="text-white/50">{TERRAIN_CREDITS}</span>
+            </li>
+            <li className="text-white/50">
+              {t(
+                'Chỉ tải khi xuống gần Trái Đất; tắt được trong Cài đặt → Trái Đất chi tiết.',
+                'Only loaded when close to Earth; can be turned off in Settings → Detailed Earth.',
+              )}
+            </li>
+          </ul>
+        </section>
+
+        <section className="border-t border-white/10 pt-3">
           <h4 className={HEADING}>{t('Sao lân cận (Gaia)', 'Nearby stars (Gaia)')}</h4>
           <p className="text-white/60">
             {t(
@@ -96,8 +140,8 @@ export function AboutPanel({ onClose }: AboutPanelProps) {
               CC BY-SA 3.0 IGO
             </a>
             {t(
-              '), cắt sẵn thành file tĩnh — không gọi mạng khi chạy.',
-              '), pre-extracted into a static file — no network calls at run time.',
+              '), cắt sẵn thành file tĩnh đi kèm app.',
+              '), pre-extracted into a static file shipped with the app.',
             )}
           </p>
         </section>

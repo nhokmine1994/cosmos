@@ -1,8 +1,9 @@
 import { mapCameraKey } from '@/features/keybindings'
 import type { RootState } from '@react-three/fiber'
-import { PerspectiveCamera, Vector3, type Camera } from 'three'
+import { PerspectiveCamera, Quaternion, Vector3, type Camera } from 'three'
 import { useAppStore } from '@/stores/useAppStore'
 import { useCinematicStore } from '@/stores/useCinematicStore'
+import { useSurfaceStore } from '@/stores/useSurfaceStore'
 import { useUiStore } from '@/stores/useUiStore'
 import type { CameraMode } from '@/types/app'
 import { REDUCED_MOTION_RESPONSIVENESS, type GalaxyBounds } from './cameraConfig'
@@ -15,12 +16,19 @@ import { OrbitCameraModel, SIDE_PHI, TOP_PHI, type OrbitLimits } from './OrbitCa
 import { emitPointerClick, emitPointerHover, emitPointerMultiTap } from './pointerBus'
 import type { CameraRigApi, CameraView } from './rigApi'
 import {
+  SURFACE_ENTER,
+  SURFACE_EXIT,
+  SurfaceCameraModel,
+  type SurfaceView,
+} from './SurfaceCameraModel'
+import {
   getSystemDirectory,
   getSystemNavigator,
   SYSTEM_ENTER_UNITS,
   SYSTEM_EXIT_AU,
   systemViewpoint,
   UNITS_PER_AU,
+  type SurfaceBody,
 } from './systemScale'
 import { t } from '@/i18n'
 
@@ -30,12 +38,18 @@ const MAX_DT = 0.1
 const INTRO_SECONDS = 4.5
 /** Bay từ thiên hà về sát sao chủ (trước khi vào hệ): dừng ở nửa ngưỡng vào. */
 const SUN_APPROACH_UNITS = SYSTEM_ENTER_UNITS * 0.5
+/** Rời mặt đất bằng một chuyến bay: quay từ hướng đang nhìn sang hướng của chuyến bay (giây). */
+const TAKEOFF_TURN_SECONDS = 1
+/** Bay tới một góc nhìn mặt đất: dừng trên cao ở khoảng cách này (bán kính) rồi hạ xuống. */
+const DESCENT_START = SURFACE_ENTER * 0.95
 /** Bay ra khỏi hệ: dừng ở 1,3 lần ngưỡng ra. */
 const SYSTEM_LEAVE_AU = SYSTEM_EXIT_AU * 1.3
 
 const _v = new Vector3()
 const _w = new Vector3()
 const _dir = new Vector3()
+const _frame = new Quaternion()
+const _look = new Quaternion()
 
 /** Việc làm sau khi ra khỏi hệ: bay tới tư thế, hoặc tiến về một sao chủ khác. */
 type GalaxyNext = { pose: CameraPose; seconds: number } | { approach: string; seconds?: number }
@@ -170,6 +184,18 @@ export class CameraController {
   /** Bán kính Orbit đích mang sang sau khi đổi thang (giữ quán tính zoom). */
   private carriedRadius: number | null = null
   private freeNoticeShown = false
+  /** Camera mặt đất (Trái Đất ở gần); `grounded` = đang cầm lái thay Orbit. */
+  private readonly surface = new SurfaceCameraModel((lat, lon) =>
+    this.surfaceBody ? this.surfaceBody.heightAt(lat, lon) : 0,
+  )
+  private surfaceBody: SurfaceBody | null = null
+  private grounded = false
+  /** Góc nhìn mặt đất cần tới ngay khi vào chế độ mặt đất (khôi phục / góc nhìn đã lưu). */
+  private pendingSurface: { view: SurfaceView; seconds: number } | null = null
+  private surfaceNoticeShown = false
+  /** Đang quay từ hướng nhìn lúc rời mặt đất sang hướng của chuyến bay. */
+  private readonly takeoffFrom = new Quaternion()
+  private takeoff = 1
   /** Chỉ số chặng Cinematic đang lái (-1 = không ở chế độ Cinematic). */
   private cinematicStopIndex = -1
   /** Thời gian đã trôi tại chặng Cinematic hiện tại (giây). */
@@ -228,6 +254,12 @@ export class CameraController {
       scale: () => this.scaleMode,
       getView: () => this.getView(),
       setView: (view, seconds = 0) => this.setView(view, seconds),
+      setSurfaceTilt: (tilt) => {
+        if (this.grounded) this.surface.setTilt(tilt)
+      },
+      resetSurfaceNorth: () => {
+        if (this.grounded) this.surface.resetNorth()
+      },
     }
   }
 
@@ -294,6 +326,7 @@ export class CameraController {
           anchor: this.anchor,
           position: [...f.to.position],
           target: [...f.to.target],
+          ...(this.pendingSurface && { surface: { ...this.pendingSurface.view } }),
         }
       }
       return {
@@ -301,7 +334,10 @@ export class CameraController {
         ...host,
         anchor: this.anchor,
         position: _v.subVectors(this.sysCam.position, this.anchorPos).toArray(),
-        target: _w.subVectors(this.sysOrbit.target, this.anchorPos).toArray(),
+        target: this.grounded
+          ? [0, 0, 0]
+          : _w.subVectors(this.sysOrbit.target, this.anchorPos).toArray(),
+        ...(this.grounded && { surface: this.surface.snapshot() }),
       }
     }
     const mode = useAppStore.getState().cameraMode
@@ -318,6 +354,7 @@ export class CameraController {
   private setView(view: CameraView, seconds: number) {
     this.pendingSystem = null
     this.pendingGalaxy = null
+    this.pendingSurface = null
     this.cinematicStopIndex = -1
     this.cinematicDwell = 0
     if (view.scale === 'galaxy') {
@@ -345,7 +382,12 @@ export class CameraController {
     }
     const go = () => {
       const anchorPos = new Vector3()
-      if (!getSystemNavigator()?.bodyPosition(view.anchor, anchorPos)) return
+      const nav = getSystemNavigator()
+      if (!nav?.bodyPosition(view.anchor, anchorPos)) return
+      if (view.surface && nav.surface(view.anchor)) {
+        this.goToSurface(view.anchor, anchorPos, view.surface, seconds)
+        return
+      }
       this.beginSystemFlight(
         view.anchor,
         anchorPos,
@@ -563,6 +605,7 @@ export class CameraController {
   }
 
   private enterSystem(host = 'sun') {
+    this.setGrounded(false)
     const store = useAppStore.getState()
     if (!this.hostPosition(host, this.origin)) return
     const orbiting = this.activeMode === 'orbit' && this.orbitCenter.distanceTo(this.origin) < 1e-6
@@ -586,6 +629,8 @@ export class CameraController {
   }
 
   private exitSystem() {
+    this.setGrounded(false)
+    this.pendingSurface = null
     this.camera.position.copy(this.sysCam.position).multiplyScalar(UNITS_PER_AU).add(this.origin)
     this.camera.quaternion.copy(this.sysCam.quaternion)
     this.orbitCenter.copy(this.origin)
@@ -652,16 +697,26 @@ export class CameraController {
         ) as CameraPose['position']
     }
     this.anchorRadius = anchorRadius
-    this.sysLimits.minRadius = Math.max(anchorRadius * 1.08, 1e-7)
+    // Thiên thể có bề mặt: xuống tới sát đất (camera mặt đất tiếp quản trước khi chạm giới hạn này).
+    const mode = useAppStore.getState().cameraMode
+    this.surfaceBody = mode === 'orbit' || mode === 'follow' ? nav.surface(this.anchor) : null
+    this.sysLimits.minRadius = Math.max(anchorRadius * (this.surfaceBody ? 1.0002 : 1.08), 1e-9)
 
     const f = this.sysFlight
     if (f) {
       if (this.cinematicStopIndex === -1 && hasUserInput(frame)) {
         this.pendingSystem = null
         this.pendingGalaxy = null
+        this.pendingSurface = null
         this.finishSystemFlight()
       } else {
         applyPose(this.sysCam, f.step(dt), this.anchorPos)
+        if (this.takeoff < 1) {
+          this.takeoff = Math.min(1, this.takeoff + dt / TAKEOFF_TURN_SECONDS)
+          const s = this.takeoff * this.takeoff * (3 - 2 * this.takeoff)
+          _look.copy(this.sysCam.quaternion)
+          this.sysCam.quaternion.copy(this.takeoffFrom).slerp(_look, s)
+        }
         if (f.done) this.finishSystemFlight()
       }
     }
@@ -683,7 +738,7 @@ export class CameraController {
         }
       }
       applyOrbitMode(this.sysOrbit, useAppStore.getState().cameraMode)
-      if (!f) {
+      if (!f && !this.updateSurface(frame, dt, view, anchorRadius)) {
         this.sysOrbit.update(frame, dt, view)
         this.sysOrbit.applyTo(this.sysCam)
       }
@@ -697,6 +752,105 @@ export class CameraController {
       }
     }
     this.writeViewpoint()
+  }
+
+  /**
+   * Camera mặt đất quanh neo: vào khi đủ gần, trả lại Orbit khi lên cao hoặc đổi chế độ. Trả về true
+   * nếu đã lái camera frame này. Mọi tính toán trong hệ gắn với thiên thể, bán kính = 1.
+   */
+  private updateSurface(frame: FrameInput, dt: number, view: ViewInfo, radius: number): boolean {
+    const body = this.surfaceBody
+    const cinematic = this.cinematicStopIndex !== -1
+    if (!body || cinematic) {
+      this.leaveSurface(radius)
+      return false
+    }
+    body.frame(_frame)
+    if (!this.grounded) {
+      _v.subVectors(this.sysCam.position, this.anchorPos).divideScalar(radius)
+      if (_v.length() > SURFACE_ENTER) return false
+      _look.copy(_frame).invert()
+      this.surface.syncFrom(
+        _v.applyQuaternion(_look),
+        _look.multiply(this.sysCam.quaternion).normalize(),
+      )
+      // Giữ quán tính zoom đang có của Orbit.
+      const orbitGoal = this.sysOrbit.radiusGoal / this.sysOrbit.radius
+      if (orbitGoal < 1) this.surface.setRangeGoal(this.sysOrbit.radiusGoal / radius - 1)
+      this.setGrounded(true)
+      this.notifySurface()
+    }
+    if (this.pendingSurface) {
+      this.surface.goTo(this.pendingSurface.view, this.pendingSurface.seconds)
+      this.pendingSurface = null
+    }
+    this.surface.update(frame, dt, view)
+    this.sysCam.position
+      .copy(this.surface.position)
+      .applyQuaternion(_frame)
+      .multiplyScalar(radius)
+      .add(this.anchorPos)
+    this.sysCam.quaternion.copy(_frame).multiply(this.surface.quaternion)
+    useSurfaceStore.getState().report(this.surface.now, this.surface.position.length() - 1)
+    if (!this.surface.flying && this.surface.position.length() > SURFACE_EXIT) {
+      this.leaveSurface(radius)
+    }
+    return true
+  }
+
+  /** Orbit nhận lại camera đúng chỗ đang đứng, giữ quán tính zoom. */
+  private leaveSurface(radius: number) {
+    if (!this.grounded) return
+    const actual = this.sysCam.position.distanceTo(this.anchorPos)
+    this.sysOrbit.syncFrom(this.sysCam, this.anchorPos)
+    this.sysOrbit.radius = actual
+    this.sysOrbit.setRadiusGoal(Math.max(actual, (1 + this.surface.goal.range) * radius))
+    this.setGrounded(false)
+  }
+
+  private setGrounded(on: boolean) {
+    this.grounded = on
+    useSurfaceStore.getState().setGrounded(on)
+  }
+
+  private notifySurface() {
+    if (this.surfaceNoticeShown) return
+    this.surfaceNoticeShown = true
+    useUiStore
+      .getState()
+      .notify(
+        t(
+          'Đang xuống mặt đất — kéo phải (hoặc 2 ngón) để nghiêng, thấy núi đồi.',
+          'Approaching the ground — right-drag (or two fingers) to tilt and see the terrain.',
+        ),
+        'surface',
+      )
+  }
+
+  /** Tới một góc nhìn mặt đất: đang ở mặt đất thì đi thẳng, không thì bay tới phía trên rồi hạ xuống. */
+  private goToSurface(anchor: string, anchorPos: Vector3, view: SurfaceView, seconds: number) {
+    const nav = getSystemNavigator()!
+    if (useAppStore.getState().cameraMode !== 'follow') {
+      useAppStore.getState().setCameraMode('orbit')
+    }
+    if (this.grounded && this.anchor === anchor && !this.sysFlight) {
+      this.surface.goTo(view, seconds)
+      return
+    }
+    const lat = (view.lat * Math.PI) / 180
+    const lon = (view.lon * Math.PI) / 180
+    nav.surface(anchor)!.frame(_frame)
+    _dir
+      .set(Math.cos(lat) * Math.cos(lon), Math.sin(lat), -Math.cos(lat) * Math.sin(lon))
+      .applyQuaternion(_frame)
+      .multiplyScalar(nav.bodyRadius(anchor) * DESCENT_START)
+    this.beginSystemFlight(
+      anchor,
+      anchorPos,
+      { position: _dir.toArray(), target: [0, 0, 0] },
+      seconds,
+    )
+    this.pendingSurface = { view: { ...view }, seconds: seconds > 0 ? 3 : 0 }
   }
 
   /** Bay tới thiên thể, nhìn từ phía camera hơi lệch về phía sao chủ (thấy mặt được chiếu sáng). */
@@ -733,6 +887,14 @@ export class CameraController {
 
   /** Bay trong hệ tới tư thế `to` (tương đối neo). Không có `seconds` → theo quãng đường. */
   private beginSystemFlight(anchor: string, anchorPos: Vector3, to: CameraPose, seconds?: number) {
+    this.pendingSurface = null
+    this.takeoff = 1
+    if (this.grounded) {
+      // Đang nghiêng nhìn mặt đất: chuyến bay nhìn vào tâm, nên quay dần sang.
+      this.takeoffFrom.copy(this.sysCam.quaternion)
+      this.takeoff = 0
+      this.leaveSurface(this.anchorRadius)
+    }
     const from: CameraPose = {
       position: _v.subVectors(this.sysCam.position, anchorPos).toArray(),
       target: _w.subVectors(this.sysOrbit.target, anchorPos).toArray(),

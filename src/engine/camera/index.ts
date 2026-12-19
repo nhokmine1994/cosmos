@@ -6,10 +6,13 @@ export { OVERVIEW_POSE, type CameraPose } from './cinematicPoses'
 export { registerPointerHandlers, type PointerHandlers } from './pointerBus'
 export {
   registerSystemDirectory,
+  getSystemNavigator,
   registerSystemNavigator,
+  isBehindNearBody,
   systemViewpoint,
   SYSTEM_EXIT_AU,
   UNITS_PER_AU,
+  type SurfaceBody,
   type SystemDirectory,
   type SystemNavigator,
 } from './systemScale'

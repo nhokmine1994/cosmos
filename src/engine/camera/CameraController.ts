@@ -1,6 +1,6 @@
 import { mapCameraKey } from '@/features/keybindings'
 import type { RootState } from '@react-three/fiber'
-import { PerspectiveCamera, Quaternion, Vector3, type Camera } from 'three'
+import { Matrix4, PerspectiveCamera, Quaternion, Vector3, type Camera } from 'three'
 import { useAppStore } from '@/stores/useAppStore'
 import { useCinematicStore } from '@/stores/useCinematicStore'
 import { useSurfaceStore } from '@/stores/useSurfaceStore'
@@ -38,8 +38,13 @@ const MAX_DT = 0.1
 const INTRO_SECONDS = 4.5
 /** Bay từ thiên hà về sát sao chủ (trước khi vào hệ): dừng ở nửa ngưỡng vào. */
 const SUN_APPROACH_UNITS = SYSTEM_ENTER_UNITS * 0.5
-/** Rời mặt đất bằng một chuyến bay: quay từ hướng đang nhìn sang hướng của chuyến bay (giây). */
+/**
+ * Chuyến bay luôn giữ chân trời thẳng. Cất cánh khi đang nhìn hướng khác (nghiêng trên mặt đất, lộn
+ * ngược sau khi xoay qua cực): quay dần từ hướng đang nhìn sang hướng của chuyến bay (giây).
+ */
 const TAKEOFF_TURN_SECONDS = 1
+/** Lệch dưới mức này (rad) thì không cần quay dần. */
+const TAKEOFF_MIN_ANGLE = 0.02
 /** Bay tới một góc nhìn mặt đất: dừng trên cao ở khoảng cách này (bán kính) rồi hạ xuống. */
 const DESCENT_START = SURFACE_ENTER * 0.95
 /** Bay ra khỏi hệ: dừng ở 1,3 lần ngưỡng ra. */
@@ -50,6 +55,10 @@ const _w = new Vector3()
 const _dir = new Vector3()
 const _frame = new Quaternion()
 const _look = new Quaternion()
+const _m = new Matrix4()
+const _eye = new Vector3()
+const _at = new Vector3()
+const WORLD_UP = new Vector3(0, 1, 0)
 
 /** Việc làm sau khi ra khỏi hệ: bay tới tư thế, hoặc tiến về một sao chủ khác. */
 type GalaxyNext = { pose: CameraPose; seconds: number } | { approach: string; seconds?: number }
@@ -192,7 +201,9 @@ export class CameraController {
   private grounded = false
   /** Góc nhìn mặt đất cần tới ngay khi vào chế độ mặt đất (khôi phục / góc nhìn đã lưu). */
   private pendingSurface: { view: SurfaceView; seconds: number } | null = null
-  /** Đang quay từ hướng nhìn lúc rời mặt đất sang hướng của chuyến bay. */
+  /** Vừa ra khỏi hệ bằng zoom tay: Orbit thiên hà giữ nguyên chân trời đang nghiêng / lộn ngược. */
+  private carryRoll = false
+  /** Đang quay từ hướng nhìn lúc cất cánh sang hướng của chuyến bay. */
   private readonly takeoffFrom = new Quaternion()
   private takeoff = 1
   /** Chỉ số chặng Cinematic đang lái (-1 = không ở chế độ Cinematic). */
@@ -236,7 +247,7 @@ export class CameraController {
           this.startSystemFlight(this.host, SYSTEM_LEAVE_AU, 2)
           return
         }
-        this.flight = new CameraFlight(this.galaxyPose(), pose, seconds)
+        this.startGalaxyFlight(pose, seconds)
         this.orbitCenter.set(...pose.target)
       },
       skipFlight: () => {
@@ -300,7 +311,6 @@ export class CameraController {
       this.pendingSystem = null
       return
     }
-    const from = this.galaxyPose()
     _dir.subVectors(this.camera.position, center)
     const dist = _dir.length()
     if (dist < 1e-9) _dir.set(0, 0.45, 0.89)
@@ -310,7 +320,7 @@ export class CameraController {
       target: center.toArray(),
     }
     if (useAppStore.getState().cameraMode === 'free') useAppStore.getState().setCameraMode('orbit')
-    this.flight = new CameraFlight(from, to, seconds ?? this.flightTime(dist, SUN_APPROACH_UNITS))
+    this.startGalaxyFlight(to, seconds ?? this.flightTime(dist, SUN_APPROACH_UNITS))
     this.orbitCenter.copy(center)
   }
 
@@ -371,7 +381,7 @@ export class CameraController {
       }
       this.orbitCenter.set(...view.target)
       if (seconds > 0) {
-        this.flight = new CameraFlight(this.galaxyPose(), pose, seconds)
+        this.startGalaxyFlight(pose, seconds)
         return
       }
       this.flight = null
@@ -434,6 +444,7 @@ export class CameraController {
     if (this.lastPhase === 'splash' && ui.phase === 'intro') {
       // Bay từ camera nền vào góc nhìn tổng thể; giảm chuyển động → tới ngay.
       this.orbitCenter.set(...OVERVIEW_POSE.target)
+      this.takeoff = 1
       this.flight = new CameraFlight(
         splashPose(this.splashTime),
         OVERVIEW_POSE,
@@ -463,6 +474,7 @@ export class CameraController {
         this.finishFlight()
       } else {
         applyPose(camera, f.step(dt))
+        this.turnToFlight(camera, dt)
         if (f.done) this.finishFlight()
         this.checkEnterSystem()
         return
@@ -480,12 +492,13 @@ export class CameraController {
         this.free.syncFrom(camera)
       } else {
         if (this.activeMode === null || this.activeMode === 'free') {
-          this.orbit.syncFrom(camera, this.orbitCenter)
+          this.orbit.syncFrom(camera, this.orbitCenter, this.carryRoll)
           if (this.carriedRadius !== null) this.orbit.setRadiusGoal(this.carriedRadius)
         }
         applyOrbitMode(this.orbit, mode)
       }
       this.carriedRadius = null
+      this.carryRoll = false
       this.activeMode = mode
     }
     const model = isFree ? this.free : this.orbit
@@ -624,7 +637,9 @@ export class CameraController {
     this.anchor = host
     this.anchorRadius = 0
     this.anchorPos.set(0, 0, 0)
-    this.sysOrbit.syncFrom(this.sysCam, this.anchorPos)
+    // Zoom tay vào hệ: giữ chân trời như đang xoay; vừa bay tới thì về thẳng.
+    const steering = this.activeMode !== null && this.activeMode !== 'free'
+    this.sysOrbit.syncFrom(this.sysCam, this.anchorPos, steering)
     if (orbiting) this.sysOrbit.setRadiusGoal(this.orbit.radiusGoal / UNITS_PER_AU)
     this.sysFlight = null
     this.scaleMode = 'system'
@@ -648,6 +663,7 @@ export class CameraController {
     this.carriedRadius =
       this.anchor === this.host && !next ? this.sysOrbit.radiusGoal * UNITS_PER_AU : null
     this.activeMode = null
+    this.carryRoll = !next && !this.sysFlight
     this.sysFlight = null
     this.scaleMode = 'galaxy'
     systemViewpoint.active = false
@@ -655,7 +671,7 @@ export class CameraController {
     this.pendingGalaxy = null
     if (next && 'approach' in next) this.approachHost(next.approach, next.seconds)
     else if (next) {
-      this.flight = new CameraFlight(this.galaxyPose(), next.pose, next.seconds)
+      this.startGalaxyFlight(next.pose, next.seconds)
       this.orbitCenter.set(...next.pose.target)
     }
   }
@@ -720,12 +736,7 @@ export class CameraController {
         this.finishSystemFlight()
       } else {
         applyPose(this.sysCam, f.step(dt), this.anchorPos)
-        if (this.takeoff < 1) {
-          this.takeoff = Math.min(1, this.takeoff + dt / TAKEOFF_TURN_SECONDS)
-          const s = this.takeoff * this.takeoff * (3 - 2 * this.takeoff)
-          _look.copy(this.sysCam.quaternion)
-          this.sysCam.quaternion.copy(this.takeoffFrom).slerp(_look, s)
-        }
+        this.turnToFlight(this.sysCam, dt)
         if (f.done) this.finishSystemFlight()
       }
     }
@@ -882,13 +893,7 @@ export class CameraController {
   /** Bay trong hệ tới tư thế `to` (tương đối neo). Không có `seconds` → theo quãng đường. */
   private beginSystemFlight(anchor: string, anchorPos: Vector3, to: CameraPose, seconds?: number) {
     this.pendingSurface = null
-    this.takeoff = 1
-    if (this.grounded) {
-      // Đang nghiêng nhìn mặt đất: chuyến bay nhìn vào tâm, nên quay dần sang.
-      this.takeoffFrom.copy(this.sysCam.quaternion)
-      this.takeoff = 0
-      this.leaveSurface(this.anchorRadius)
-    }
+    this.leaveSurface(this.anchorRadius)
     const from: CameraPose = {
       position: _v.subVectors(this.sysCam.position, anchorPos).toArray(),
       target: _w.subVectors(this.sysOrbit.target, anchorPos).toArray(),
@@ -898,7 +903,34 @@ export class CameraController {
     this.anchorRadius = 0
     this.anchorPos.copy(anchorPos)
     const distance = Math.hypot(...to.position.map((v, k) => v - to.target[k]))
-    this.sysFlight = new CameraFlight(from, to, seconds ?? this.flightTime(startDistance, distance))
+    const time = seconds ?? this.flightTime(startDistance, distance)
+    this.sysFlight = new CameraFlight(from, to, time)
+    this.prepareTurn(this.sysCam, from, time)
+  }
+
+  /** Bay trong thiên hà từ chỗ đang đứng tới tư thế `to`. */
+  private startGalaxyFlight(to: CameraPose, seconds: number) {
+    const from = this.galaxyPose()
+    this.flight = new CameraFlight(from, to, seconds)
+    this.prepareTurn(this.camera, from, seconds)
+  }
+
+  /** Hướng đang nhìn khác hướng đầu chuyến bay thì ghi lại để quay dần sang (bay tức thì: thôi). */
+  private prepareTurn(camera: Camera, from: CameraPose, seconds: number) {
+    _look.setFromRotationMatrix(
+      _m.lookAt(_eye.set(...from.position), _at.set(...from.target), WORLD_UP),
+    )
+    this.takeoffFrom.copy(camera.quaternion)
+    this.takeoff = seconds > 0 && _look.angleTo(camera.quaternion) > TAKEOFF_MIN_ANGLE ? 0 : 1
+  }
+
+  /** Sau khi đặt camera theo chuyến bay: pha trộn từ hướng nhìn lúc cất cánh. */
+  private turnToFlight(camera: Camera, dt: number) {
+    if (this.takeoff >= 1) return
+    this.takeoff = Math.min(1, this.takeoff + dt / TAKEOFF_TURN_SECONDS)
+    const s = this.takeoff * this.takeoff * (3 - 2 * this.takeoff)
+    _look.copy(camera.quaternion)
+    camera.quaternion.copy(this.takeoffFrom).slerp(_look, s)
   }
 
   private writeViewpoint() {

@@ -40,7 +40,6 @@ describe('OrbitCameraModel modes (Top, Side, Follow)', () => {
       orbit.update(emptyInput({ rotateY: 50, keys: new Set(['KeyQ']) }), 1 / 60, VIEW)
     }
     expect(orbit.phi).toBeCloseTo(TOP_PHI, 2)
-    expect(orbit.phiGoal).toBe(TOP_PHI)
   })
 
   it('smoothly converges to SIDE_PHI (edge-on) and allows horizontal rotation in Side View', () => {
@@ -66,11 +65,12 @@ describe('OrbitCameraModel modes (Top, Side, Follow)', () => {
     expect(orbit.targetGoal.z).toBe(30)
   })
 
-  it('rotateAzimuth shifts both theta and thetaGoal immediately for orbital follow tracking', () => {
+  it('rotateAzimuth shifts theta immediately for orbital follow tracking', () => {
     const { orbit } = makeOrbit()
     const before = orbit.theta
     orbit.rotateAzimuth(0.25)
     expect(orbit.theta).toBeCloseTo(before + 0.25, 6)
-    expect(orbit.thetaGoal).toBeCloseTo(before + 0.25, 6)
+    orbit.update(emptyInput(), 1 / 60, VIEW)
+    expect(orbit.theta).toBeCloseTo(before + 0.25, 6)
   })
 })

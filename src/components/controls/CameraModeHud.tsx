@@ -25,8 +25,8 @@ function helpText(mode: InteractiveMode, k: (id: string) => string): string {
   switch (mode) {
     case 'orbit':
       return t(
-        `Kéo trái: xoay · Kéo phải: pan · Lăn: zoom · ${move} · ${k('recenter')}: về tâm`,
-        `Left drag: rotate · Right drag: pan · Wheel: zoom · ${move} · ${k('recenter')}: recenter`,
+        `Kéo trái: xoay 360° · Kéo phải: pan · Lăn: zoom · ${move} · ${k('recenter')}: về tâm`,
+        `Left drag: rotate 360° · Right drag: pan · Wheel: zoom · ${move} · ${k('recenter')}: recenter`,
       )
     case 'free':
       return t(

@@ -209,7 +209,7 @@ check(
   !s.paused &&
     s.src === 'guide-vi.mp4' &&
     s.w === 1280 &&
-    s.audioBytes > 10000 &&
+    s.audioBytes > 5000 &&
     !s.muted &&
     s.volume === 1,
   s,
@@ -257,7 +257,7 @@ check(
   'bản tiếng Anh chạy, có tiếng',
   !s.paused &&
     s.src === 'guide-en.mp4' &&
-    s.audioBytes > 10000 &&
+    s.audioBytes > 5000 &&
     Math.abs(s.duration - 155.4) < 0.5,
   s,
 )

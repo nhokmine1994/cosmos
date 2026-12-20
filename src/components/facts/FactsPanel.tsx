@@ -86,7 +86,7 @@ export function FactsPanel({ placeKey, placeName, items, onClose }: FactsPanelPr
     <section
       aria-label={t('Kiến thức nhanh', 'Quick facts')}
       onKeyDown={keepButtonKeys}
-      className="cosmos-rise phone-p:right-2 phone-p:bottom-(--ui-bottom) phone-p:left-2 phone-p:max-h-[58vh] phone-p:w-auto phone-p:max-w-none phone-l:top-2 phone-l:right-[max(0.5rem,env(safe-area-inset-right))] phone-l:bottom-15 phone-l:max-h-none phone-l:w-[min(21rem,46vw)] fixed right-4 bottom-18 z-30 flex max-h-[min(36rem,calc(100dvh-5.5rem))] w-[22rem] max-w-[calc(100vw-2rem)] touch-pan-y flex-col rounded-2xl border border-white/10 bg-neutral-950 text-sm text-white/85 shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
+      className="phone-p:right-2 phone-p:bottom-(--ui-bottom) phone-p:left-2 phone-p:max-h-[58vh] phone-p:w-auto phone-p:max-w-none phone-l:top-2 phone-l:right-[max(0.5rem,env(safe-area-inset-right))] phone-l:bottom-15 phone-l:max-h-none phone-l:w-[min(21rem,46vw)] fixed right-4 bottom-18 z-30 flex max-h-[min(36rem,calc(100dvh-5.5rem))] w-[22rem] max-w-[calc(100vw-2rem)] touch-pan-y flex-col rounded-2xl border border-white/10 bg-neutral-950 text-sm text-white/85 shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
     >
       <header className="flex items-start gap-2 py-3 pr-2 pl-4">
         <div className="min-w-0 flex-1" aria-live="polite">

@@ -56,6 +56,16 @@ describe('phím tắt tuỳ chỉnh', () => {
     expect(swapped('KeyW')).toBe('KeyH') // W giờ là ẩn UI, không còn đẩy camera
   })
 
+  it('hành động mới không cướp phím người dùng đã gán từ trước', () => {
+    const old = { forward: 'KeyP' }
+    expect(codeFor(old, 'photo')).toBe('')
+    expect(keyLabel(codeFor(old, 'photo'))).toBe('—')
+    expect(buildKeyMap(old)('KeyP')).toBe('KeyW')
+    const { bindings } = assignKey(old, 'photo', 'KeyO')
+    expect(bindings).toEqual({ forward: 'KeyP', photo: 'KeyO' })
+    expect(codeFor(assignKey(old, 'forward', 'KeyW').bindings, 'photo')).toBe('KeyP')
+  })
+
   it('tên phím hiển thị', () => {
     expect(keyLabel('KeyW')).toBe('W')
     expect(keyLabel('Slash')).toBe('/')

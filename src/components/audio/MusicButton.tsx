@@ -47,7 +47,7 @@ export function MusicButton({ on, placement, onToggle }: MusicButtonProps) {
       <span
         role="tooltip"
         className={`phone:hidden pointer-events-none absolute top-1/2 -translate-y-1/2 rounded-md border border-white/10 bg-black/85 px-2.5 py-1 text-xs whitespace-nowrap text-white/90 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 ${
-          placement === 'top-left' ? 'left-full ml-3' : 'right-full mr-3'
+          placement === 'top-left' ? 'left-full ml-16' : 'right-full mr-16'
         }`}
       >
         {label}

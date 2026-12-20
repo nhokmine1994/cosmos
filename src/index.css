@@ -4,7 +4,7 @@
 @custom-variant phone (&:where([data-layout='portrait'] *, [data-layout='landscape'] *));
 @custom-variant phone-p (&:where([data-layout='portrait'] *));
 /* Cửa sổ thấp (laptop 1366×768, tablet ngang): toolbar thu nhỏ để không tràn. */
-@custom-variant short-fine (@media (pointer: fine) and (min-height: 480px) and (max-height: 720px));
+@custom-variant short-fine (@media (pointer: fine) and (min-height: 480px) and (max-height: 760px));
 @custom-variant short-coarse (@media (pointer: coarse) and (min-width: 640px) and (min-height: 480px) and (max-height: 800px));
 @custom-variant phone-l (&:where([data-layout='landscape'] *));
 
@@ -93,7 +93,24 @@ canvas {
   animation: cosmos-ping 1.8s ease-out infinite;
 }
 
+/* Nháy khi chụp ảnh: một lần, nhẹ. */
+@keyframes cosmos-flash {
+  from {
+    opacity: var(--flash, 0.35);
+  }
+  to {
+    opacity: 0;
+  }
+}
+.cosmos-flash {
+  opacity: 0;
+  animation: cosmos-flash 320ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .cosmos-flash {
+    --flash: 0.12;
+  }
   .cosmos-ping,
   .cosmos-rise,
   .cosmos-glow {

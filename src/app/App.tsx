@@ -1,6 +1,7 @@
 import './languageSync'
 import { CameraRig } from '@/engine/camera'
 import { AdaptiveQuality, QUALITY_PRESETS, useRenderQuality } from '@/engine/quality'
+import { ScenePhotoSource } from '@/engine/capture'
 import { RenderPipeline } from '@/engine/rendering'
 import { SimClockDriver } from '@/engine/time'
 import { SceneCanvas } from '@/engine/SceneCanvas'
@@ -26,7 +27,8 @@ const GALAXY_BOUNDS = {
 
 export default function App() {
   const quality = useAppStore((s) => s.settings.quality)
-  const sandboxOpen = useUiStore((s) => s.openPanel === 'sandbox')
+  // Hộp cát hoặc video hướng dẫn che cảnh 3D: ngừng vẽ để nhường GPU.
+  const covered = useUiStore((s) => s.openPanel === 'sandbox' || s.guideVideoOpen)
   const adaptiveQuality = useAppStore((s) => s.settings.adaptiveQuality)
   const showStars = useAppStore((s) => s.settings.layers.stars)
   const showNebulae = useAppStore((s) => s.settings.layers.nebulae)
@@ -57,7 +59,7 @@ export default function App() {
 
   return (
     <>
-      <SceneCanvas paused={sandboxOpen}>
+      <SceneCanvas paused={covered}>
         <SimClockDriver />
         <SolarSystem />
         <Galaxy
@@ -78,6 +80,7 @@ export default function App() {
           systemOrigin={SUN_POSITION}
         />
         <RenderPipeline bloom={bloom} />
+        <ScenePhotoSource />
         <AdaptiveQuality enabled={adaptiveQuality} baseScale={preset.resolutionScale} />
       </SceneCanvas>
       <UiLayer />

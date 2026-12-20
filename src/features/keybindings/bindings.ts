@@ -72,6 +72,12 @@ export const KEY_ACTIONS: readonly KeyAction[] = [
     label: () => t('Ẩn / hiện giao diện', 'Hide / show UI'),
   },
   {
+    id: 'photo',
+    defaultCode: 'KeyP',
+    group: 'ui',
+    label: () => t('Chụp ảnh', 'Take a photo'),
+  },
+  {
     id: 'sandbox',
     defaultCode: 'KeyG',
     group: 'ui',
@@ -117,9 +123,15 @@ export function isAssignable(code: string): boolean {
   return /^[A-Za-z0-9]{1,24}$/.test(code) && !RESERVED.has(code)
 }
 
-/** Phím đang gán cho hành động (ghi đè của người dùng, hoặc mặc định). */
+/**
+ * Phím đang gán cho hành động (ghi đè của người dùng, hoặc mặc định). '' = chưa có phím: hành động
+ * mới thêm mà phím mặc định của nó đã được người dùng gán cho việc khác từ trước.
+ */
 export function codeFor(bindings: KeyBindings, id: string): string {
-  return bindings[id] ?? BY_ID.get(id)?.defaultCode ?? ''
+  const own = bindings[id]
+  if (own) return own
+  const code = BY_ID.get(id)?.defaultCode ?? ''
+  return Object.values(bindings).includes(code) ? '' : code
 }
 
 /**
@@ -162,7 +174,10 @@ export function compact(bindings: KeyBindings): Record<string, string> {
  */
 export function buildKeyMap(bindings: KeyBindings): (code: string) => string | null {
   const map = new Map<string, string>()
-  for (const a of KEY_ACTIONS) map.set(codeFor(bindings, a.id), a.defaultCode)
+  for (const a of KEY_ACTIONS) {
+    const code = codeFor(bindings, a.id)
+    if (code) map.set(code, a.defaultCode)
+  }
   return (code) => {
     const mapped = map.get(code)
     if (mapped) return mapped
@@ -178,6 +193,7 @@ export function keyLabel(code: string): string {
   if (/^Digit\d$/.test(code)) return code.slice(5)
   if (/^Numpad\d$/.test(code)) return 'Num ' + code.slice(6)
   const named: Record<string, string> = {
+    '': '—',
     Slash: '/',
     Backslash: '\\',
     Period: '.',

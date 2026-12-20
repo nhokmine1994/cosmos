@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { registerSystemNavigator, systemViewpoint } from '@/engine/camera'
 import { useRenderQuality } from '@/engine/quality'
 import { registerPickSource } from '@/engine/picking'
+import { photoFrame } from '@/engine/capture'
 import { registerOverlayPass, registerScenePass } from '@/engine/rendering'
 import { simClock } from '@/engine/time'
 import { EarthSurfaceView } from '@/features/earth-surface'
@@ -97,8 +98,9 @@ export function SolarSystem() {
           labels: layers.labels && !ui.uiHidden && ui.phase === 'explore',
           starGlow: effects.starGlow,
           atmosphereGlow: effects.atmosphereGlow,
-          selectedId: sel.selectedId,
-          hoveredId: sel.hoveredId,
+          // Ảnh chụp giữ chấm hành tinh và quỹ đạo, bỏ vòng chọn / rê chuột.
+          selectedId: photoFrame.active ? null : sel.selectedId,
+          hoveredId: photoFrame.active ? null : sel.hoveredId,
           earthTexelPx: settings.earthDetail
             ? EARTH_TEXEL_PX[settings.quality] * (reduced ? 1.4 : 1)
             : null,

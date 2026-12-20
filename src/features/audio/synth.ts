@@ -1,5 +1,5 @@
 /**
- * Hai âm hiệu ứng tổng hợp bằng Web Audio, cùng giọng Mi giáng trưởng với nhạc nền nên phát chồng
+ * Tiếng bay tới và tiếng chụp ảnh, tổng hợp bằng Web Audio; tiếng bay cùng giọng Mi giáng trưởng với nhạc nền nên phát chồng
  * lên nhạc vẫn hoà. Nhận `BaseAudioContext` để kiểm được bằng OfflineAudioContext.
  */
 
@@ -7,7 +7,6 @@ const EB2 = 77.78
 const BB2 = 116.54
 const EB3 = 155.56
 const BB3 = 233.08
-const EB4 = 311.13
 const G4 = 392
 const BB4 = 466.16
 
@@ -95,59 +94,34 @@ function voiceOutput(bus: EffectsBus, gain: number, dry: number, wet: number) {
   }
 }
 
-/** Ba nốt chuông mềm đi lên trên một nền trầm: [tần số, trễ (giây), độ lớn, trái/phải]. */
-const SELECT_NOTES = [
-  [BB3, 0, 0.8, -0.25],
-  [EB4, 0.17, 0.75, 0.2],
-  [G4, 0.38, 0.6, 0],
+/** Hai nhịp của màn trập: [trễ (giây), tần số lọc, độ lớn]. */
+const SHUTTER_CLICKS = [
+  [0, 2600, 1],
+  [0.075, 1700, 0.75],
 ] as const
 
-/** "Chọn hành tinh": du dương, vang sâu, nghe được chừng 2 giây. */
-export function playSelect(bus: EffectsBus, gain: number, at: number): Voice {
+/** "Chụp ảnh": hai tiếng tách nhỏ, khô, gần như không vang. */
+export function playShutter(bus: EffectsBus, gain: number, at: number) {
   const { ctx } = bus
-  const { out, dispose } = voiceOutput(bus, gain, 0.8, 0.9)
-  const oscillators: OscillatorNode[] = []
-  const end = at + 2.6
-
-  const tone = (
-    freq: number,
-    start: number,
-    level: number,
-    attack: number,
-    decay: number,
-    to: AudioNode,
-  ) => {
-    const osc = ctx.createOscillator()
+  const { out, dispose } = voiceOutput(bus, gain, 1, 0.12)
+  let last: AudioBufferSourceNode | null = null
+  for (const [delay, freq, level] of SHUTTER_CLICKS) {
+    const start = at + delay
+    const click = ctx.createBufferSource()
+    click.buffer = bus.noise
+    const band = ctx.createBiquadFilter()
+    band.type = 'bandpass'
+    band.frequency.value = freq
+    band.Q.value = 0.9
     const env = ctx.createGain()
-    osc.frequency.value = freq
     env.gain.setValueAtTime(0, start)
-    env.gain.linearRampToValueAtTime(level, start + attack)
-    env.gain.setTargetAtTime(0, start + attack, decay)
-    osc.connect(env).connect(to)
-    osc.start(start)
-    osc.stop(end)
-    oscillators.push(osc)
+    env.gain.linearRampToValueAtTime(level * 6, start + 0.002)
+    env.gain.setTargetAtTime(0, start + 0.002, 0.014)
+    click.connect(band).connect(env).connect(out)
+    click.start(start, delay * 10, 0.12)
+    last = click
   }
-
-  for (const [freq, delay, level, pan] of SELECT_NOTES) {
-    const place = ctx.createStereoPanner()
-    place.pan.value = pan
-    place.connect(out)
-    const t = at + delay
-    // Hai dao động lệch nhau chút xíu: tiếng ngân gợn nhẹ thay vì đứng yên.
-    tone(freq * 0.9985, t, level * 0.5, 0.045, 0.42, place)
-    tone(freq * 1.0015, t, level * 0.5, 0.045, 0.42, place)
-    tone(freq * 2, t, level * 0.16, 0.03, 0.22, place)
-    tone(freq * 3.01, t, level * 0.04, 0.02, 0.12, place)
-  }
-  // Chiều sâu: âm trầm dâng lên chậm bên dưới.
-  tone(EB2, at, 0.75, 0.28, 0.45, out)
-  tone(EB3, at, 0.35, 0.2, 0.4, out)
-
-  oscillators[0].onended = dispose
-  return {
-    release: (t) => out.gain.setTargetAtTime(0, t, 0.09),
-  }
+  if (last) last.onended = dispose
 }
 
 /** Hợp âm nền khi bay: [tần số, độ lớn, trái/phải]. */

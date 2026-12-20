@@ -114,7 +114,7 @@ export function CameraModeHud() {
             role="radio"
             aria-checked={mode === m.id}
             onClick={() => handleSelect(m.id)}
-            className={`phone:px-2 px-2.5 py-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none focus-visible:ring-inset pointer-coarse:py-2.5 ${
+            className={`phone:px-2 phone-p:max-[385px]:px-1.5 px-2.5 py-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none focus-visible:ring-inset pointer-coarse:py-2.5 ${
               mode === m.id ? 'bg-white/20 text-white' : 'hover:bg-white/10'
             }`}
           >

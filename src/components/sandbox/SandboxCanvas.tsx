@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { registerPhotoSource } from '@/engine/capture'
 import type { SandboxFrame } from '@/features/sandbox'
 
 export interface AddRequest {
@@ -120,6 +121,9 @@ export function SandboxCanvas({ getFrame, view, onViewChange, trails, onAdd }: S
     raf = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(raf)
   }, [getFrame])
+
+  // Canvas 2D giữ nguyên hình giữa các frame: chụp thẳng những gì đang thấy, gồm cả vệt.
+  useEffect(() => registerPhotoSource((copy) => copy(canvasRef.current!)), [])
 
   const toWorld = (sx: number, sy: number) => {
     const c = canvasRef.current!

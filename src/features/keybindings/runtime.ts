@@ -20,5 +20,5 @@ export function mapCameraKey(code: string): string | null {
 
 /** Sự kiện phím có ứng với hành động `id` (theo phím người dùng đã gán)? */
 export function isAction(e: KeyboardEvent, id: string): boolean {
-  return e.code === codeFor(bindings(), id)
+  return e.code !== '' && e.code === codeFor(bindings(), id)
 }

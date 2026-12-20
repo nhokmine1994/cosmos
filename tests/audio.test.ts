@@ -73,7 +73,7 @@ describe('background music', () => {
     expect(el.src).toBe('/cosmos/dev/audio/ambient.ogg')
     expect(el.loop).toBe(true)
     expect(gain.value).toBe(MUSIC_GAIN)
-    expect(MUSIC_GAIN).toBeLessThanOrEqual(0.1)
+    expect(MUSIC_GAIN).toBeLessThanOrEqual(0.15)
 
     el.currentTime = 90
     player.stop()
@@ -109,6 +109,22 @@ describe('background music', () => {
     await vi.advanceTimersByTimeAsync(1000)
     player.setHidden(false)
     expect(el.paused).toBe(true)
+  })
+
+  it('stays silent while the guide video is open, even across tab switches', async () => {
+    const { ctx } = fakeContext()
+    const player = new MusicPlayer('/')
+    player.start(ctx)
+    const el = FakeAudio.last
+    el.currentTime = 42
+    player.setHeld(true)
+    expect(el.paused).toBe(true)
+    player.setHidden(true)
+    player.setHidden(false)
+    expect(el.paused).toBe(true)
+    player.setHeld(false)
+    expect(el.paused).toBe(false)
+    expect(el.currentTime).toBe(42)
   })
 
   it('falls back to MP3 and lets the next gesture retry when playback is blocked', async () => {

@@ -1,6 +1,7 @@
 import './languageSync'
 import { CameraRig } from '@/engine/camera'
 import { AdaptiveQuality, QUALITY_PRESETS, useRenderQuality } from '@/engine/quality'
+import { ScenePhotoSource } from '@/engine/capture'
 import { RenderPipeline } from '@/engine/rendering'
 import { SimClockDriver } from '@/engine/time'
 import { SceneCanvas } from '@/engine/SceneCanvas'
@@ -78,6 +79,7 @@ export default function App() {
           systemOrigin={SUN_POSITION}
         />
         <RenderPipeline bloom={bloom} />
+        <ScenePhotoSource />
         <AdaptiveQuality enabled={adaptiveQuality} baseScale={preset.resolutionScale} />
       </SceneCanvas>
       <UiLayer />

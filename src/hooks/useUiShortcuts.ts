@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { isAction } from '@/features/keybindings'
 import { endOnboarding } from '@/app/onboarding'
+import { takePhoto } from '@/app/photo'
 import { useCinematicStore } from '@/stores/useCinematicStore'
 import { useCreationStore } from '@/stores/useCreationStore'
 import { useOnboardingStore } from '@/stores/useOnboardingStore'
@@ -31,11 +32,15 @@ function closeTopmost() {
   else if (sel.selectedId) sel.select(null)
 }
 
-/** Phím tắt giao diện (không phải camera): H ẩn/hiện UI, V bật/tắt Cinematic, ESC đóng lớp trên cùng. */
+/** Phím tắt giao diện (không phải camera): P chụp ảnh, H ẩn/hiện UI, V bật/tắt Cinematic, ESC đóng lớp trên cùng. */
 export function useUiShortcuts() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat || isTyping(e) || e.ctrlKey || e.metaKey || e.altKey) return
+      if (isAction(e, 'photo')) {
+        void takePhoto()
+        return
+      }
       const ui = useUiStore.getState()
       if (ui.phase === 'splash') return
       if (isAction(e, 'hideUi')) ui.toggleUiHidden()

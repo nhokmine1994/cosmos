@@ -1,6 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { useUiStore } from '@/stores/useUiStore'
+import { photoFrame } from '../capture/photoFrame'
 import { DPR_RANGE } from '../renderConfig'
 import { AdaptiveQualityController } from './AdaptiveQualityController'
 import { measureFrameCost } from './measureFrameCost'
@@ -70,7 +71,7 @@ export function AdaptiveQuality({ enabled, baseScale }: AdaptiveQualityProps) {
   }, [automatic, override, controller, apply])
 
   useFrame((state, dt) => {
-    if (!automatic || document.hidden) return
+    if (!automatic || document.hidden || photoFrame.active) return
     if (controller.update(dt, () => measureFrameCost(state))) apply(controller.level, true)
     if (controller.takeFreshStats()) setStats(controller.lastFps, controller.lastCostMs)
   })

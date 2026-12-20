@@ -2,6 +2,7 @@
 export const MUSIC_GAIN = 0.15
 export const SELECT_GAIN = 0.12
 export const FLIGHT_GAIN = 0.048
+export const SHUTTER_GAIN = 0.12
 
 /** Nhạc vào từ từ, tắt gọn (giây). */
 export const MUSIC_FADE_IN = 2.5

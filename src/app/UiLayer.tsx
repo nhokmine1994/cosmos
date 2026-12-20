@@ -37,6 +37,7 @@ import { AppInspector } from './AppInspector'
 import { AppLayersPanel } from './AppLayersPanel'
 import { AppLibraryPanel } from './AppLibraryPanel'
 import { AppMusic } from './AppMusic'
+import { AppPhoto } from './AppPhoto'
 import { AppRestorePrompt } from './AppRestorePrompt'
 import { AppSearch } from './AppSearch'
 import { AppSettingsPanel } from './AppSettingsPanel'
@@ -84,6 +85,9 @@ export function UiLayer() {
   // Điện thoại: bảng và Inspector cùng chỗ → khi mở bảng thì tạm ẩn Inspector / thanh thời gian.
   const factsOpen = useUiStore((s) => s.factsOpen)
   const sheetOpen = layout !== 'desktop' && (openPanel !== null || factsOpen)
+  // Nút nhạc và nút chụp ảnh đi cùng nhau.
+  const cornerPlacement =
+    phase !== 'explore' || cinematic ? 'top-left' : openPanel === 'sandbox' ? 'sandbox' : 'corner'
   useUiShortcuts()
   useObjectShortcuts()
   useCreationShortcuts()
@@ -203,17 +207,8 @@ export function UiLayer() {
         />
       )}
       {/* Sau màn hình chào trong DOM để nổi lên trên nó. */}
-      {!uiHidden && (
-        <AppMusic
-          placement={
-            phase !== 'explore' || cinematic
-              ? 'top-left'
-              : openPanel === 'sandbox'
-                ? 'sandbox'
-                : 'corner'
-          }
-        />
-      )}
+      {!uiHidden && <AppMusic placement={cornerPlacement} />}
+      <AppPhoto placement={uiHidden ? null : cornerPlacement} />
     </Fragment>
   )
 }

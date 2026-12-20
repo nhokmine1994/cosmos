@@ -1,6 +1,13 @@
-import { FLIGHT_GAIN, SELECT_GAIN } from './config'
+import { FLIGHT_GAIN, SELECT_GAIN, SHUTTER_GAIN } from './config'
 import { runningAudio } from './context'
-import { createEffectsBus, playSelect, startFlight, type EffectsBus, type Voice } from './synth'
+import {
+  createEffectsBus,
+  playSelect,
+  playShutter,
+  startFlight,
+  type EffectsBus,
+  type Voice,
+} from './synth'
 
 let bus: EffectsBus | null = null
 let lastSelect: Voice | null = null
@@ -19,6 +26,12 @@ export function playSelectSound() {
   const now = b.ctx.currentTime
   lastSelect?.release(now)
   lastSelect = playSelect(b, SELECT_GAIN, now + 0.01)
+}
+
+/** Tiếng chụp ảnh. */
+export function playShutterSound() {
+  const b = effectsBus()
+  if (b) playShutter(b, SHUTTER_GAIN, b.ctx.currentTime + 0.01)
 }
 
 /** Chuyến bay ngắn hơn mức này (vd. giảm chuyển động: tới ngay) không có tiếng (ms). */

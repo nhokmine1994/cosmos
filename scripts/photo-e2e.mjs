@@ -107,11 +107,11 @@ async function until(expr, ms = 20000) {
   return false
 }
 
-// Đếm nguồn âm và ghi lại lần gọi chia sẻ; `__share.mode` quyết định nó trả lời thế nào.
+// Đếm tiếng chụp (nốt chính của chuông, 622 Hz) và ghi lại lần gọi chia sẻ; `__share.mode` quyết định nó trả lời thế nào.
 const PROBE = `(() => {
-  window.__clicks = 0
-  const bs = AudioBufferSourceNode.prototype.start
-  AudioBufferSourceNode.prototype.start = function (...a) { window.__clicks++; return bs.apply(this, a) }
+  window.__chimes = 0
+  const os = OscillatorNode.prototype.start
+  OscillatorNode.prototype.start = function (...a) { if (Math.abs(this.frequency.value - 622.25) < 0.1) __chimes++; return os.apply(this, a) }
   window.__share = { mode: 'ok', files: [] }
   navigator.canShare = (d) => __share.mode !== 'missing' && !!d?.files?.length
   navigator.share = async (d) => {
@@ -257,11 +257,11 @@ check(
   await ev(`__cosmos.get().gl.getContext().getContextAttributes().preserveDrawingBuffer === false`),
 )
 const live = await canvasSize()
-const c0 = await ev(`[__clicks, __flashes]`)
+const c0 = await ev(`[__chimes, __flashes]`)
 let p = await shoot('galaxy', async () => mouse(await center(BUTTON)))
 check('thiên hà, bấm nút: PNG gấp đôi màn hình', ok(p, 3840, 2160), p)
-const c1 = await ev(`[__clicks, __flashes]`)
-check('có tiếng chụp và nháy một lần', c1[0] === c0[0] + 2 && c1[1] === c0[1] + 1, [c0, c1])
+const c1 = await ev(`[__chimes, __flashes]`)
+check('có tiếng chụp và nháy một lần', c1[0] === c0[0] + 1 && c1[1] === c0[1] + 1, [c0, c1])
 check('chụp xong canvas trở lại cỡ cũ', J(await canvasSize()) === J(live), live)
 check('nháy tự hết', !(await ev(`!!document.querySelector('[data-photo-flash]')`)))
 await shot('after-galaxy')

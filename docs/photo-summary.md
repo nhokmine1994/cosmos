@@ -6,7 +6,7 @@ Nhánh `screenshot`, gộp vào `dev` ngày 20/12/2026.
 
 - **Nút máy ảnh** ngay bên trái nút nhạc (điện thoại dọc: góc phải trên; còn lại: góc phải dưới; màn hình chào, lúc bay vào và Cinematic: bên phải nút nhạc ở góc trái trên). Phím **P**, đổi được trong Cài đặt → Phím tắt. Phím H ẩn giao diện thì ẩn cả nút, nhưng P vẫn chụp.
 - **Ảnh** PNG tên `cosmos-YYYYMMDD-HHMMSS.png`, không có giao diện, chữ "COSMOS" mờ ở góc phải dưới. Máy tính: tải về. Điện thoại, máy tính bảng: mở bảng chia sẻ của máy (chọn "Lưu hình ảnh"); không có thì tải về.
-- Nháy nhẹ một lần và hai tiếng tách nhỏ (chỉnh ở `SHUTTER_GAIN`). Bật giảm chuyển động thì nháy mờ hơn.
+- Nháy nhẹ một lần và một nốt chuông thuỷ tinh nhẹ, dưới 1 giây, cùng giọng nhạc nền, to ngang tiếng bay (âm lượng: `SHUTTER_GAIN`; âm sắc: `playChime` trong `features/audio/synth.ts`). Bật giảm chuyển động thì nháy mờ hơn.
 - Chạy ở thiên hà, Hệ Mặt Trời, hệ xa, mặt đất, Creation Studio, hộp cát, Cinematic.
 
 ## Độ phân giải

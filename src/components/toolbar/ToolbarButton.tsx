@@ -21,7 +21,7 @@ export function ToolbarButton({ icon, label, shortcut, pressed, onClick }: Toolb
         aria-pressed={pressed}
         aria-keyshortcuts={shortcut}
         onClick={onClick}
-        className={`short-fine:h-8 short-coarse:h-10 flex h-10 w-10 items-center justify-center rounded-xl transition-colors focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none pointer-coarse:h-11 pointer-coarse:w-11 ${
+        className={`short-fine:h-8 tiny-fine:h-7 short-coarse:h-10 flex h-10 w-10 items-center justify-center rounded-xl transition-colors focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none pointer-coarse:h-11 pointer-coarse:w-11 ${
           pressed ? 'bg-white/20 text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'
         }`}
       >

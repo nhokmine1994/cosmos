@@ -27,6 +27,8 @@ npm run format       # Prettier
 
 **C** hoặc nút góc dưới trái để đổi Orbit ↔ Free. Bấm dưới 5 px được tính là click.
 
+**Xoay 360°:** Orbit và Follow không giới hạn góc dọc: kéo mãi lên / xuống là đi vòng qua trên đỉnh, xuống dưới mặt phẳng rồi nhìn ngược lên, ở mọi cảnh (thiên hà, Hệ Mặt Trời, hành tinh, hệ xa). Sát mặt Trái Đất vẫn giữ giới hạn để không chui xuống đất. Chi tiết: [docs/camera-360-summary.md](docs/camera-360-summary.md).
+
 **Thiên thể:** click trái chọn (vòng chọn + Inspector bên phải) · double-click hoặc **F** bay tới (Focus, kết thúc ở Orbit quanh đối tượng) · click phải mở menu (Focus, Xem chi tiết, Yêu thích) · click chỗ trống bỏ chọn. **/** hoặc **Ctrl+K** mở tìm kiếm (tên, tên tiếng Việt, mã danh mục, loại; không cần dấu, chịu gõ sai nhẹ; ↑/↓ Enter). Nhãn tên hiện khi lại gần, đối tượng nổi bật hiện từ xa hơn.
 
 **Hệ Mặt Trời:** zoom sát Mặt Trời (dưới 0,5 năm ánh sáng) là vào hệ; zoom ra là về thiên hà — không có nút chuyển. Hoặc Inspector của Mặt Trời → **Vào Hệ Mặt Trời**, hoặc tìm thẳng tên hành tinh/vệ tinh ("sao hoả", "jupiter", "vệ tinh"). Trong hệ: Orbit quanh thiên thể đang Focus (bám theo khi nó chuyển động); timeline dưới đáy: chậm hơn / chạy-dừng / nhanh hơn, preset 1 ngày · 1 tháng · 1 năm mỗi giây, chọn ngày (1800–2050) + Tới, Về hiện tại, "Phóng to hành tinh" (tắt = đúng tỉ lệ thật). Lớp "Quỹ đạo" bật/tắt đường quỹ đạo.

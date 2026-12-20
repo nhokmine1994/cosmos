@@ -1,17 +1,33 @@
 // Tạo giọng đọc từng câu và mốc thời gian.
-// node scripts/video/voice.mjs <thư mục làm việc> <ffmpeg.exe> [Mark|Zira|David]
+// node scripts/video/voice.mjs <thư mục làm việc> <ffmpeg.exe> [giọng] [--lang=vi]
+// Tiếng Anh: giọng Windows Mark | Zira | David. Tiếng Việt: edge-tts (pip install edge-tts, cần
+// mạng), vi-VN-HoaiMyNeural | vi-VN-NamMinhNeural.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { readScript } from './script.mjs'
+import { readArgs, readScript } from './script.mjs'
 
-const [, , dir, ffmpeg, voice = 'Mark'] = process.argv
+const { lang, args } = readArgs()
+const [dir, ffmpeg, voice = lang === 'vi' ? 'vi-VN-HoaiMyNeural' : 'Mark'] = args
+/** Chỉ để đọc đúng; phụ đề giữ nguyên câu gốc. */
+const SPOKEN = {
+  en: [['COSMOS', 'Cosmos']],
+  vi: [
+    ['COSMOS', 'Cosmos'],
+    ['W và S', 'vê kép và ét'],
+    ['A và D', 'a và đê'],
+    ['Nhấn H', 'Nhấn hát'],
+    ['TRAPPIST-1', 'Tráp-pít một'],
+    ['Sydney', 'Xít-ni'],
+  ],
+}
+const spoken = (text) => SPOKEN[lang].reduce((s, [from, to]) => s.replaceAll(from, to), text)
 const raw = join(dir, 'voice-raw')
 const out = join(dir, 'voice')
 for (const d of [raw, out]) mkdirSync(d, { recursive: true })
 
-const segments = readScript()
+const segments = readScript(lang)
 const jobs = segments.flatMap((s) =>
   s.lines.map((text, i) => ({ id: s.id, text, name: `${s.id}-${i}.wav` })),
 )
@@ -21,19 +37,22 @@ writeFileSync(
   JSON.stringify(
     jobs.map((j) => ({
       file: join(raw, j.name),
-      // Chỉ để đọc đúng; phụ đề giữ nguyên câu gốc.
-      text: j.text.replaceAll('COSMOS', 'Cosmos'),
+      text: spoken(j.text),
     })),
   ),
 )
-const ps1 = fileURLToPath(new URL('./tts.ps1', import.meta.url))
-console.log(
-  execFileSync(
-    'powershell.exe',
-    ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ps1, '-Lines', listFile, '-Voice', voice],
-    { encoding: 'utf8' },
-  ).trim(),
-)
+const tool = (name) => fileURLToPath(new URL(name, import.meta.url))
+const [command, commandArgs] =
+  lang === 'vi'
+    ? ['python', [tool('./tts_edge.py'), listFile, voice]]
+    : [
+        'powershell.exe',
+        [
+          ...['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', tool('./tts.ps1')],
+          ...['-Lines', listFile, '-Voice', voice],
+        ],
+      ]
+console.log(execFileSync(command, commandArgs, { encoding: 'utf8' }).trim())
 
 // Cắt im lặng hai đầu câu, đổi sang 48 kHz.
 const trim = 'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.03'

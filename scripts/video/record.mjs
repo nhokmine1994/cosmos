@@ -1,12 +1,13 @@
 // Quay hình từng đoạn của video hướng dẫn trên Chrome headless (DevTools Protocol).
-// node scripts/video/record.mjs <chrome.exe> <thư mục làm việc> <cổng debug> <url dev server> <ffmpeg.exe> [đoạn,đoạn…] [--draft]
+// node scripts/video/record.mjs <chrome.exe> <thư mục làm việc> <cổng debug> <url dev server> <ffmpeg.exe> [đoạn,đoạn…] [--draft] [--lang=vi]
 // Cần chạy voice.mjs trước. Bản nháp: ~2 ảnh mỗi giây vào <thư mục>/draft thay vì video.
 // Vị trí dùng trong đoạn "location" là toạ độ giả; vị trí thật của máy không được đọc.
 import { spawn } from 'node:child_process'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { readArgs, readScript } from './script.mjs'
 
-const args = process.argv.slice(2)
+const { lang, args } = readArgs()
 const draft = args.includes('--draft')
 const [exe, dir, port, url, ffmpeg, only] = args.filter((a) => a !== '--draft')
 const wanted = only ? only.split(',') : null
@@ -17,6 +18,36 @@ const H = 1080
 const FAKE = { latitude: -33.8568, longitude: 151.2153, accuracy: 40 }
 const FUJI = { lat: 35.3606, lon: 138.7274 }
 const voice = JSON.parse(readFileSync(join(dir, 'voice.json'), 'utf8'))
+/** Nhãn giao diện: các đoạn dưới đây viết bằng tiếng Anh, quay bản tiếng Việt thì tra ở đây. */
+const VI = {
+  Skip: 'Bỏ qua',
+  Search: 'Tìm kiếm',
+  'Carina Nebula': 'Tinh vân Thuyền Để',
+  Deselect: 'Bỏ chọn',
+  'Enter the Solar System': 'Vào Hệ Mặt Trời',
+  '1 day/s': '1 ngày/s',
+  '1 month/s': '1 tháng/s',
+  'Back to now': 'Về hiện tại',
+  'My location': 'Vị trí của tôi',
+  Continue: 'Tiếp tục',
+  'Exoplanet systems': 'Hệ hành tinh xa',
+  '+ Planet': '+ Hành tinh',
+  'Position on orbit': 'Vị trí trên quỹ đạo',
+  Size: 'Kích thước',
+  'Gas giant': 'Khí khổng lồ',
+  Rings: 'Vành đai',
+  Create: 'Tạo',
+  'Gravity sandbox': 'Hộp cát trọng lực',
+  Star: 'Sao',
+  Scenario: 'Kịch bản',
+  'Close sandbox': 'Đóng hộp cát',
+  'Back to galaxy overview': 'Về toàn cảnh thiên hà',
+  Settings: 'Cài đặt',
+  'Search: ': 'Tìm kiếm: ',
+}
+const tr = (label) => (lang === 'vi' ? (VI[label] ?? label) : label)
+/** Nút của ngôn ngữ đang quay và của ngôn ngữ kia (giữ nguyên chữ ở cả hai giao diện). */
+const [OWN, OTHER] = lang === 'vi' ? ['Tiếng Việt', 'English'] : ['English', 'Tiếng Việt']
 const realSleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const profile = join(dir, 'profile')
@@ -239,7 +270,7 @@ const FIND = `(t) => {
 }`
 const box = async (name) => {
   const b = await ev(
-    `(() => { const e = (${FIND})(${JSON.stringify(name)}); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height } })()`,
+    `(() => { const e = (${FIND})(${JSON.stringify(tr(name))}); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height } })()`,
   )
   if (!b) throw new Error(`không thấy phần tử: ${name}`)
   return b
@@ -256,7 +287,7 @@ async function click(name, seconds = 0.7) {
 /** Kéo con trượt `name` tới tỉ lệ `to` (0–1). */
 async function slide(name, to, seconds = 0.8) {
   const r = await ev(
-    `(() => { const i = [...document.querySelectorAll('input[type=range]')].find((i) => (i.getAttribute('aria-label') ?? i.closest('label')?.textContent ?? i.parentElement.textContent).trim().startsWith(${JSON.stringify(name)})); if (!i) return null; i.scrollIntoView({ block: 'nearest' }); const b = i.getBoundingClientRect(); return { x: b.x, y: b.y + b.height / 2, w: b.width, at: (i.value - i.min) / (i.max - i.min) } })()`,
+    `(() => { const i = [...document.querySelectorAll('input[type=range]')].find((i) => (i.getAttribute('aria-label') ?? i.closest('label')?.textContent ?? i.parentElement.textContent).trim().startsWith(${JSON.stringify(tr(name))})); if (!i) return null; i.scrollIntoView({ block: 'nearest' }); const b = i.getBoundingClientRect(); return { x: b.x, y: b.y + b.height / 2, w: b.width, at: (i.value - i.min) / (i.max - i.min) } })()`,
   )
   if (!r) throw new Error(`không thấy con trượt: ${name}`)
   const at = (k) => r.x + 8 + (r.w - 16) * k
@@ -271,6 +302,18 @@ const ui = async (visible) => {
     await frame()
   }
 }
+/** Vị trí một hành tinh trên màn hình (px), theo camera của thang hệ sao. */
+const bodyOnScreen = (id) =>
+  ev(`(() => {
+    const { viewpoint: p, navigator: n } = __cosmos.system()
+    const c = __cosmos.get().camera.clone()
+    c.position.copy(p.position); c.quaternion.copy(p.quaternion); c.near = 1e-7; c.far = 1e7
+    c.updateProjectionMatrix(); c.updateMatrixWorld(true)
+    const v = c.position.clone()
+    if (!n.bodyPosition(${JSON.stringify(id)}, v)) throw new Error('không thấy ' + ${JSON.stringify(id)})
+    v.project(c)
+    return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }
+  })()`)
 const rig = (call) => ev(`(__cosmos.rig().${call}, true)`)
 /** Đứng sẵn ở nơi bắt đầu một đoạn khi quay lẻ (không ghi hình). */
 const ground = (p, range, tilt, seconds, heading = 0) =>
@@ -285,7 +328,7 @@ const segments = {
     await say(0)
     await wait(2.2)
     await say(1)
-    await click('English', 0.9)
+    await click(OWN, 0.9)
     await point('ENTER COSMOS', 0.9)
     await wait(0.3)
     await point('CONTINUE WINDOWED', 0.8)
@@ -339,7 +382,7 @@ const segments = {
   },
   async 'solar-system'() {
     await click('Search', 0.6)
-    await type('sun')
+    await type(lang === 'vi' ? 'mặt trời' : 'sun')
     await wait(0.2)
     await key('Enter')
     await say(0)
@@ -392,6 +435,34 @@ const segments = {
     await spoken(0.2)
     await wheel(6, 1.4)
     await wait(0.6)
+  },
+  async exoplanets() {
+    await say(0)
+    await wait(1)
+    await click('Exoplanet systems', 0.9)
+    await say(1)
+    await wait(1.4)
+    await click('TRAPPIST-1', 0.9)
+    await move(1150, 640, 0.8)
+    await until(`__cosmos.system().navigator.hostId() === 'exo-trappist-1'`)
+    await spoken(0.2)
+    await say(2)
+    await click('Deselect', 0.6)
+    await click('1 day/s', 0.8)
+    await move(1150, 640, 0.6)
+    await wheel(-5, 1)
+    await drag(160, 90, 2)
+    await spoken(0.8)
+    await click('Back to now', 0.7)
+    await say(3)
+    const planet = await bodyOnScreen('exo-trappist-1-e')
+    await move(planet.x, planet.y, 0.8)
+    await clickHere(2)
+    await move(1150, 760, 0.8)
+    await wait(2)
+    await drag(-240, -30, 2)
+    await spoken(0.8)
+    await click('Deselect', 0.6)
   },
   async studio() {
     await rig(`focusSystemBody('sun', 3.2)`)
@@ -447,9 +518,9 @@ const segments = {
     await click('Back to galaxy overview', 0.7)
     await say(0)
     await click('Settings', 0.8)
-    await click('Tiếng Việt', 0.7)
+    await click(OTHER, 0.7)
     await wait(0.9)
-    await click('English', 0.4)
+    await click(OWN, 0.4)
     await say(1)
     await move(s.x, 560, 0.4)
     await wheel(9, 1.4)
@@ -487,9 +558,13 @@ const prepare = {
     await ground(FUJI, 40, 60, 0)
     await load()
   },
-  async studio() {
+  async exoplanets() {
     await ev(`__cosmos.rig().focusSystemBody('sun', 7)`)
     await wait(6)
+  },
+  async studio() {
+    await ev(`__cosmos.rig().focusSystemBody('sun', 7)`)
+    await wait(16)
   },
   async settings() {
     await ev(
@@ -550,7 +625,7 @@ try {
   })
   await send('Emulation.setGeolocationOverride', FAKE)
   await send('Page.addScriptToEvaluateOnNewDocument', {
-    source: readFileSync(new URL('./clock.js', import.meta.url), 'utf8'),
+    source: `window.__videoLang = '${lang}'\n${readFileSync(new URL('./clock.js', import.meta.url), 'utf8')}`,
   })
   // Khung đo FPS chỉ có ở bản dev: thay bằng component rỗng để hình giống bản thật.
   await send('Fetch.enable', { patterns: [{ urlPattern: '*/r3f-perf.js*' }] })
@@ -569,7 +644,7 @@ try {
   /** Vào thẳng: bỏ qua màn hình chào và phần giới thiệu. */
   const enter = async () => {
     await ev(`localStorage.setItem('cosmos-onboarding', '1')`)
-    await click('English', 0.1)
+    await click(OWN, 0.1)
     await click('CONTINUE WINDOWED', 0.1)
     await wait(8)
   }
@@ -599,12 +674,14 @@ try {
     s.y = 620
     console.log('đã nạp trước ô bản đồ')
   }
-  const ids = Object.keys(segments)
+  const ids = readScript(lang).map((s) => s.id)
   if (wanted && wanted[0] !== 'splash') await enter()
   let previous = null
   for (const id of ids) {
     if (wanted && !wanted.includes(id)) continue
-    if (wanted && previous !== ids[ids.indexOf(id) - 1]) await prepare[id]?.()
+    // Từ hệ hành tinh xa về Mặt Trời: cắt cảnh, không quay chuyến bay dài.
+    const cut = previous === 'exoplanets'
+    if (cut || (wanted && previous !== ids[ids.indexOf(id) - 1])) await prepare[id]?.()
     const t0 = Date.now()
     await start(id)
     try {

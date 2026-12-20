@@ -1,5 +1,4 @@
 import { getCameraRig } from '@/engine/camera'
-import { playSelectSound } from '@/features/audio'
 import { t } from '@/i18n'
 import { useAppStore } from '@/stores/useAppStore'
 import { useLibraryStore } from '@/stores/useLibraryStore'
@@ -11,7 +10,6 @@ import { focusDistance, focusFlightSeconds, focusPose } from './focus'
 /** Chọn đối tượng (null = bỏ chọn). Mở Inspector ở dạng đầy đủ. */
 export function selectObject(id: string | null) {
   const sel = useSelectionStore.getState()
-  if (id && id !== sel.selectedId) playSelectSound()
   sel.select(id)
   sel.closeContextMenu()
   if (id) sel.setInspectorCollapsed(false)

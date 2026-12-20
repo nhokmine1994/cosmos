@@ -1,4 +1,4 @@
-// Kiểm thử âm thanh (nhạc nền, tiếng chọn, tiếng bay) trên Chrome headless (DevTools Protocol), với server `npm run dev`
+// Kiểm thử âm thanh (nhạc nền, tiếng bay) trên Chrome headless (DevTools Protocol), với server `npm run dev`
 // (cần window.__cosmos và nạp module nguồn).
 // node scripts/sound-e2e.mjs <chrome.exe> <thư mục profile tạm> <cổng debug> <url> [thư mục ảnh]
 import { spawn } from 'node:child_process'
@@ -336,21 +336,13 @@ await sleep(6000)
 check('đứng yên: im lặng', (await sounds()).db < -90, await sounds())
 let s0 = await sounds()
 await call('/src/features/objects/index.ts', `m.selectObject('mars')`)
-const curve = []
-for (let i = 0; i < 7; i++) {
-  await sleep(500)
-  curve.push((await sounds()).db)
-}
+await sleep(600)
 let s1 = await sounds()
 check(
-  'chọn hành tinh: có tiếng, không kèm tiếng bay',
-  s1.tones > s0.tones && s1.winds === s0.winds && curve[1] > -50,
-  curve,
+  'chọn hành tinh: không có tiếng',
+  s1.tones === s0.tones && s1.winds === s0.winds && s1.db < -90,
+  s1,
 )
-await call('/src/features/objects/index.ts', `m.selectObject('mars')`)
-await call('/src/features/objects/index.ts', `m.selectObject(null)`)
-check('chọn lại đúng thiên thể đó / bỏ chọn: không kêu', (await sounds()).tones === s1.tones)
-await sleep(2500)
 
 s0 = await sounds()
 await focusAny('neptune')

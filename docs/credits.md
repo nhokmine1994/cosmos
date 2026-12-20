@@ -89,7 +89,7 @@ Nguồn duy nhất app gọi ra ngoài lúc chạy. Chỉ tải khi camera cách
 ## Âm thanh
 
 - **Nhạc nền** (`public/audio/ambient.ogg`, `ambient.mp3`): "Vast Analog Pads", Hau tạo bằng Suno ngày 20/12/2026 và đưa vào dự án. Đã hạ 3 dB, bỏ ảnh bìa và metadata, nén lại (Opus 48 kbps; MP3 64 kbps cho Safari cũ). Quyền sử dụng theo điều khoản gói Suno của Hau.
-- **Tiếng chọn thiên thể, tiếng bay tới**: tổng hợp trong trình duyệt (`src/features/audio/synth.ts`), không dùng mẫu âm thanh nào.
+- **Tiếng bay tới**: tổng hợp trong trình duyệt (`src/features/audio/synth.ts`), không dùng mẫu âm thanh nào.
 
 ## Kiến thức nhanh
 

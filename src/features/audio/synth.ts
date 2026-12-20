@@ -1,14 +1,17 @@
 /**
- * Tiếng bay tới và tiếng chụp ảnh, tổng hợp bằng Web Audio; tiếng bay cùng giọng Mi giáng trưởng với nhạc nền nên phát chồng
- * lên nhạc vẫn hoà. Nhận `BaseAudioContext` để kiểm được bằng OfflineAudioContext.
+ * Tiếng bay tới và tiếng chụp ảnh, tổng hợp bằng Web Audio; cùng giọng Mi giáng trưởng với nhạc nền nên phát
+ * chồng lên nhạc vẫn hoà. Nhận `BaseAudioContext` để kiểm được bằng OfflineAudioContext.
  */
 
 const EB2 = 77.78
 const BB2 = 116.54
 const EB3 = 155.56
 const BB3 = 233.08
+const EB4 = 311.13
 const G4 = 392
 const BB4 = 466.16
+const EB5 = 622.25
+const BB5 = 932.33
 
 /** Độ dài đuôi vang (giây). */
 const REVERB_SECONDS = 2.6
@@ -94,34 +97,38 @@ function voiceOutput(bus: EffectsBus, gain: number, dry: number, wet: number) {
   }
 }
 
-/** Hai nhịp của màn trập: [trễ (giây), tần số lọc, độ lớn]. */
-const SHUTTER_CLICKS = [
-  [0, 2600, 1],
-  [0.075, 1700, 0.75],
+/** Các bội âm của chuông: [tần số, độ lớn, tốc độ tắt (hằng số thời gian, giây)]. */
+const CHIME_PARTIALS = [
+  [EB4, 0.3, 0.1],
+  [EB5, 1, 0.13],
+  // Lệch vài cent so với nốt chính: tiếng chuông lung linh nhẹ thay vì đứng im.
+  [EB5 * 1.004, 0.35, 0.12],
+  [BB5, 0.22, 0.09],
+  // Bội âm lệch của thuỷ tinh: chỉ loé lên lúc chạm rồi tắt ngay.
+  [EB5 * 2.76, 0.12, 0.035],
 ] as const
 
-/** "Chụp ảnh": hai tiếng tách nhỏ, khô, gần như không vang. */
-export function playShutter(bus: EffectsBus, gain: number, at: number) {
+/** Vào trong 6 ms: đủ mềm để không nghe tiếng "tách". */
+const CHIME_ATTACK = 0.006
+const CHIME_SECONDS = 0.9
+
+/** "Chụp ảnh": một nốt chuông thuỷ tinh nhẹ (Mi giáng, chủ âm của nhạc nền), vang ngắn. */
+export function playChime(bus: EffectsBus, gain: number, at: number) {
   const { ctx } = bus
-  const { out, dispose } = voiceOutput(bus, gain, 1, 0.12)
-  let last: AudioBufferSourceNode | null = null
-  for (const [delay, freq, level] of SHUTTER_CLICKS) {
-    const start = at + delay
-    const click = ctx.createBufferSource()
-    click.buffer = bus.noise
-    const band = ctx.createBiquadFilter()
-    band.type = 'bandpass'
-    band.frequency.value = freq
-    band.Q.value = 0.9
+  const { out, dispose } = voiceOutput(bus, gain, 1, 0.08)
+  const sources = CHIME_PARTIALS.map(([freq, level, decay]) => {
+    const osc = ctx.createOscillator()
     const env = ctx.createGain()
-    env.gain.setValueAtTime(0, start)
-    env.gain.linearRampToValueAtTime(level * 6, start + 0.002)
-    env.gain.setTargetAtTime(0, start + 0.002, 0.014)
-    click.connect(band).connect(env).connect(out)
-    click.start(start, delay * 10, 0.12)
-    last = click
-  }
-  if (last) last.onended = dispose
+    osc.frequency.value = freq
+    env.gain.setValueAtTime(0, at)
+    env.gain.linearRampToValueAtTime(level, at + CHIME_ATTACK)
+    env.gain.setTargetAtTime(0, at + CHIME_ATTACK, decay)
+    osc.connect(env).connect(out)
+    osc.start(at)
+    osc.stop(at + CHIME_SECONDS)
+    return osc
+  })
+  sources[0].onended = dispose
 }
 
 /** Hợp âm nền khi bay: [tần số, độ lớn, trái/phải]. */

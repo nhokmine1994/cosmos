@@ -1,6 +1,7 @@
 /** Mức âm lượng (hệ số biên độ). Nhạc nền chỉ là nền: file đã −17 LUFS, phát ở khoảng −34 LUFS. */
 export const MUSIC_GAIN = 0.15
 export const FLIGHT_GAIN = 0.048
+export const SHUTTER_GAIN = 0.12
 
 /** Nhạc vào từ từ, tắt gọn (giây). */
 export const MUSIC_FADE_IN = 2.5

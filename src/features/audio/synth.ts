@@ -1,5 +1,5 @@
 /**
- * Tiếng bay tới, tổng hợp bằng Web Audio, cùng giọng Mi giáng trưởng với nhạc nền nên phát chồng
+ * Tiếng bay tới và tiếng chụp ảnh, tổng hợp bằng Web Audio; tiếng bay cùng giọng Mi giáng trưởng với nhạc nền nên phát chồng
  * lên nhạc vẫn hoà. Nhận `BaseAudioContext` để kiểm được bằng OfflineAudioContext.
  */
 
@@ -92,6 +92,36 @@ function voiceOutput(bus: EffectsBus, gain: number, dry: number, wet: number) {
       w.disconnect()
     },
   }
+}
+
+/** Hai nhịp của màn trập: [trễ (giây), tần số lọc, độ lớn]. */
+const SHUTTER_CLICKS = [
+  [0, 2600, 1],
+  [0.075, 1700, 0.75],
+] as const
+
+/** "Chụp ảnh": hai tiếng tách nhỏ, khô, gần như không vang. */
+export function playShutter(bus: EffectsBus, gain: number, at: number) {
+  const { ctx } = bus
+  const { out, dispose } = voiceOutput(bus, gain, 1, 0.12)
+  let last: AudioBufferSourceNode | null = null
+  for (const [delay, freq, level] of SHUTTER_CLICKS) {
+    const start = at + delay
+    const click = ctx.createBufferSource()
+    click.buffer = bus.noise
+    const band = ctx.createBiquadFilter()
+    band.type = 'bandpass'
+    band.frequency.value = freq
+    band.Q.value = 0.9
+    const env = ctx.createGain()
+    env.gain.setValueAtTime(0, start)
+    env.gain.linearRampToValueAtTime(level * 6, start + 0.002)
+    env.gain.setTargetAtTime(0, start + 0.002, 0.014)
+    click.connect(band).connect(env).connect(out)
+    click.start(start, delay * 10, 0.12)
+    last = click
+  }
+  if (last) last.onended = dispose
 }
 
 /** Hợp âm nền khi bay: [tần số, độ lớn, trái/phải]. */

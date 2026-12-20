@@ -1,6 +1,6 @@
-import { FLIGHT_GAIN } from './config'
+import { FLIGHT_GAIN, SHUTTER_GAIN } from './config'
 import { runningAudio } from './context'
-import { createEffectsBus, startFlight, type EffectsBus, type Voice } from './synth'
+import { createEffectsBus, playShutter, startFlight, type EffectsBus, type Voice } from './synth'
 
 let bus: EffectsBus | null = null
 
@@ -9,6 +9,12 @@ function effectsBus(): EffectsBus | null {
   if (!ctx) return null
   bus ??= createEffectsBus(ctx, ctx.destination)
   return bus
+}
+
+/** Tiếng chụp ảnh. */
+export function playShutterSound() {
+  const b = effectsBus()
+  if (b) playShutter(b, SHUTTER_GAIN, b.ctx.currentTime + 0.01)
 }
 
 /** Chuyến bay ngắn hơn mức này (vd. giảm chuyển động: tới ngay) không có tiếng (ms). */

@@ -126,9 +126,8 @@ export const ResetTimeIcon = () => (
 
 export const SavedIcon = () => (
   <Icon>
-    <rect x="4" y="6" width="16" height="13" rx="2" />
-    <circle cx="12" cy="12.5" r="3" />
-    <path d="M9 6l1.2-2h3.6L15 6" />
+    <path d="M8 7V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v12l-2.5-1.8" />
+    <path d="M5 8h8.5a1 1 0 0 1 1 1v11.5L9.75 17 5 20.5z" />
   </Icon>
 )
 

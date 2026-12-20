@@ -19,6 +19,9 @@ export const IMAGERY = {
   maxZoom: 14,
 } as const
 
+/** Dòng ghi nguồn in lên ảnh chụp (giấy phép của EOX yêu cầu ghi nguồn trên mọi bản sao). */
+export const IMAGERY_CREDIT = `EOxCloudless ${IMAGERY.year} by EOX IT Services GmbH (Contains modified Copernicus Sentinel data ${IMAGERY.dataYears}), ${IMAGERY.license} · Terrain: Mapzen Terrain Tiles`
+
 /** Địa hình: Terrain Tiles trên AWS Open Data, mã hoá Terrarium (mét, PNG 256 px). */
 export const ELEVATION = {
   url: (z: number, x: number, y: number) =>

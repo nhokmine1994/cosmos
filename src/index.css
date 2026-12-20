@@ -93,7 +93,24 @@ canvas {
   animation: cosmos-ping 1.8s ease-out infinite;
 }
 
+/* Nháy khi chụp ảnh: một lần, nhẹ. */
+@keyframes cosmos-flash {
+  from {
+    opacity: var(--flash, 0.35);
+  }
+  to {
+    opacity: 0;
+  }
+}
+.cosmos-flash {
+  opacity: 0;
+  animation: cosmos-flash 320ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .cosmos-flash {
+    --flash: 0.12;
+  }
   .cosmos-ping,
   .cosmos-rise,
   .cosmos-glow {

@@ -59,6 +59,8 @@ npm run format       # Prettier
 
 **Âm thanh:** nhạc nền rất nhỏ, tự lặp, bắt đầu sau cú bấm đầu tiên vào trang. Nút nốt nhạc cạnh nút `?` tắt/bật (bật lại thì phát từ đầu; thiết bị nhớ lựa chọn). Bay tới có tiếng riêng, tổng hợp bằng Web Audio. Chi tiết: [docs/sound-summary.md](docs/sound-summary.md).
 
+**Chụp ảnh (P):** nút máy ảnh cạnh nút nhạc lưu đúng khung cảnh đang nhìn thành PNG, không có giao diện, gấp đôi độ phân giải màn hình nếu máy chịu được. Máy tính tải file về; điện thoại mở bảng chia sẻ để lưu vào ảnh. Chi tiết: [docs/photo-summary.md](docs/photo-summary.md).
+
 **Video hướng dẫn:** nút hình màn hình trên toolbar, hoặc bảng Giới thiệu → **Video hướng dẫn**. Mở theo ngôn ngữ giao diện, đổi được sang bản kia; chỉ tải khi bấm phát (22 MB tiếng Việt, 18 MB tiếng Anh). Chi tiết: [docs/guide-video-summary.md](docs/guide-video-summary.md).
 
 **Giới thiệu lần đầu:** lần đầu trên mỗi thiết bị, thẻ giới thiệu dẫn qua 6 chặng (Milky Way → Hệ Mặt Trời → Sao Thổ) kèm cách điều khiển, chặng Hệ Mặt Trời chỉ thêm nút `?` (kiến thức nhanh); Bỏ qua hoặc ESC bất cứ lúc nào. Xem lại: Cài đặt hoặc bảng Giới thiệu → **Xem lại giới thiệu**. Cờ `cosmos-onboarding` trong localStorage; nội dung ở `src/features/onboarding/steps.ts`.
@@ -75,6 +77,7 @@ src/
     camera/    CameraController (logic thuần: Input, Free/Orbit, bay, hai thang đo thiên hà ↔ Hệ Mặt Trời) + CameraRig (R3F)
     time/      Đồng hồ mô phỏng (1800–2050) + thang tốc độ
     rendering/ RenderPipeline (sở hữu frame), LowResLayer, OverlayLayer (vẽ đè sau hậu kỳ), bloom/
+    capture/   Chụp ảnh: vẽ riêng một frame cỡ ảnh, nguồn hình cho nút chụp
     quality/   Bộ cài đặt Thấp/Trung bình/Cao + chất lượng thích ứng
   features/    Mỗi tính năng một thư mục
     galaxy/    generation/ (hàm thuần sinh dữ liệu) · materials/ · shaders/ (GLSL) · components/ (R3F, cả lưới)
@@ -85,6 +88,7 @@ src/
                textures/ (thủ tục, Web Worker) · view/ (cảnh AU, floating origin) · components/
     exoplanets/    15 hệ hành tinh có thật (chỉ đọc): dữ liệu, kiểu dáng minh hoạ, thông tin, marker
     audio/         Nhạc nền (file nén) và tiếng bay tới (tổng hợp bằng Web Audio)
+    photo/         Ghép ảnh (chữ COSMOS, ghi nguồn), đặt tên, tải về / chia sẻ
     facts/         Kiến thức nhanh: nơi đang xem → danh sách chủ đề (nội dung ở src/data/facts.json)
     persistence/   snapshot.ts (kiểu + kiểm tra file, thuần) · session (chụp/áp dụng phiên, tự lưu) · exportFile (xuất/nhập)
     creation/  model/ (giới hạn, vật lý, sinh hệ, lịch sử Undo, đọc dữ liệu — thuần) · actions · info · directory (hệ sao cho camera) ·
@@ -100,6 +104,7 @@ tests/         Unit test (Vitest); fixtures/ (file xuất mẫu)
 scripts/       persistence-e2e.mjs: thử lưu/khôi phục/nhập trên Chrome, Edge headless;
                earth-zoom-e2e.mjs: zoom mặt đất, mất mạng, cảm ứng, định vị (cần dev server);
                exoplanets-e2e.mjs: vào 15 hệ hành tinh xa, tìm kiếm, khôi phục, điện thoại (cần dev server);
+               photo-e2e.mjs: chụp ảnh ở mọi chế độ, 8 cỡ màn hình, điện thoại giả lập (cần dev server);
                facts-e2e.mjs: kiến thức nhanh ở mọi nơi, 8 cỡ màn hình, cảm ứng (cần dev server);
                onboarding-e2e.mjs: thử phần giới thiệu lần đầu (máy tính + điện thoại giả lập)
 docs/          Spec 1.1, đối chiếu spec, tóm tắt từng phase

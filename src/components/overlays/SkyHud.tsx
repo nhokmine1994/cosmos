@@ -11,13 +11,14 @@ interface SkyHudProps {
   atMyLocation: boolean
   onJump: () => void
   onMyLocation: () => void
-  onExit: () => void
+  /** Nhìn xuống đất lại (như ESC, cho màn hình cảm ứng). */
+  onGround: () => void
 }
 
 const BUTTON =
   'h-9 rounded-lg px-3 whitespace-nowrap text-white/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none pointer-coarse:h-11'
 
-/** Thanh thông tin khi đứng trên mặt đất ngắm trời: ở đâu, mấy giờ, nhìn hướng nào, nút thoát. */
+/** Thanh thông tin khi ngửa lên trời: ở đâu, mấy giờ, nhìn hướng nào. */
 export function SkyHud(p: SkyHudProps) {
   return (
     <section
@@ -40,8 +41,8 @@ export function SkyHud(p: SkyHudProps) {
             {t('Vị trí của tôi', 'My location')}
           </button>
         )}
-        <button type="button" onClick={p.onExit} className={`${BUTTON} ml-auto bg-white/15`}>
-          {t('Thoát', 'Exit')}
+        <button type="button" onClick={p.onGround} className={`${BUTTON} ml-auto bg-white/15`}>
+          {t('Về mặt đất', 'Back to ground')}
         </button>
       </div>
     </section>

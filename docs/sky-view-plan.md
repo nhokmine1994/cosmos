@@ -1,5 +1,7 @@
 # Ngắm trời từ mặt đất — kế hoạch và tiêu chí nghiệm thu
 
+> Bản đầu (chế độ riêng, có nút vào / thoát, mặt đất minh hoạ). Cách vào, thoát và mặt đất đã đổi khi gộp vào zoom Trái Đất: xem [sky-view-summary.md](sky-view-summary.md).
+
 Yêu cầu của Hau (20/12/2026): "Ở trên trái đất ấy. ví dụ t đang ở trên trái đất mà t ko ngửa lên để coi đc".
 
 Nhánh `sky-view`, tách từ `dev` (7530c68). Không động vào `main`.

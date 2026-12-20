@@ -400,7 +400,8 @@ for (const [device, w, h, finger] of [
   await sleep(3000)
   await clear()
   const low = []
-  for (const dy of [-1, 1]) {
+  // Nghiêng quá 82° là ngửa lên trời (xem sky-view-e2e), nên cần hai lần để xuống lại hẳn.
+  for (const dy of [-1, 1, 1]) {
     if (finger)
       for (let k = 0; k < 3; k++) {
         const y = h * 0.45
@@ -435,7 +436,7 @@ for (const [device, w, h, finger] of [
   check(
     `${device} mặt đất: vẫn giới hạn góc nghiêng 0–82°`,
     low.every((s) => s.grounded && s.tilt >= -0.1 && s.tilt <= 82.1) &&
-      Math.abs(low[0].tilt - low[1].tilt) > 40,
+      Math.abs(low[0].tilt - low[2].tilt) > 40,
     low,
   )
   await shot(`${device}-ground`)

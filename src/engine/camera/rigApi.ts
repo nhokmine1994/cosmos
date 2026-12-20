@@ -1,4 +1,4 @@
-import type { Quaternion, Vector3Tuple } from 'three'
+import type { Vector3Tuple } from 'three'
 import type { CameraPose } from './cinematicPoses'
 import type { SkyLook } from './SkyCameraModel'
 import type { SurfaceView } from './SurfaceCameraModel'
@@ -24,14 +24,6 @@ export type CameraView =
       surface?: SurfaceView
     }
 
-/** Chỗ đứng ngắm trời. */
-export interface SkySite {
-  /** Hệ tại chỗ (x = Đông, y = lên, z = Nam) → trục cảnh, tại thời điểm của frame hiện tại. */
-  frame: (out: Quaternion) => void
-  /** Hướng nhìn lúc bắt đầu (cũng là hướng phím R quay về). */
-  look: SkyLook
-}
-
 export interface CameraRigApi {
   /** Đặt tức thì vị trí camera và điểm nhìn (không quán tính). */
   setPose: (position: Vector3Tuple, target?: Vector3Tuple) => void
@@ -56,13 +48,14 @@ export interface CameraRigApi {
   setSurfaceTilt: (tilt: number) => void
   resetSurfaceNorth: () => void
   /**
-   * Đứng trên mặt đất ngắm trời; gọi lại để đổi chỗ đứng. Thoát thì về đúng góc nhìn trước đó. Mọi
-   * lệnh đặt / bay camera khác tự thoát trước. Trong lúc này `getView` trả về góc nhìn trước đó.
+   * Đang ngửa lên trời (người dùng tự ngửa bằng cử chỉ ở gần mặt đất): cúi về góc nhìn mặt đất trước
+   * đó. Trong lúc nhìn trời, `getView` trả về góc nhìn mặt đất này; lệnh bay đi nơi khác tự thoát.
    */
-  enterSky: (site: SkySite) => void
   exitSky: () => void
+  /** Đang nhìn trời: đổi chỗ đứng ngay, giữ hướng nhìn. */
+  moveSky: (lat: number, lon: number) => void
   lookAtSky: (look: SkyLook) => void
-  /** Hướng và góc mở đang nhìn (độ); null = không ở chế độ ngắm trời. */
+  /** Hướng và góc mở đang nhìn (độ); null = không nhìn trời. */
   getSkyLook: () => (SkyLook & { fov: number }) | null
 }
 

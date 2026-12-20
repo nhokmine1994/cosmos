@@ -51,7 +51,7 @@ import { AppOnboarding } from './AppOnboarding'
 import { replayOnboarding, startOnboardingIfNew } from './onboarding'
 import { AppToolbar } from './AppToolbar'
 import { AppExoplanetsPanel } from './AppExoplanetsPanel'
-import { watchSkyRate } from './sky'
+import { watchSky } from './sky'
 import { useSkyStore } from '@/stores/useSkyStore'
 import { exoStarLabels, STANDALONE_EXO_STARS } from '@/features/exoplanets'
 
@@ -135,7 +135,7 @@ export function UiLayer() {
   // Âm thanh (nhạc nền, tiếng bay) suốt vòng đời app; im lặng tới thao tác đầu tiên.
   useEffect(() => startAudio(), [])
 
-  useEffect(() => watchSkyRate(), [])
+  useEffect(() => watchSky(), [])
 
   // Fullscreen vào được muộn (sau hạn chờ): bỏ thông báo "đang chạy ở chế độ cửa sổ".
   useEffect(() => {
@@ -158,8 +158,8 @@ export function UiLayer() {
           <AppContextMenu />
         </>
       )}
-      <AppSky showHud={exploring && sky} />
-      {exploring && sky && <AppTimeline />}
+      <AppSky showHud={exploring && sky && !onboarding} />
+      {exploring && sky && !onboarding && <AppTimeline />}
       {exploring && !cinematic && !onboarding && !sky && (
         <>
           <AppToolbar />
@@ -188,10 +188,10 @@ export function UiLayer() {
         </>
       )}
       {exploring && cinematic && <CinematicOverlay />}
-      {inSystem && !sky && phase !== 'splash' && (
+      {inSystem && phase !== 'splash' && (
         <AppEarthSurface
-          showHud={exploring && !cinematic && !onboarding && !sheetOpen}
-          showPin={exploring && !cinematic && !onboarding}
+          showHud={exploring && !cinematic && !onboarding && !sheetOpen && !sky}
+          showPin={exploring && !cinematic && !onboarding && !sky}
         />
       )}
       {phase === 'intro' && !uiHidden && (

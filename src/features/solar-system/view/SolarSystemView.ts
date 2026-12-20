@@ -13,6 +13,7 @@ import {
   type Texture,
 } from 'three'
 import { systemViewpoint, type SurfaceBody, type SystemNavigator } from '@/engine/camera'
+import { skyBackdrop } from '@/engine/rendering'
 import { directionFromLatLon, EARTH_KM, type EarthSurfaceView } from '@/features/earth-surface'
 import { centuriesSinceJ2000, daysSinceJ2000 } from '../ephemeris/time'
 import {
@@ -322,10 +323,15 @@ export class SolarSystemView {
 
     this.writeShade(onSurface)
 
-    gl.clearDepth()
-    gl.render(this.scene, this.camera)
+    const sky = onSurface ? skyBackdrop() : null
+    const fade = sky?.fade() ?? 0
+    if (fade < 1) {
+      gl.clearDepth()
+      gl.render(this.scene, this.camera)
+    }
+    if (fade > 0) sky!.render(rootState)
     // Trái Đất ở gần là vật gần nhất: vẽ đè sau cùng trong cảnh riêng của nó.
-    if (onSurface) this.earthSurface!.render()
+    if (onSurface) this.earthSurface!.render(1 - fade)
 
     this.markers.update(rootState, this.camera, this.lastDelta, {
       relative: this.relative,

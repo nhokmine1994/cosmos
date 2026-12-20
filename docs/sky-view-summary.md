@@ -1,14 +1,37 @@
 # Ngắm trời từ mặt đất
 
-Yêu cầu của Hau (20/12/2026): "ví dụ t đang ở trên trái đất mà t ko ngửa lên để coi đc". Kế hoạch và tiêu chí: [sky-view-plan.md](sky-view-plan.md).
+Yêu cầu của Hau (20/12/2026): "ví dụ t đang ở trên trái đất mà t ko ngửa lên để coi đc". Cùng ngày, Hau yêu cầu bỏ chế độ riêng và gộp vào phần zoom Trái Đất. Kế hoạch và tiêu chí ban đầu: [sky-view-plan.md](sky-view-plan.md).
 
 ## Cách dùng
 
-- **Vào**: zoom xuống Trái Đất rồi bấm **Ngắm trời** trên thanh nhỏ phía dưới, hoặc bấm nút trăng sao trên toolbar từ bất kỳ đâu.
-- **Đứng ở đâu**: nút trên thanh mặt đất dùng điểm đang zoom. Nút toolbar dùng vị trí của bạn (nếu đã cho phép trong phiên này) → điểm đang zoom → Hà Nội. Trong chế độ có nút **Vị trí của tôi**, luôn giải thích trước khi trình duyệt hỏi quyền.
-- **Nhìn**: kéo / vuốt để nhìn quanh đủ 360° và ngửa tới đỉnh đầu; lăn / chụm để phóng to (tới 2°); **R** về hướng ban đầu.
+Không có chế độ để bật tắt. Ở gần mặt đất, ngửa lên là thấy trời, cúi xuống là về mặt đất, vẫn quanh đúng điểm đang xem.
+
+|           | Ngửa lên                                                           | Cúi xuống                        |
+| --------- | ------------------------------------------------------------------ | -------------------------------- |
+| Chuột     | Kéo phải lên, hoặc kéo trái bắt đầu ở phần trời rồi kéo xuống      | Ngược lại                        |
+| Cảm ứng   | Vuốt hai ngón lên, hoặc một ngón bắt đầu ở phần trời rồi kéo xuống | Ngược lại                        |
+| Bàn phím  | Giữ **Q** (hoặc **↑** khi đang nhìn trời)                          | Giữ **E** (hoặc **↓**)           |
+| Về góc cũ |                                                                    | **ESC**, hoặc nút **Về mặt đất** |
+
+- **Nhìn trời**: kéo để nhìn quanh đủ 360° và ngửa tới đỉnh đầu; lăn / chụm để phóng to (tới 2°); **R** về mức thường.
+- **Muốn ngắm trời ở chỗ mình**: bấm **Vị trí của tôi** trên toolbar rồi ngửa lên, hoặc bấm **Vị trí của tôi** ngay khi đang nhìn trời.
 - **Thời gian**: thanh thời gian vẫn ở đó, thêm 1 phút/s và 1 giờ/s. **Tới đêm** / **Tới ngày** nhảy tới lúc tối hẳn / sáng gần nhất.
-- **Thoát**: nút **Thoát** hoặc **ESC**, về đúng góc nhìn trước đó. Bay tới nơi khác cũng tự thoát.
+
+## Lựa chọn khi gộp (không hỏi Hau)
+
+| Việc                                     | Chọn                                                                                          | Vì sao                                                                                                                                                                                 |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nút trăng sao trên toolbar               | **Bỏ**                                                                                        | Thừa: "Vị trí của tôi" đã bay tới và hạ xuống, từ đó chỉ còn một cử chỉ. Toolbar cũng ngắn lại. Mất đi: không còn đường vào bằng một cú bấm từ thiên hà, và không còn mặc định Hà Nội. |
+| Nút "Ngắm trời" ở thanh mặt đất          | **Bỏ**, thay bằng một dòng nhắc khi thấy chân trời                                            | Dòng nhắc tự mất sau lần ngửa lên đầu tiên (trong phiên).                                                                                                                              |
+| Nút "Thoát"                              | Đổi thành **Về mặt đất**, làm đúng việc của ESC                                               | Điện thoại không có phím ESC. Không bắt buộc dùng.                                                                                                                                     |
+| ESC                                      | Cúi mượt về góc nghiêng, hướng và độ cao trước khi ngửa lên                                   |                                                                                                                                                                                        |
+| Mặt đất khi nhìn trời                    | Dùng ảnh vệ tinh và núi thật đang hiện, bỏ mặt đất minh hoạ                                   | Mặt đất không đổi khi qua chân trời, chỉ phần trời phía sau hoà sang trong 0,45 giây.                                                                                                  |
+| Ranh giới                                | Nghiêng quá 82° thì sang trời; cúi dưới 80° thì trả lại                                       | Lệch 2° để không chập chờn.                                                                                                                                                            |
+| Từ độ cao nào                            | Dưới ~510 km; trên ~50 km thì vừa ngửa vừa hạ xuống                                           | ESC trả lại độ cao cũ.                                                                                                                                                                 |
+| Kéo một ngón / chuột trái                | Bắt đầu ở phần trời thì kéo trời, ở phần đất thì kéo đất như cũ; giữ nguyên nghĩa tới khi thả | Kéo trời về tới mặt đất, đất không trôi theo.                                                                                                                                          |
+| Kéo phải / hai ngón, Q / E khi nhìn trời | Cùng chiều với mặt đất (trước đây ngược lại)                                                  | Một cử chỉ đi qua chân trời không bị đổi chiều.                                                                                                                                        |
+
+Cần bật **Trái Đất chi tiết** (mặc định bật): tắt thì không xuống được mặt đất nên cũng không ngửa lên được.
 
 ## Có gì trên trời
 
@@ -24,22 +47,28 @@ Yêu cầu của Hau (20/12/2026): "ví dụ t đang ở trên trái đất mà 
 - Sao Mộc, Sao Thổ có thể lệch tới ~0,17° (phần tử quỹ đạo gần đúng của JPL): nhỏ hơn bề rộng Mặt Trăng.
 - Sao không tính khúc xạ, nên sát chân trời thấp hơn thật tới ~0,5°.
 - Sao Thiên Vương, Sao Hải Vương vẽ sáng hơn thật để tìm được.
-- Minh hoạ, không phải số đo: đồi ở chân trời, màu trời, màu dải Ngân Hà. Dải Ngân Hà sáng hơn mắt thường thấy ở thành phố.
+- Minh hoạ, không phải số đo: màu trời, màu dải Ngân Hà. Dải Ngân Hà sáng hơn mắt thường thấy ở thành phố.
 - Giờ địa phương ở điểm bất kỳ ước theo kinh độ (không theo múi giờ hành chính).
 
 ## Không đổi
 
-- Phím và cử chỉ ở các cảnh khác. Trong chế độ ngắm trời, phím mở bảng tạm không có tác dụng vì các bảng đó đang ẩn; **P** (chụp ảnh) và **H** (ẩn giao diện) vẫn chạy.
-- Toạ độ của bạn chỉ ở trong tab: không lưu, không gửi. Chế độ này cũng không được nhớ qua lần tải lại.
+- Phím và cử chỉ ở các cảnh khác, và ở góc nhìn mặt đất khi chưa vượt chân trời (trừ cú kéo một ngón bắt đầu ở phần trời). Khi nhìn trời, phím mở bảng tạm không có tác dụng; **P** (chụp ảnh) và **H** (ẩn giao diện) vẫn chạy.
+- Toạ độ của bạn chỉ ở trong tab: không lưu, không gửi cho COSMOS. Mặt đất thật quanh chỗ đứng tải từ EOX và AWS nên họ biết khu vực đang xem; hộp giải thích nói rõ điều này trước khi trình duyệt hỏi quyền.
+
+## Cách làm
+
+- `SkyGaze` (`src/engine/camera/`) nối `SurfaceCameraModel` với `SkyCameraModel`: nhận phần nhập liệu vượt góc nghiêng lớn nhất, giữ quán tính khi qua lại.
+- Cảnh hệ sao vẽ theo thứ tự: không gian → bầu trời (hoà dần) → mặt đất thật. Nhờ vậy núi che đúng phần trời phía sau.
 
 ## Kiểm thử
 
-- `tests/skyAstro.test.ts`, `tests/skyView.test.ts`.
-- `scripts/sky-view-e2e.mjs` (Chrome headless, máy tính + giả lập điện thoại 390 × 844): vào từ cả hai nút, quay trọn vòng, ngửa đỉnh đầu, ngày / đêm, Mặt Trăng trên ảnh chụp so với phép tính, thoát về ba nơi, vị trí không bị lưu, thời gian vẽ.
-- Các bài cũ `camera360`, `photo`, `onboarding` vẫn đạt.
-- Thời gian vẽ mỗi frame ngang cảnh Hệ Mặt Trời (~0,7 ms trên máy thử).
+- `tests/skyAstro.test.ts`, `tests/skyView.test.ts` (qua chân trời không giật, đứng yên một chỗ, ESC, kéo trời / kéo đất).
+- `scripts/sky-view-e2e.mjs` (Chrome headless, máy tính + giả lập điện thoại 390 × 844, cử chỉ chạm thật qua DevTools): một cử chỉ lên rồi xuống, góc quay lớn nhất giữa hai frame, kéo trời một ngón, trọn vòng, đỉnh đầu, ngày / đêm, Mặt Trăng trên ảnh chụp so với phép tính, vị trí không bị lưu, toolbar không đè thanh Orbit ở cửa sổ cao 600–900 px.
+- Các bài cũ `earth-zoom`, `camera360`, `photo`, `onboarding` vẫn đạt (`camera360` sửa một bước vì nghiêng quá 82° giờ là nhìn lên trời).
+- Thời gian vẽ khi nhìn trời ~0,75 ms, góc nhìn mặt đất ~1,0 ms trên máy thử.
 
 ## Chưa làm
 
 - Chưa thử trên điện thoại thật.
-- Đường nối chòm sao, nguyệt thực, chân trời theo địa hình thật, chạm vào sao để xem thông tin, xoay điện thoại để nhìn theo.
+- Đường nối chòm sao, nguyệt thực, chạm vào sao để xem thông tin, xoay điện thoại để nhìn theo.
+- Vài gai nhọn ở chân trời (vd. Sydney) có sẵn trong dữ liệu địa hình nguồn.

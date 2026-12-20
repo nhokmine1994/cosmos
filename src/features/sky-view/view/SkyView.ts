@@ -14,6 +14,8 @@ import {
   Vector2,
   Vector3,
   type Texture,
+  type WebGLRenderer,
+  type WebGLRenderTarget,
 } from 'three'
 import { colorFromTeff } from '@/features/nearby-stars/model'
 import { equatorialToScene, raDecToScene } from '@/features/solar-system/ephemeris/frames'
@@ -22,14 +24,13 @@ import { BODIES } from '@/features/solar-system/model/solarSystem'
 import { localDirection, separationDeg } from '../astro/horizon'
 import { computeSky, sceneAxes, SKY_PLANETS, toLocal, type SkyState } from '../astro/sky'
 import { FAINTEST_PLANET, writeSkyLabels } from './skyLabelLayout'
-import { displayRadius, groundLook, limitingMagnitude, moonLight } from './skyLight'
-import { DOME_FRAG, FULLSCREEN_VERT, GROUND_FRAG, POINT_FRAG, POINT_VERT } from './skyShaders'
+import { displayRadius, limitingMagnitude, moonLight } from './skyLight'
+import { DOME_FRAG, FULLSCREEN_VERT, POINT_FRAG, POINT_VERT } from './skyShaders'
 
 const RAD = Math.PI / 180
 /** Bán kính tối thiểu (px) của đĩa Mặt Trời / Mặt Trăng: phóng to / đúng cỡ thật. */
 const ENLARGED_DISC_PX = 17
 const TRUE_DISC_PX = 2.2
-const HILL_HEIGHT = 0.016
 const MOON_TEXTURE_WIDTH = 2048
 /** Cực Bắc Mặt Trăng ≈ cực hoàng đạo (lệch 1,5°), xích đạo J2000. */
 const ECLIPTIC_POLE = [0, -Math.sin(23.4392911 * RAD), Math.cos(23.4392911 * RAD)]
@@ -43,6 +44,8 @@ export interface SkyRenderInput {
   /** Tên hướng ở chân trời (giao diện đang hiện). */
   directions: boolean
   enlarged: boolean
+  /** Mức hiện của cả bầu trời, 0–1. */
+  fade: number
 }
 
 const _m4 = new Matrix4()
@@ -89,16 +92,15 @@ export function teffFromBv(bv: number): number {
 
 /**
  * Bầu trời nhìn từ mặt đất (không React): một lượt vẽ trước bloom. Thứ tự: Ngân Hà + khí quyển +
- * Mặt Trời + Mặt Trăng (một pass toàn màn hình), sao, hành tinh, mặt đất.
+ * Mặt Trời + Mặt Trăng (một pass toàn màn hình), sao, hành tinh. Mặt đất do cảnh Trái Đất vẽ đè lên.
  */
 export class SkyView {
   readonly scene = new Scene()
-  /** Hệ tại chỗ → trục cảnh; camera đọc qua `SkySite.frame`. */
+  /** Hệ tại chỗ → trục cảnh; camera đọc qua `skyViewpoint`. */
   readonly frame = new Quaternion()
   state: SkyState | null = null
   private readonly triangle = fullscreenTriangle()
   private readonly placeholder = blackPlaceholderTexture()
-  /** Uniform dùng chung cho trời và đất. */
   private readonly shared = {
     uToLocal: { value: new Matrix3() },
     uTan: { value: new Vector2(1, 1) },
@@ -108,6 +110,7 @@ export class SkyView {
     uSunShown: { value: 1 },
     uMoonLight: { value: 0 },
   }
+  private readonly fade = { value: 1 }
   private readonly moon = {
     uSunRadius: { value: 0.005 },
     uMoon: { value: new Vector3(0, -1, 0) },
@@ -120,10 +123,6 @@ export class SkyView {
     uToScene: { value: new Matrix3() },
     uMilkyMap: { value: this.placeholder as Texture },
   }
-  private readonly soil = {
-    uTint: { value: new Vector3(0.3, 0.33, 0.22) },
-    uHills: { value: HILL_HEIGHT },
-  }
   private readonly point = {
     uPixelRatio: { value: 1 },
     uLimit: { value: 6.5 },
@@ -135,14 +134,7 @@ export class SkyView {
   private readonly domeMaterial = new ShaderMaterial({
     vertexShader: FULLSCREEN_VERT,
     fragmentShader: DOME_FRAG,
-    uniforms: { ...this.shared, ...this.moon },
-    depthTest: false,
-    depthWrite: false,
-  })
-  private readonly groundMaterial = new ShaderMaterial({
-    vertexShader: FULLSCREEN_VERT,
-    fragmentShader: GROUND_FRAG,
-    uniforms: { ...this.shared, ...this.soil },
+    uniforms: { ...this.shared, ...this.moon, uFade: this.fade },
     transparent: true,
     depthTest: false,
     depthWrite: false,
@@ -150,7 +142,7 @@ export class SkyView {
   private readonly pointMaterial = new ShaderMaterial({
     vertexShader: POINT_VERT,
     fragmentShader: POINT_FRAG,
-    uniforms: this.point,
+    uniforms: { ...this.point, uFade: this.fade },
     blending: AdditiveBlending,
     transparent: true,
     depthTest: false,
@@ -163,12 +155,7 @@ export class SkyView {
   )
 
   constructor() {
-    const layers = [
-      new Mesh(this.triangle, this.domeMaterial),
-      this.stars,
-      this.planets,
-      new Mesh(this.triangle, this.groundMaterial),
-    ]
+    const layers = [new Mesh(this.triangle, this.domeMaterial), this.stars, this.planets]
     layers.forEach((object, order) => {
       object.frustumCulled = false
       object.renderOrder = order
@@ -181,6 +168,17 @@ export class SkyView {
       const c = [hex >> 16, hex >> 8, hex].map((v) => 0.45 + ((v & 255) / 255) * 0.55)
       colors.setXYZ(i, c[0], c[1], c[2])
     })
+  }
+
+  /** Vẽ thử vào `target` 1×1 và ra canvas (hai bản shader khác nhau) để GPU biên dịch trước. */
+  prewarm(gl: WebGLRenderer, target: WebGLRenderTarget) {
+    const camera = new PerspectiveCamera()
+    const previous = gl.getRenderTarget()
+    for (const t of [target, null]) {
+      gl.setRenderTarget(t)
+      gl.render(this.scene, camera)
+    }
+    gl.setRenderTarget(previous)
   }
 
   setStars(rows: readonly StarRow[]) {
@@ -200,12 +198,6 @@ export class SkyView {
 
   setMoonTexture(t: Texture) {
     this.moon.uMoonMap.value = t
-  }
-
-  setGround(rgb: readonly [number, number, number] | null) {
-    const { tint, ocean } = groundLook(rgb)
-    this.soil.uTint.value.set(...tint)
-    this.soil.uHills.value = ocean ? 0 : HILL_HEIGHT
   }
 
   /** Mỗi frame, trước camera: bầu trời lúc `ms` tại chỗ đứng. */
@@ -280,6 +272,7 @@ export class SkyView {
     p.uMoonDir.value.set(...moon).applyQuaternion(this.frame)
     p.uMoonRadius.value = moonRadius
     this.stars.visible = input.stars
+    this.fade.value = input.fade
 
     gl.render(this.scene, camera)
     writeSkyLabels({
@@ -300,7 +293,6 @@ export class SkyView {
     this.stars.geometry.dispose()
     this.planets.geometry.dispose()
     this.domeMaterial.dispose()
-    this.groundMaterial.dispose()
     this.pointMaterial.dispose()
   }
 }

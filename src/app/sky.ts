@@ -1,66 +1,36 @@
 import { getCameraRig } from '@/engine/camera'
 import { simClock } from '@/engine/time'
 import { requestLocationFor } from '@/features/my-location/locate'
-import { nextDarkOrBright, skyFrame } from '@/features/sky-view'
+import { groundDistanceKm } from '@/features/my-location/privacyView'
+import { nextDarkOrBright } from '@/features/sky-view'
 import { t } from '@/i18n'
 import { useAppStore } from '@/stores/useAppStore'
 import { useLocationStore } from '@/stores/useLocationStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import { useSimStore } from '@/stores/useSimStore'
-import { DEFAULT_SKY_PLACE, useSkyStore, type SkyPlace } from '@/stores/useSkyStore'
-import { useSurfaceStore } from '@/stores/useSurfaceStore'
+import { useSkyStore, type SkyPlace } from '@/stores/useSkyStore'
 import { useUiStore } from '@/stores/useUiStore'
-
-/** Ngẩng vừa phải: vẫn thấy chân trời để biết mình đang đứng trên mặt đất. */
-const START_ALT = 20
 
 /** Thời gian trôi nhanh hơn mức này (giây mô phỏng / giây) thì ngày đêm nhấp nháy. */
 export const MAX_SKY_RATE = 3_600
 
-function enter(place: SkyPlace, az: number) {
-  const rig = getCameraRig()
-  const ui = useUiStore.getState()
-  if (!rig || ui.phase !== 'explore') return
-  ui.closePanel()
-  ui.setFactsOpen(false)
-  useSelectionStore.getState().closeContextMenu()
-  useSkyStore.getState().enter(place)
-  rig.enterSky({ frame: skyFrame, look: { az, alt: START_ALT } })
-}
+/** Chỗ đứng cách vị trí người dùng dưới mức này (km) thì gọi là vị trí của họ, không hiện toạ độ. */
+const MY_PLACE_KM = 3
 
-/** Phía bầu trời có Mặt Trăng, hành tinh đi qua: hướng Nam ở Bắc bán cầu, hướng Bắc ở Nam bán cầu. */
-const planetSide = (lat: number) => (lat >= 0 ? 180 : 0)
-
-function groundPoint(): { lat: number; lon: number; heading: number } | null {
-  const s = useSurfaceStore.getState()
-  return s.grounded ? { lat: s.lat, lon: s.lon, heading: s.heading } : null
-}
-
-/** Nút trên thanh mặt đất: đứng ngay tại điểm đang zoom tới, giữ hướng đang nhìn. */
-export function openSkyHere() {
-  const p = groundPoint()
-  if (p) enter({ lat: p.lat, lon: p.lon, kind: 'spot' }, p.heading)
-}
-
-/** Nút trên toolbar: vị trí của tôi (nếu phiên này đã cho phép) → điểm đang zoom tới → Hà Nội. */
-export function openSky() {
+export function isMyPlace(place: SkyPlace): boolean {
   const me = useLocationStore.getState().location
-  if (me) {
-    enter({ lat: me.lat, lon: me.lon, kind: 'mine' }, planetSide(me.lat))
-    return
-  }
-  if (groundPoint()) openSkyHere()
-  else enter(DEFAULT_SKY_PLACE, planetSide(DEFAULT_SKY_PLACE.lat))
+  return !!me && groundDistanceKm(place, me) < MY_PLACE_KM
 }
 
+/** Cúi về góc nhìn mặt đất trước khi ngửa lên. */
 export function closeSky() {
   getCameraRig()?.exitSky()
 }
 
-/** Trong chế độ ngắm trời: chuyển chỗ đứng về vị trí người dùng (hỏi quyền nếu chưa có). */
+/** Đang nhìn trời: chuyển chỗ đứng về vị trí người dùng (hỏi quyền nếu chưa có). */
 export function standAtMyLocation() {
   const go = ({ lat, lon }: { lat: number; lon: number }) => {
-    if (useSkyStore.getState().active) useSkyStore.getState().setPlace({ lat, lon, kind: 'mine' })
+    getCameraRig()?.moveSky(lat, lon)
   }
   const me = useLocationStore.getState().location
   if (me) {
@@ -70,8 +40,8 @@ export function standAtMyLocation() {
   requestLocationFor({
     title: t('Đứng tại vị trí của bạn?', 'Stand at your location?'),
     message: t(
-      'Trình duyệt sẽ hỏi quyền dùng vị trí. COSMOS chỉ dùng để tính bầu trời ở chỗ bạn: toạ độ nằm trong tab này, không được lưu và không gửi đi; tải lại trang là quên.',
-      'Your browser will ask for permission. COSMOS only uses your location to work out your sky: the coordinates stay in this tab, are never saved or sent, and are forgotten on reload.',
+      'Trình duyệt sẽ hỏi quyền dùng vị trí. COSMOS chỉ dùng để tính bầu trời ở chỗ bạn: toạ độ nằm trong tab này, không được lưu và không gửi đi; tải lại trang là quên. Lưu ý: ảnh bản đồ quanh đó tải từ máy chủ của EOX và AWS, nên họ biết khu vực bạn đang xem.',
+      'Your browser will ask for permission. COSMOS only uses your location to work out your sky: the coordinates stay in this tab, are never saved or sent, and are forgotten on reload. Note: map tiles around it are loaded from EOX and AWS servers, so they can tell which area you are viewing.',
     ),
     onFix: go,
   })
@@ -101,15 +71,16 @@ export function jumpToNight(night: boolean) {
 }
 
 /**
- * Đang tua nhanh mà vào chế độ ngắm trời thì về tốc độ thật; thoát thì trả lại, trừ khi người dùng
- * đã tự đổi tốc độ. Trả về hàm huỷ theo dõi.
+ * Ngửa lên trời: đóng menu của thiên thể; đang tua nhanh thì về tốc độ thật, nhìn xuống lại thì trả
+ * lại, trừ khi người dùng đã tự đổi tốc độ. Trả về hàm huỷ theo dõi.
  */
-export function watchSkyRate(): () => void {
+export function watchSky(): () => void {
   let saved: number | null = null
   return useSkyStore.subscribe((s, prev) => {
     if (s.active === prev.active) return
     const { settings, updateSettings } = useAppStore.getState()
     if (s.active) {
+      useSelectionStore.getState().closeContextMenu()
       if (Math.abs(settings.timeScale) <= MAX_SKY_RATE) return
       saved = settings.timeScale
       updateSettings({ timeScale: 1 })

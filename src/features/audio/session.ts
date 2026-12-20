@@ -1,6 +1,6 @@
 import { onFlightFrame } from '@/engine/camera'
 import { useMusicStore } from '@/stores/useMusicStore'
-import { unlockAudio } from './context'
+import { setVideoAudio, unlockAudio } from './context'
 import { FlightSound } from './effects'
 import { MusicPlayer } from './music'
 
@@ -19,6 +19,16 @@ export function toggleMusic() {
   setEnabled(!enabled)
   if (enabled) music.stop()
   else if (ctx) music.start(ctx)
+}
+
+/** Nhường tiếng cho video: nhạc nền tạm dừng tới khi gọi hàm trả về, rồi phát tiếp chỗ cũ. */
+export function holdMusic(): () => void {
+  music.setHeld(true)
+  setVideoAudio(true)
+  return () => {
+    setVideoAudio(false)
+    music.setHeld(false)
+  }
 }
 
 /**

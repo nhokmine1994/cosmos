@@ -156,7 +156,6 @@ export const CinematicIcon = () => (
   </Icon>
 )
 
-/** Giới thiệu / nguồn dữ liệu. */
 /** Hệ hành tinh xa: sao ở giữa, hai quỹ đạo có hành tinh. */
 export const ExoplanetsIcon = () => (
   <Icon>
@@ -168,6 +167,15 @@ export const ExoplanetsIcon = () => (
   </Icon>
 )
 
+/** Video hướng dẫn: màn hình có nút phát. */
+export const GuideVideoIcon = () => (
+  <Icon>
+    <rect x="3" y="4.5" width="18" height="13" rx="2" />
+    <path d="M10.2 8.3v5.4l4.4-2.7zM8.5 20.5h7" />
+  </Icon>
+)
+
+/** Giới thiệu / nguồn dữ liệu. */
 export const InfoIcon = () => (
   <Icon>
     <circle cx="12" cy="12" r="9" />

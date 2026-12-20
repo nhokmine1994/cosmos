@@ -86,6 +86,11 @@ Nguồn duy nhất app gọi ra ngoài lúc chạy. Chỉ tải khi camera cách
   - Kepler-186, Kepler-90: bán trục lớn tính lại từ chu kỳ và khối lượng sao, vì số trong bảng gộp trái định luật Kepler tới 30 %.
 - **Không phải dữ liệu**: màu, mây, bề mặt, hướng mặt phẳng quỹ đạo và hướng cận điểm là minh hoạ. Riêng tông xanh của HD 189733 b theo phép đo của kính Hubble.
 
+## Âm thanh
+
+- **Nhạc nền** (`public/audio/ambient.ogg`, `ambient.mp3`): "Vast Analog Pads", Hau tạo bằng Suno ngày 20/12/2026 và đưa vào dự án. Đã hạ 3 dB, bỏ ảnh bìa và metadata, nén lại (Opus 48 kbps; MP3 64 kbps cho Safari cũ). Quyền sử dụng theo điều khoản gói Suno của Hau.
+- **Tiếng chọn thiên thể, tiếng bay tới**: tổng hợp trong trình duyệt (`src/features/audio/synth.ts`), không dùng mẫu âm thanh nào.
+
 ## Kiến thức nhanh
 
 - **Nguồn số liệu**: NASA, ESA, ESO, NOAA và Copernicus; tên và địa chỉ từng trang nằm trong `sources` của `src/data/facts.json`, hiện dưới mỗi câu trả lời trong app. Đối chiếu ngày 20/12/2026.

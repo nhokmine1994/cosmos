@@ -535,12 +535,7 @@ export class CameraController {
       return
     }
 
-    const inTransit =
-      this.flight !== null ||
-      this.sysFlight !== null ||
-      this.pendingSystem !== null ||
-      this.pendingGalaxy !== null
-    if (inTransit || cin.paused) return
+    if (this.inTransit || cin.paused) return
 
     const drift = stop.driftSpeed * (reducedMotion ? 0.35 : 1) * dt
     if (this.scaleMode === 'system') this.sysOrbit.driftAzimuth(drift)
@@ -550,6 +545,21 @@ export class CameraController {
     if (this.cinematicDwell >= stop.dwellSeconds) {
       cin.nextStop()
     }
+  }
+
+  /** Đang giữa một chuyến bay, kể cả lúc đổi thang giữa các chặng. */
+  private get inTransit(): boolean {
+    return (
+      this.flight !== null ||
+      this.sysFlight !== null ||
+      this.pendingSystem !== null ||
+      this.pendingGalaxy !== null
+    )
+  }
+
+  /** Camera đang tự bay (thêm cả đoạn hạ xuống mặt đất). */
+  get flying(): boolean {
+    return this.inTransit || (this.grounded && this.surface.flying)
   }
 
   /** Kết thúc chuyến bay thiên hà: model nhận lại camera, intro chuyển sang explore. */

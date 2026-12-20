@@ -3,6 +3,7 @@ import { useEffect, useMemo } from 'react'
 import { Vector3, type Vector3Tuple } from 'three'
 import type { GalaxyBounds } from './cameraConfig'
 import { CameraController } from './CameraController'
+import { emitFlightFrame } from './flightBus'
 import { registerCameraRig } from './rigApi'
 
 interface CameraRigProps {
@@ -36,7 +37,10 @@ export function CameraRig({ bounds, maxDistance, systemOrigin }: CameraRigProps)
     return () => registerCameraRig(null)
   }, [controller])
 
-  useFrame((state, delta) => controller.update(state, delta))
+  useFrame((state, delta) => {
+    controller.update(state, delta)
+    emitFlightFrame(controller.flying)
+  })
 
   return null
 }

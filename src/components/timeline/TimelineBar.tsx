@@ -28,6 +28,7 @@ interface TimelineBarProps {
   canSlower: boolean
   canFaster: boolean
   sizeExaggerated: boolean
+  sizeLabel: string
   onTogglePlay: () => void
   onSlower: () => void
   onFaster: () => void
@@ -174,7 +175,7 @@ export function TimelineBar(p: TimelineBarProps) {
               onChange={(e) => p.onSizeExaggeratedChange(e.target.checked)}
               className="h-4 w-4 accent-sky-400"
             />
-            {t('Phóng to hành tinh', 'Enlarge planets')}
+            {p.sizeLabel}
           </label>
         </>
       )}

@@ -76,6 +76,13 @@ Nguồn duy nhất app gọi ra ngoài lúc chạy. Chỉ tải khi camera cách
 - **Thay đổi đã thực hiện**: chỉ giữ 6 cột, làm tròn (l, b: 4 chữ số; thị sai: 3; cấp sao/màu: 2). Khoảng cách = 1/thị sai; nhiệt độ ước tính từ BP−RP theo bảng sao dãy chính của Pecaut & Mamajek (2013, bản cập nhật trên trang của E. Mamajek) — là giá trị suy ra (Derived).
 - Sao quá sáng (Sirius, Alpha Centauri A, Procyon, Vega…) không có thị sai Gaia đáng tin → dùng bản ghi có sẵn trong danh mục gốc.
 
+## Ngắm trời từ mặt đất — ESA Hipparcos và Gaia DR3
+
+- **Sao**: danh mục Hipparcos (ESA 1997, _The Hipparcos and Tycho Catalogues_, ESA SP-1200), bảng `public.hipparcos` trên Gaia Archive. 8.870 sao cấp ≤ 6,5 ở `public/data/bright-stars.json`, 22 sao có tên ở `src/data/bright-star-names.json`. Đã cộng chuyển động riêng tới 2025 và làm tròn. Tạo lại: `node scripts/fetch-bright-stars.mjs`. Chưa tìm được giấy phép ghi riêng cho bảng này; ghi nguồn ESA.
+- **Dải Ngân Hà**: ánh sáng cộng dồn của sao cấp 9–19 trong Gaia DR3 theo ô trời 0,9° (sao mờ hơn cấp 13 lấy mẫu ngẫu nhiên 30 triệu dòng rồi nhân lên), làm mượt ~1°, ở `public/data/milky-way.png`. Giấy phép và lời ghi nguồn như mục Gaia DR3 ở trên (CC BY-SA 3.0 IGO; file này là bản dẫn xuất, cùng giấy phép). Màu là minh hoạ. Tạo lại: `node scripts/fetch-milky-way.mjs`.
+- **Vị trí Mặt Trăng, pha, tuế sai, giờ sao, khúc xạ**: Jean Meeus, _Astronomical Algorithms_ (các số hạng chính của chương 47). Hành tinh: phần tử quỹ đạo gần đúng của JPL như cảnh Hệ Mặt Trời.
+- **Không phải dữ liệu**: màu trời, quầng sáng, đồi ở chân trời. Màu đất lấy từ ảnh Trái Đất có sẵn trong app.
+
 ## Hệ hành tinh xa — NASA Exoplanet Archive
 
 - **Nguồn**: [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/), bảng _Planetary Systems Composite Parameters_, [DOI 10.26133/NEA13](https://doi.org/10.26133/NEA13), tải ngày 19/12/2026.

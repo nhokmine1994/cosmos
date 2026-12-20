@@ -19,6 +19,8 @@ const DAY = 86_400
 export const RATE_STEPS = [1, 60, 3_600, DAY, 7 * DAY, 30.436875 * DAY, 365.25 * DAY] as const
 export const RATE_PRESETS = {
   realtime: 1,
+  minutePerSecond: 60,
+  hourPerSecond: 3_600,
   dayPerSecond: DAY,
   monthPerSecond: 30.436875 * DAY,
   yearPerSecond: 365.25 * DAY,

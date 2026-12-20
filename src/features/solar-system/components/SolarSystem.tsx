@@ -13,6 +13,7 @@ import { displayedCreations } from '@/stores/useCreationStore'
 import { useLocationStore } from '@/stores/useLocationStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
 import { useSimStore } from '@/stores/useSimStore'
+import { isSkyActive } from '@/stores/useSkyStore'
 import { useSurfaceStore } from '@/stores/useSurfaceStore'
 import { useUiStore } from '@/stores/useUiStore'
 import { SOLAR_MODEL } from '../model/solarSystem'
@@ -85,7 +86,7 @@ export function SolarSystem() {
 
   useEffect(() => {
     const offScene = registerScenePass({
-      active: () => view.isVisible(),
+      active: () => view.isVisible() && !isSkyActive(),
       render: (state) => {
         const sel = useSelectionStore.getState()
         const ui = useUiStore.getState()
@@ -111,10 +112,12 @@ export function SolarSystem() {
     })
     const offOverlay = registerOverlayPass((state) => {
       if (!view.isVisible()) return
-      if (useUiStore.getState().uiHidden) view.markers.hide()
+      if (useUiStore.getState().uiHidden || isSkyActive()) view.markers.hide()
       else view.renderMarkers(state)
     })
-    const offPick = registerPickSource(() => (view.isVisible() ? view.markers.candidates : []))
+    const offPick = registerPickSource(() =>
+      view.isVisible() && !isSkyActive() ? view.markers.candidates : [],
+    )
     return () => {
       offScene()
       offOverlay()

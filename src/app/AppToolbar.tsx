@@ -16,6 +16,7 @@ import {
   SearchIcon,
   SandboxIcon,
   SettingsIcon,
+  SkyIcon,
 } from '@/components/toolbar/icons'
 import { ToolbarButton } from '@/components/toolbar/ToolbarButton'
 import { getCameraRig, OVERVIEW_POSE } from '@/engine/camera'
@@ -26,6 +27,7 @@ import { useCinematicStore } from '@/stores/useCinematicStore'
 import { useUiStore } from '@/stores/useUiStore'
 import { t } from '@/i18n'
 import { useKeyLabel } from '@/hooks/useKeyLabel'
+import { openSky } from './sky'
 
 /** Thời gian bay về toàn cảnh (giây). */
 const OVERVIEW_FLIGHT_SECONDS = 2.2
@@ -68,6 +70,11 @@ export function AppToolbar() {
         icon={<LocateIcon />}
         label={t('Vị trí của tôi (trên Trái Đất)', 'My location (on Earth)')}
         onClick={requestMyLocation}
+      />
+      <ToolbarButton
+        icon={<SkyIcon />}
+        label={t('Ngắm trời từ mặt đất', 'Look at the sky from the ground')}
+        onClick={openSky}
       />
       <ToolbarButton
         icon={<ExoplanetsIcon />}

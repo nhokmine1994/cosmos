@@ -3,6 +3,7 @@ import { useEffect, useMemo } from 'react'
 import { registerPickSource } from '@/engine/picking'
 import { useAppStore } from '@/stores/useAppStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
+import { isSkyActive } from '@/stores/useSkyStore'
 import { useUiStore } from '@/stores/useUiStore'
 import type { CatalogObject } from '@/types/celestial'
 import { MarkerField } from '../MarkerField'
@@ -25,7 +26,7 @@ export function CatalogMarkers({ objects }: CatalogMarkersProps) {
     const app = useAppStore.getState()
     const sel = useSelectionStore.getState()
     field.update(state, delta, {
-      active: ui.phase === 'explore' && !ui.uiHidden,
+      active: ui.phase === 'explore' && !ui.uiHidden && !isSkyActive(),
       hiddenId: app.viewMode === 'solar-system' ? app.systemHost : null,
       layers: app.settings.layers,
       selectedId: sel.selectedId,

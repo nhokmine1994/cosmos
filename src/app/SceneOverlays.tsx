@@ -5,6 +5,7 @@ import { ExoStarMarkers } from '@/features/exoplanets'
 import { CATALOG, CatalogMarkers } from '@/features/objects'
 import { NearbyStarMarkers } from '@/features/nearby-stars'
 import { useAppStore } from '@/stores/useAppStore'
+import { useSkyStore } from '@/stores/useSkyStore'
 import { useUiStore } from '@/stores/useUiStore'
 import { PointerSelection } from './PointerSelection'
 
@@ -14,7 +15,8 @@ import { PointerSelection } from './PointerSelection'
  */
 export function SceneOverlays() {
   const grid = useAppStore((s) => s.settings.layers.grid)
-  const active = useUiStore((s) => s.phase === 'explore' && !s.uiHidden)
+  const sky = useSkyStore((s) => s.active)
+  const active = useUiStore((s) => s.phase === 'explore' && !s.uiHidden) && !sky
   return (
     <>
       <PointerSelection />

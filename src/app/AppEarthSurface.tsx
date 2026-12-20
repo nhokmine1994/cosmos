@@ -7,14 +7,11 @@ import { useLayout } from '@/hooks/useLayout'
 import { formatNumber, t } from '@/i18n'
 import { useLocationStore } from '@/stores/useLocationStore'
 import { useSurfaceStore } from '@/stores/useSurfaceStore'
+import { coordinatesText } from './coordinatesText'
+import { openSkyHere } from './sky'
 
 /** Góc nghiêng của nút "Nghiêng 3D" (độ; camera tự giảm khi còn ở cao). */
 const TILT_3D = 65
-
-function coordinate(value: number, positive: string, negative: string): string {
-  const digits = { minimumFractionDigits: 3, maximumFractionDigits: 3 }
-  return `${formatNumber(Math.abs(value), digits)}° ${value >= 0 ? positive : negative}`
-}
 
 function altitudeText(km: number): string {
   const maximumFractionDigits = km < 10 ? 2 : km < 100 ? 1 : 0
@@ -23,15 +20,15 @@ function altitudeText(km: number): string {
 
 function Hud() {
   const s = useSurfaceStore()
-  const lon = ((((s.lon + 180) % 360) + 360) % 360) - 180
   const tilted = s.tilt > 8
   return (
     <EarthSurfaceHud
       altitude={altitudeText(s.altitudeKm)}
-      coordinates={`${coordinate(s.lat, t('B', 'N'), t('N', 'S'))} · ${coordinate(lon, t('Đ', 'E'), t('T', 'W'))}`}
+      coordinates={coordinatesText(s.lat, s.lon)}
       heading={s.heading}
       tilted={tilted}
       onToggleTilt={() => getCameraRig()?.setSurfaceTilt(tilted ? 0 : TILT_3D)}
+      onSky={openSkyHere}
       onNorth={() => getCameraRig()?.resetSurfaceNorth()}
       status={
         s.offline

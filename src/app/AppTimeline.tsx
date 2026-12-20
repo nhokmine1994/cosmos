@@ -4,6 +4,7 @@ import { useLayout } from '@/hooks/useLayout'
 import { RATE_PRESETS, SIM_RANGE, simClock, stepRate } from '@/engine/time'
 import { useAppStore } from '@/stores/useAppStore'
 import { useSimStore } from '@/stores/useSimStore'
+import { useSkyStore } from '@/stores/useSkyStore'
 import { rateLabel } from './rateLabel'
 import { locale, t } from '@/i18n'
 
@@ -50,6 +51,7 @@ function useSimTime() {
 /** Ghép thanh thời gian với đồng hồ mô phỏng và cài đặt. */
 export function AppTimeline() {
   const compact = useLayout() !== 'desktop'
+  const sky = useSkyStore((s) => s.active)
   const ms = useSimTime()
   const playing = useSimStore((s) => s.playing)
   const togglePlaying = useSimStore((s) => s.togglePlaying)
@@ -80,10 +82,23 @@ export function AppTimeline() {
       rateLabel={playing ? rateLabel(rate) : `${t('Tạm dừng', 'Paused')} · ${rateLabel(rate)}`}
       presets={[
         preset('realtime', t('Mặc định', 'Default'), RATE_PRESETS.realtime),
-        preset('day', t('1 ngày/s', '1 day/s'), RATE_PRESETS.dayPerSecond),
-        preset('month', t('1 tháng/s', '1 month/s'), RATE_PRESETS.monthPerSecond),
-        preset('year', t('1 năm/s', '1 year/s'), RATE_PRESETS.yearPerSecond),
+        // Ngắm trời: nhanh hơn 1 giờ/s thì ngày đêm chỉ còn là nhấp nháy.
+        ...(sky
+          ? [
+              preset('minute', t('1 phút/s', '1 min/s'), RATE_PRESETS.minutePerSecond),
+              preset('hour', t('1 giờ/s', '1 hour/s'), RATE_PRESETS.hourPerSecond),
+            ]
+          : [
+              preset('day', t('1 ngày/s', '1 day/s'), RATE_PRESETS.dayPerSecond),
+              preset('month', t('1 tháng/s', '1 month/s'), RATE_PRESETS.monthPerSecond),
+              preset('year', t('1 năm/s', '1 year/s'), RATE_PRESETS.yearPerSecond),
+            ]),
       ]}
+      sizeLabel={
+        sky
+          ? t('Phóng to Mặt Trời, Mặt Trăng', 'Enlarge Sun and Moon')
+          : t('Phóng to hành tinh', 'Enlarge planets')
+      }
       canSlower={stepRate(rate, -1) !== null}
       canFaster={stepRate(rate, 1) !== null}
       sizeExaggerated={sizeScale === 'exaggerated'}

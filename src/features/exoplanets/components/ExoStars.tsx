@@ -5,6 +5,7 @@ import { StarGlowField } from '@/features/creation/view/StarGlowField'
 import { MarkerField, type MarkerObject } from '@/features/objects'
 import { useAppStore } from '@/stores/useAppStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
+import { isSkyActive } from '@/stores/useSkyStore'
 import { useUiStore } from '@/stores/useUiStore'
 import { exoStarLabels } from '../labels'
 import { STANDALONE_EXO_STARS } from '../model'
@@ -65,7 +66,8 @@ export function ExoStarMarkers() {
     const app = useAppStore.getState()
     const sel = useSelectionStore.getState()
     field.update(state, delta, {
-      active: ui.phase === 'explore' && !ui.uiHidden && app.viewMode !== 'solar-system',
+      active:
+        ui.phase === 'explore' && !ui.uiHidden && !isSkyActive() && app.viewMode !== 'solar-system',
       hiddenId: null,
       layers: app.settings.layers,
       selectedId: sel.selectedId,

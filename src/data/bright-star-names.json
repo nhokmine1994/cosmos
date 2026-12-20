@@ -1,0 +1,181 @@
+{
+  "source": "ESA Hipparcos (1997), epoch 2025",
+  "stars": [
+    {
+      "id": "hip-32349",
+      "vi": "Thiên Lang (Sirius)",
+      "en": "Sirius",
+      "ra": 101.283,
+      "dec": -16.725,
+      "mag": -1.44
+    },
+    {
+      "id": "hip-30438",
+      "vi": "Canopus",
+      "en": "Canopus",
+      "ra": 95.988,
+      "dec": -52.695,
+      "mag": -0.62
+    },
+    {
+      "id": "hip-69673",
+      "vi": "Arcturus",
+      "en": "Arcturus",
+      "ra": 213.907,
+      "dec": 19.169,
+      "mag": -0.05
+    },
+    {
+      "id": "hip-71683",
+      "vi": "Alpha Centauri",
+      "en": "Alpha Centauri",
+      "ra": 219.85,
+      "dec": -60.831,
+      "mag": -0.01
+    },
+    {
+      "id": "hip-91262",
+      "vi": "Chức Nữ (Vega)",
+      "en": "Vega",
+      "ra": 279.237,
+      "dec": 38.786,
+      "mag": 0.03
+    },
+    {
+      "id": "hip-24608",
+      "vi": "Capella",
+      "en": "Capella",
+      "ra": 79.173,
+      "dec": 45.995,
+      "mag": 0.08
+    },
+    {
+      "id": "hip-24436",
+      "vi": "Rigel",
+      "en": "Rigel",
+      "ra": 78.634,
+      "dec": -8.202,
+      "mag": 0.18
+    },
+    {
+      "id": "hip-37279",
+      "vi": "Procyon",
+      "en": "Procyon",
+      "ra": 114.82,
+      "dec": 5.218,
+      "mag": 0.4
+    },
+    {
+      "id": "hip-7588",
+      "vi": "Achernar",
+      "en": "Achernar",
+      "ra": 24.43,
+      "dec": -57.237,
+      "mag": 0.45
+    },
+    {
+      "id": "hip-27989",
+      "vi": "Betelgeuse",
+      "en": "Betelgeuse",
+      "ra": 88.793,
+      "dec": 7.407,
+      "mag": 0.45
+    },
+    {
+      "id": "hip-68702",
+      "vi": "Hadar",
+      "en": "Hadar",
+      "ra": 210.955,
+      "dec": -60.373,
+      "mag": 0.61
+    },
+    {
+      "id": "hip-97649",
+      "vi": "Ngưu Lang (Altair)",
+      "en": "Altair",
+      "ra": 297.7,
+      "dec": 8.871,
+      "mag": 0.76
+    },
+    {
+      "id": "hip-60718",
+      "vi": "Acrux",
+      "en": "Acrux",
+      "ra": 186.649,
+      "dec": -63.099,
+      "mag": 0.77
+    },
+    {
+      "id": "hip-21421",
+      "vi": "Aldebaran",
+      "en": "Aldebaran",
+      "ra": 68.981,
+      "dec": 16.508,
+      "mag": 0.87
+    },
+    {
+      "id": "hip-80763",
+      "vi": "Antares",
+      "en": "Antares",
+      "ra": 247.352,
+      "dec": -26.432,
+      "mag": 1.06
+    },
+    {
+      "id": "hip-65474",
+      "vi": "Spica",
+      "en": "Spica",
+      "ra": 201.298,
+      "dec": -11.162,
+      "mag": 0.98
+    },
+    {
+      "id": "hip-37826",
+      "vi": "Pollux",
+      "en": "Pollux",
+      "ra": 116.324,
+      "dec": 28.026,
+      "mag": 1.16
+    },
+    {
+      "id": "hip-113368",
+      "vi": "Fomalhaut",
+      "en": "Fomalhaut",
+      "ra": 344.415,
+      "dec": -29.623,
+      "mag": 1.17
+    },
+    {
+      "id": "hip-102098",
+      "vi": "Deneb",
+      "en": "Deneb",
+      "ra": 310.358,
+      "dec": 45.28,
+      "mag": 1.25
+    },
+    {
+      "id": "hip-49669",
+      "vi": "Regulus",
+      "en": "Regulus",
+      "ra": 152.091,
+      "dec": 11.967,
+      "mag": 1.36
+    },
+    {
+      "id": "hip-36850",
+      "vi": "Castor",
+      "en": "Castor",
+      "ra": 113.648,
+      "dec": 31.887,
+      "mag": 1.58
+    },
+    {
+      "id": "hip-11767",
+      "vi": "Sao Bắc Cực (Polaris)",
+      "en": "Polaris",
+      "ra": 37.978,
+      "dec": 89.264,
+      "mag": 1.97
+    }
+  ]
+}

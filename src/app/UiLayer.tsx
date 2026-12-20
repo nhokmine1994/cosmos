@@ -42,6 +42,7 @@ import { AppPhoto } from './AppPhoto'
 import { AppRestorePrompt } from './AppRestorePrompt'
 import { AppSearch } from './AppSearch'
 import { AppSettingsPanel } from './AppSettingsPanel'
+import { AppSky } from './AppSky'
 import { AppTimeline } from './AppTimeline'
 import { useAppStore } from '@/stores/useAppStore'
 import { useOnboardingStore } from '@/stores/useOnboardingStore'
@@ -50,6 +51,8 @@ import { AppOnboarding } from './AppOnboarding'
 import { replayOnboarding, startOnboardingIfNew } from './onboarding'
 import { AppToolbar } from './AppToolbar'
 import { AppExoplanetsPanel } from './AppExoplanetsPanel'
+import { watchSkyRate } from './sky'
+import { useSkyStore } from '@/stores/useSkyStore'
 import { exoStarLabels, STANDALONE_EXO_STARS } from '@/features/exoplanets'
 
 /** Đã nhắc cử chỉ cảm ứng (localStorage). */
@@ -71,6 +74,7 @@ export function UiLayer() {
   const inSystem = useAppStore((s) => s.viewMode === 'solar-system')
   const cinematic = useCinematicStore((s) => s.active)
   const onboarding = useOnboardingStore((s) => s.active)
+  const sky = useSkyStore((s) => s.active)
   const exploring = phase === 'explore' && !uiHidden
   const splash = usePresence(phase === 'splash', SPLASH_EXIT_MS)
   const { enterFullscreen, continueWindowed } = useDisplayActions()
@@ -131,6 +135,8 @@ export function UiLayer() {
   // Âm thanh (nhạc nền, tiếng bay) suốt vòng đời app; im lặng tới thao tác đầu tiên.
   useEffect(() => startAudio(), [])
 
+  useEffect(() => watchSkyRate(), [])
+
   // Fullscreen vào được muộn (sau hạn chờ): bỏ thông báo "đang chạy ở chế độ cửa sổ".
   useEffect(() => {
     if (fullscreen) dismissToastKey(FULLSCREEN_TOAST_KEY)
@@ -152,7 +158,9 @@ export function UiLayer() {
           <AppContextMenu />
         </>
       )}
-      {exploring && !cinematic && !onboarding && (
+      <AppSky showHud={exploring && sky} />
+      {exploring && sky && <AppTimeline />}
+      {exploring && !cinematic && !onboarding && !sky && (
         <>
           <AppToolbar />
           {openPanel === 'settings' && <AppSettingsPanel />}
@@ -180,7 +188,7 @@ export function UiLayer() {
         </>
       )}
       {exploring && cinematic && <CinematicOverlay />}
-      {inSystem && phase !== 'splash' && (
+      {inSystem && !sky && phase !== 'splash' && (
         <AppEarthSurface
           showHud={exploring && !cinematic && !onboarding && !sheetOpen}
           showPin={exploring && !cinematic && !onboarding}

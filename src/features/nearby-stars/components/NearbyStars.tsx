@@ -5,6 +5,7 @@ import { registerPickSource } from '@/engine/picking'
 import { MarkerField, SUN_POSITION, type MarkerObject } from '@/features/objects'
 import { useAppStore } from '@/stores/useAppStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
+import { isSkyActive } from '@/stores/useSkyStore'
 import { useUiStore } from '@/stores/useUiStore'
 import { nearbyLabels } from '../labels'
 import { loadNearbyStars, useNearbyStars } from '../loader'
@@ -71,6 +72,7 @@ export function NearbyStarMarkers() {
       active:
         ui.phase === 'explore' &&
         !ui.uiHidden &&
+        !isSkyActive() &&
         app.viewMode !== 'solar-system' &&
         cameraToSun(state.camera.position) < MARKER_DISTANCE,
       hiddenId: null,

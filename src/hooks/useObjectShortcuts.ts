@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { isAction } from '@/features/keybindings'
 import { useOnboardingStore } from '@/stores/useOnboardingStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
+import { isSkyActive } from '@/stores/useSkyStore'
 import { useUiStore } from '@/stores/useUiStore'
 
 function isTyping(e: KeyboardEvent): boolean {
@@ -16,7 +17,7 @@ export function useObjectShortcuts() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat || isTyping(e)) return
       const ui = useUiStore.getState()
-      if (ui.phase !== 'explore' || ui.uiHidden) return
+      if (ui.phase !== 'explore' || ui.uiHidden || isSkyActive()) return
       // Đang giới thiệu: chỉ giữ phím bay tới đối tượng chọn.
       const onboarding = useOnboardingStore.getState().active
       const openSearch =

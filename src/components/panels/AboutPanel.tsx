@@ -159,6 +159,10 @@ export function AboutPanel({ onClose, onReplayTour, onPlayGuide }: AboutPanelPro
             {t(
               '), cắt sẵn thành file tĩnh đi kèm app.',
               '), pre-extracted into a static file shipped with the app.',
+            )}{' '}
+            {t(
+              'Khi ngắm trời từ mặt đất: dải Ngân Hà dựng từ ánh sáng các sao Gaia DR3, sao sáng lấy từ danh mục Hipparcos (ESA).',
+              'In the sky-from-the-ground view, the Milky Way is built from the light of Gaia DR3 stars and the bright stars come from the Hipparcos catalogue (ESA).',
             )}
           </p>
         </section>

@@ -57,7 +57,7 @@ npm run format       # Prettier
 
 **Kiến thức nhanh:** nút tròn có dấu `?` ở góc màn hình, biểu tượng đổi theo nơi đang xem (thiên hà, lõi, Hệ Mặt Trời, từng hành tinh, mặt đất, hệ xa, Creation Studio). Bấm để mở danh sách câu hỏi ngắn, chọn câu nào xem câu đó; không bao giờ tự mở. Ai đã xem giới thiệu trước đó thấy một gợi ý ngắn cạnh nút, đúng một lần (cờ `cosmos-facts-hint` trong localStorage). Nội dung Việt/Anh kèm nguồn ở `src/data/facts.json`; luật chọn nơi ở `src/features/facts/place.ts`.
 
-**Âm thanh:** nhạc nền rất nhỏ, tự lặp, bắt đầu sau cú bấm đầu tiên vào trang. Nút nốt nhạc cạnh nút `?` tắt/bật (bật lại thì phát từ đầu; thiết bị nhớ lựa chọn). Chọn thiên thể và bay tới có tiếng riêng, tổng hợp bằng Web Audio. Chi tiết: [docs/sound-summary.md](docs/sound-summary.md).
+**Âm thanh:** nhạc nền rất nhỏ, tự lặp, bắt đầu sau cú bấm đầu tiên vào trang. Nút nốt nhạc cạnh nút `?` tắt/bật (bật lại thì phát từ đầu; thiết bị nhớ lựa chọn). Bay tới có tiếng riêng, tổng hợp bằng Web Audio. Chi tiết: [docs/sound-summary.md](docs/sound-summary.md).
 
 **Video hướng dẫn:** nút hình màn hình trên toolbar, hoặc bảng Giới thiệu → **Video hướng dẫn**. Mở theo ngôn ngữ giao diện, đổi được sang bản kia; chỉ tải khi bấm phát (22 MB tiếng Việt, 18 MB tiếng Anh). Chi tiết: [docs/guide-video-summary.md](docs/guide-video-summary.md).
 
@@ -84,7 +84,7 @@ src/
     solar-system/  ephemeris/ (Kepler, hệ toạ độ) · model/ (vị trí theo thời gian, thang kích thước, thông tin) ·
                textures/ (thủ tục, Web Worker) · view/ (cảnh AU, floating origin) · components/
     exoplanets/    15 hệ hành tinh có thật (chỉ đọc): dữ liệu, kiểu dáng minh hoạ, thông tin, marker
-    audio/         Nhạc nền (file nén) và tiếng chọn / bay tới (tổng hợp bằng Web Audio)
+    audio/         Nhạc nền (file nén) và tiếng bay tới (tổng hợp bằng Web Audio)
     facts/         Kiến thức nhanh: nơi đang xem → danh sách chủ đề (nội dung ở src/data/facts.json)
     persistence/   snapshot.ts (kiểu + kiểm tra file, thuần) · session (chụp/áp dụng phiên, tự lưu) · exportFile (xuất/nhập)
     creation/  model/ (giới hạn, vật lý, sinh hệ, lịch sử Undo, đọc dữ liệu — thuần) · actions · info · directory (hệ sao cho camera) ·

@@ -3,6 +3,7 @@ export { ResponsiveFov } from './ResponsiveFov'
 export type { GalaxyBounds } from './cameraConfig'
 export { getCameraRig, type CameraView } from './rigApi'
 export { OVERVIEW_POSE, type CameraPose } from './cinematicPoses'
+export { onFlightFrame } from './flightBus'
 export { registerPointerHandlers, type PointerHandlers } from './pointerBus'
 export {
   registerSystemDirectory,

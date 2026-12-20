@@ -15,7 +15,7 @@ export function RestorePrompt({ where, when, onRestore, onDismiss }: RestoreProm
     <section
       role="region"
       aria-label={t('Khôi phục phiên trước', 'Restore previous session')}
-      className="cosmos-rise fixed top-4 left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-4 rounded-2xl border border-white/10 bg-black/75 px-4 py-3 text-sm text-white/85 shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
+      className="cosmos-rise phone-p:top-[3.75rem] fixed top-4 left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-4 rounded-2xl border border-white/10 bg-black/75 px-4 py-3 text-sm text-white/85 shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
     >
       <div className="min-w-0">
         <p className="font-medium text-white">

@@ -66,7 +66,7 @@ export function SearchPanel({
   return (
     <section
       aria-label={t('Tìm kiếm thiên thể', 'Search objects')}
-      className="cosmos-rise fixed top-4 left-1/2 z-40 w-[28rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-white/10 bg-black/75 text-sm text-white/85 shadow-[0_8px_32px_rgba(0,0,0,0.6)]"
+      className="cosmos-rise phone-p:top-[3.75rem] fixed top-4 left-1/2 z-40 w-[28rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-white/10 bg-black/75 text-sm text-white/85 shadow-[0_8px_32px_rgba(0,0,0,0.6)]"
     >
       <div className="flex items-center gap-2 border-b border-white/10 px-3">
         <span className="text-white/50">

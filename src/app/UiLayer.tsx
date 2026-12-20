@@ -8,6 +8,7 @@ import { getCameraRig } from '@/engine/camera'
 import { SplashScreen } from '@/components/overlays/SplashScreen'
 import { ToastStack } from '@/components/overlays/ToastStack'
 import { ObjectLabels } from '@/components/overlays/ObjectLabels'
+import { startAudio } from '@/features/audio'
 import { startSessionPersistence } from '@/features/persistence'
 import { BODIES, createdSystemBodies, exoSystemBodies, systemLabels } from '@/features/solar-system'
 import { CATALOG, registerLabelElement } from '@/features/objects'
@@ -35,6 +36,7 @@ import { AppFacts } from './AppFacts'
 import { AppInspector } from './AppInspector'
 import { AppLayersPanel } from './AppLayersPanel'
 import { AppLibraryPanel } from './AppLibraryPanel'
+import { AppMusic } from './AppMusic'
 import { AppRestorePrompt } from './AppRestorePrompt'
 import { AppSearch } from './AppSearch'
 import { AppSettingsPanel } from './AppSettingsPanel'
@@ -119,6 +121,9 @@ export function UiLayer() {
   // Đọc phiên trước + autosave (IndexedDB) suốt vòng đời app.
   useEffect(() => startSessionPersistence(), [])
 
+  // Âm thanh (nhạc nền, tiếng bay) suốt vòng đời app; im lặng tới thao tác đầu tiên.
+  useEffect(() => startAudio(), [])
+
   // Fullscreen vào được muộn (sau hạn chờ): bỏ thông báo "đang chạy ở chế độ cửa sổ".
   useEffect(() => {
     if (fullscreen) dismissToastKey(FULLSCREEN_TOAST_KEY)
@@ -195,6 +200,18 @@ export function UiLayer() {
           onContinueWindowed={continueWindowed}
           language={language}
           onLanguageChange={setLanguage}
+        />
+      )}
+      {/* Sau màn hình chào trong DOM để nổi lên trên nó. */}
+      {!uiHidden && (
+        <AppMusic
+          placement={
+            phase !== 'explore' || cinematic
+              ? 'top-left'
+              : openPanel === 'sandbox'
+                ? 'sandbox'
+                : 'corner'
+          }
         />
       )}
     </Fragment>

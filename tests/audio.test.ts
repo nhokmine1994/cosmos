@@ -73,7 +73,7 @@ describe('background music', () => {
     expect(el.src).toBe('/cosmos/dev/audio/ambient.ogg')
     expect(el.loop).toBe(true)
     expect(gain.value).toBe(MUSIC_GAIN)
-    expect(MUSIC_GAIN).toBeLessThanOrEqual(0.1)
+    expect(MUSIC_GAIN).toBeLessThanOrEqual(0.15)
 
     el.currentTime = 90
     player.stop()

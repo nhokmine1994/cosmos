@@ -11,6 +11,9 @@ export class MusicPlayer {
   private stopTimer: ReturnType<typeof setTimeout> | undefined
   /** Đang muốn phát (kể cả khi tạm dừng vì tab ẩn). */
   private wanted = false
+  private hidden = false
+  /** Đang nhường tiếng cho video hướng dẫn. */
+  private held = false
   private readonly base: string
 
   constructor(base: string) {
@@ -42,12 +45,23 @@ export class MusicPlayer {
 
   /** Tab ẩn / điện thoại khoá: tạm dừng; quay lại thì phát tiếp chỗ cũ. */
   setHidden(hidden: boolean) {
+    this.hidden = hidden
+    this.sync()
+  }
+
+  setHeld(held: boolean) {
+    this.held = held
+    this.sync()
+  }
+
+  private sync() {
     if (!this.wanted) return
-    if (hidden) this.el?.pause()
+    if (this.hidden || this.held) this.el?.pause()
     else this.play()
   }
 
   private play() {
+    if (this.hidden || this.held) return
     this.el?.play().then(
       () => this.wanted && this.fade(MUSIC_GAIN, MUSIC_FADE_IN),
       (error: DOMException) => {

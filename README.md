@@ -59,6 +59,8 @@ npm run format       # Prettier
 
 **Âm thanh:** nhạc nền rất nhỏ, tự lặp, bắt đầu sau cú bấm đầu tiên vào trang. Nút nốt nhạc cạnh nút `?` tắt/bật (bật lại thì phát từ đầu; thiết bị nhớ lựa chọn). Bay tới có tiếng riêng, tổng hợp bằng Web Audio. Chi tiết: [docs/sound-summary.md](docs/sound-summary.md).
 
+**Video hướng dẫn:** nút hình màn hình trên toolbar, hoặc bảng Giới thiệu → **Video hướng dẫn**. Mở theo ngôn ngữ giao diện, đổi được sang bản kia; chỉ tải khi bấm phát (22 MB tiếng Việt, 18 MB tiếng Anh). Chi tiết: [docs/guide-video-summary.md](docs/guide-video-summary.md).
+
 **Giới thiệu lần đầu:** lần đầu trên mỗi thiết bị, thẻ giới thiệu dẫn qua 6 chặng (Milky Way → Hệ Mặt Trời → Sao Thổ) kèm cách điều khiển, chặng Hệ Mặt Trời chỉ thêm nút `?` (kiến thức nhanh); Bỏ qua hoặc ESC bất cứ lúc nào. Xem lại: Cài đặt hoặc bảng Giới thiệu → **Xem lại giới thiệu**. Cờ `cosmos-onboarding` trong localStorage; nội dung ở `src/features/onboarding/steps.ts`.
 
 ## Cấu trúc

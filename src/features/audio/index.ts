@@ -1,1 +1,1 @@
-export { MUSIC_TOGGLE_ATTR, startAudio, toggleMusic } from './session'
+export { holdMusic, MUSIC_TOGGLE_ATTR, startAudio, toggleMusic } from './session'

@@ -7,15 +7,14 @@ import { useCoarsePointer } from '@/hooks/useLayout'
 import { formatNumber, locale, t } from '@/i18n'
 import { useSkyStore, type SkyPlace, type SkyReadout } from '@/stores/useSkyStore'
 import { coordinatesText } from './coordinatesText'
-import { closeSky, jumpToNight, standAtMyLocation } from './sky'
+import { closeSky, isMyPlace, jumpToNight, standAtMyLocation } from './sky'
 
 const CLOCK_REFRESH_MS = 250
 const HOUR_MS = 3_600_000
 
 /** Độ lệch giờ so với UTC tại chỗ đứng: múi giờ của máy nếu là chỗ mình, còn lại ước theo kinh độ. */
 function offsetHours(place: SkyPlace, ms: number): number {
-  if (place.kind === 'mine') return -new Date(ms).getTimezoneOffset() / 60
-  if (place.kind === 'default') return 7
+  if (isMyPlace(place)) return -new Date(ms).getTimezoneOffset() / 60
   return Math.round(place.lon / 15)
 }
 
@@ -30,8 +29,7 @@ function localTime(place: SkyPlace, ms: number): string {
 }
 
 function placeName(place: SkyPlace): string {
-  if (place.kind === 'mine') return t('Vị trí của bạn', 'Your location')
-  if (place.kind === 'default') return t('Hà Nội', 'Hanoi')
+  if (isMyPlace(place)) return t('Vị trí của bạn', 'Your location')
   return coordinatesText(place.lat, place.lon, 2)
 }
 
@@ -83,22 +81,25 @@ function Hud() {
       moon={r && moonText(r)}
       help={
         coarse
-          ? t('Kéo: nhìn quanh · Chụm: phóng to', 'Drag: look around · Pinch: zoom')
+          ? t(
+              'Kéo: nhìn quanh · Chụm: phóng to · Kéo trời lên: về mặt đất',
+              'Drag: look around · Pinch: zoom · Drag the sky up: back to the ground',
+            )
           : t(
-              'Kéo: nhìn quanh · Lăn: phóng to · ESC: thoát',
-              'Drag: look around · Wheel: zoom · ESC: exit',
+              'Kéo: nhìn quanh · Lăn: phóng to · Kéo trời lên hoặc ESC: về mặt đất',
+              'Drag: look around · Wheel: zoom · Drag the sky up or ESC: back to the ground',
             )
       }
       night={night}
-      atMyLocation={place.kind === 'mine'}
+      atMyLocation={isMyPlace(place)}
       onJump={() => jumpToNight(!night)}
       onMyLocation={standAtMyLocation}
-      onExit={closeSky}
+      onGround={closeSky}
     />
   )
 }
 
-/** Giao diện của chế độ ngắm trời: nhãn trên trời (luôn gắn) và thanh thông tin. */
+/** Giao diện khi ngửa lên trời: nhãn trên trời (luôn gắn) và thanh thông tin. */
 export function AppSky({ showHud }: { showHud: boolean }) {
   const items = useMemo(() => skyLabelItems(), [])
   return (

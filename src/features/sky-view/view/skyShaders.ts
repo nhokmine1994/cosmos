@@ -36,16 +36,6 @@ float hash(vec2 p) {
   q += dot(q, q.yzx + 33.33);
   return fract((q.x + q.y) * q.z);
 }
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
-    f.y
-  );
-}
 // Nhiễu nhỏ dưới một mức màu: trời chuyển màu không bị sọc.
 vec3 dither(vec3 c) { return c + (hash(gl_FragCoord.xy) - 0.5) / 255.0; }
 `
@@ -60,6 +50,7 @@ void main() {
 /** Dải Ngân Hà, khí quyển, Mặt Trời, Mặt Trăng: phủ kín màn hình. */
 export const DOME_FRAG = /* glsl */ `
 ${COMMON}
+uniform float uFade;
 uniform float uSunRadius;
 uniform vec3 uMoon;
 uniform float uMoonRadius;
@@ -128,34 +119,7 @@ void main() {
     float halo = max(0.0, 1.0 - (moonDistance - uMoonRadius) / 0.22);
     c += vec3(0.1, 0.12, 0.17) * halo * halo * halo * uMoonLight * (1.0 - day);
   }
-  gl_FragColor = vec4(dither(c), 1.0);
-}`
-
-/** Mặt đất: che mọi thứ dưới chân trời. */
-export const GROUND_FRAG = /* glsl */ `
-${COMMON}
-uniform vec3 uTint;
-uniform float uHills; // chiều cao đồi (sin của góc); 0 = mặt biển phẳng
-
-void main() {
-  vec3 d = viewDirection();
-  vec2 ring = normalize(d.xz + 1e-6);
-  float hill = uHills * (0.15 + 0.6 * noise(ring * 5.0 + 11.0) + 0.25 * noise(ring * 23.0 + 5.0));
-  float cover = 1.0 - smoothstep(-uPx, uPx, d.y - hill);
-  if (cover <= 0.0) discard;
-
-  float day = daylight();
-  float light = day * (0.3 + 0.75 * sqrt(max(uSun.y, 0.0)));
-  light += twilight() * 0.07 + uMoonLight * 0.07 * (1.0 - day) + 0.022;
-  float down = max(-d.y, 0.0);
-  vec2 p = d.xz / max(down, 0.01);
-  float grain = noise(p * 1.7) * 0.5 + noise(p * 6.0 + 9.0) * 0.3 + noise(p * 17.0) * 0.2;
-  grain = mix(0.5, grain, smoothstep(0.02, 0.3, down));
-  vec3 c = uTint * light * (0.62 + 0.76 * grain);
-  // Xa thì chìm vào sương của chân trời; ban đêm giữ tối để thấy rõ đường chân trời.
-  float haze = exp(-down * 14.0) * (0.1 + 0.55 * day);
-  c = mix(c, skyLight(vec3(d.x, 0.0, d.z)), haze);
-  gl_FragColor = vec4(dither(c), cover);
+  gl_FragColor = vec4(dither(c), uFade);
 }`
 
 export const POINT_VERT = /* glsl */ `
@@ -167,6 +131,7 @@ uniform float uZoom;
 uniform vec3 uUp;
 uniform vec3 uMoonDir;
 uniform float uMoonRadius;
+uniform float uFade;
 varying vec3 vColor;
 
 void main() {
@@ -179,7 +144,7 @@ void main() {
   clip.z = 0.0;
   gl_Position = seen > 0.0 ? clip : vec4(2.0, 2.0, 2.0, 1.0);
   gl_PointSize = clamp(8.2 - 1.15 * mag, 2.5, 12.0) * uZoom * uPixelRatio;
-  vColor = color * min(1.0, pow(10.0, -0.13 * (mag - 3.2))) * seen;
+  vColor = color * min(1.0, pow(10.0, -0.13 * (mag - 3.2))) * seen * uFade;
 }`
 
 export const POINT_FRAG = /* glsl */ `

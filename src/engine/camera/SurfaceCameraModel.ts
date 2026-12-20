@@ -37,8 +37,9 @@ const RAD = Math.PI / 180
 /** Hệ số zoom giống Orbit: cùng một nấc lăn cho cùng tỉ lệ. */
 const WHEEL_ZOOM = 0.0012
 const KEY_ZOOM = 1.3
-const KEY_TURN = 60
-const TURN_PER_PX = 0.25
+export const KEY_TURN = 60
+/** Độ mỗi pixel khi nghiêng / xoay (kéo phải, hai ngón). Ngửa lên trời dùng cùng tốc độ. */
+export const TURN_PER_PX = 0.25
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 const wrap180 = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180
@@ -68,6 +69,18 @@ function localFrame(latDeg: number, lonDeg: number) {
   _up.set(c * Math.cos(lon), s, -c * Math.sin(lon))
   _east.set(-Math.sin(lon), 0, -Math.cos(lon))
   _north.set(-s * Math.cos(lon), c, s * Math.sin(lon))
+}
+
+/** Hệ tại chỗ (x = Đông, y = lên, z = Nam) → hệ gắn với thiên thể. */
+export function groundAxes(latDeg: number, lonDeg: number, out: Quaternion): Quaternion {
+  localFrame(latDeg, lonDeg)
+  return out.setFromRotationMatrix(_m.makeBasis(_east, _up, _ahead.copy(_north).negate()))
+}
+
+/** Chụm hai ngón luôn kèm chút trôi trung điểm: chỉ nghiêng khi dịch cùng chiều rõ hơn chụm. */
+export function isTurning(input: FrameInput): boolean {
+  const pan = Math.hypot(input.panX, input.panY)
+  return pan > 0 && Math.abs(input.wheel) < pan * 1.5
 }
 
 interface GroundFlight {
@@ -182,6 +195,20 @@ export class SurfaceCameraModel {
     this.goal.tilt = clamp(tilt, 0, maxTilt(this.goal.range))
   }
 
+  /** Nhìn theo hướng cho trước ngay frame này, không quán tính (đang ngửa lên trời). */
+  aim(heading: number, tilt: number) {
+    this.now.heading = this.goal.heading = heading
+    this.now.tilt = this.goal.tilt = clamp(tilt, 0, maxTilt(this.now.range))
+  }
+
+  /** Nắm kéo bầu trời ở phía trên đường chân trời: đổi hướng nhìn, mặt đất đứng yên. */
+  turn(heading: number, tilt: number) {
+    this.stopFlight()
+    this.goal.heading += heading
+    this.goal.tilt += tilt
+    this.limitGoal()
+  }
+
   update(input: FrameInput, dt: number, view: ViewInfo) {
     const touched =
       input.rotateX !== 0 ||
@@ -244,9 +271,7 @@ export class SurfaceCameraModel {
       g.lon += east / Math.max(0.05, Math.cos(g.lat * RAD)) / RAD
     }
 
-    // Chụm hai ngón luôn kèm chút trôi trung điểm: chỉ nghiêng khi dịch cùng chiều rõ hơn chụm.
-    const pan = Math.hypot(input.panX, input.panY)
-    if (pan > 0 && Math.abs(input.wheel) < pan * 1.5) {
+    if (isTurning(input)) {
       g.heading += input.panX * TURN_PER_PX
       g.tilt -= input.panY * TURN_PER_PX
     }

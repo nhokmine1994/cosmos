@@ -16,7 +16,7 @@ function isTyping(e: KeyboardEvent): boolean {
 }
 
 /**
- * ESC đóng lớp trên cùng: hộp xác nhận → chế độ ngắm trời → menu chuột phải → kiến thức nhanh → form Creation Studio (về danh sách)
+ * ESC đóng lớp trên cùng: hộp xác nhận → đang nhìn trời (cúi về mặt đất) → menu chuột phải → kiến thức nhanh → form Creation Studio (về danh sách)
  * → bảng đang mở → phần giới thiệu → bỏ chọn đối tượng.
  */
 function closeTopmost() {

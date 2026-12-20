@@ -12,6 +12,16 @@ export interface FrameInput {
   panY: number
   /** Tổng deltaY con lăn đã quy về pixel (dương = cuộn xuống = lùi ra). */
   wheel: number
+  /**
+   * Chỗ bắt đầu cú kéo một ngón / chuột trái đang diễn ra, theo toạ độ −1…1 của canvas (y lên). Cùng
+   * một cú kéo thì cùng một object.
+   */
+  dragStart?: DragStart | null
+}
+
+export interface DragStart {
+  readonly x: number
+  readonly y: number
 }
 
 /** Ngưỡng kéo (px): dưới mức này một lần bấm vẫn được coi là click, không xoay/pan. */
@@ -75,6 +85,9 @@ export class InputController {
   private drag: PointerDrag | null = null
   private readonly touches = new Map<number, TouchPoint>()
   private gesture: TouchGesture | null = null
+  private dragStart: DragStart | null = null
+  /** Đã thả: giữ `dragStart` tới hết frame này vì phần kéo cuối chưa được đọc. */
+  private dragReleased = false
   /** Khoảng cách / trung điểm 2 ngón ở sự kiện trước (null = cần lấy mốc lại). */
   private pinch: { dist: number; midX: number; midY: number } | null = null
   private longPressTimer: ReturnType<typeof setTimeout> | null = null
@@ -130,7 +143,9 @@ export class InputController {
       panX: this.panX,
       panY: this.panY,
       wheel: this.wheel,
+      dragStart: this.dragStart,
     }
+    if (this.dragReleased) this.setDragStart(null)
     this.pressed = new Set()
     this.rotateX = this.rotateY = this.panX = this.panY = this.wheel = 0
     return out
@@ -169,10 +184,23 @@ export class InputController {
   private handleBlur = () => {
     this.keys.clear()
     this.drag = null
+    this.setDragStart(null)
     this.touches.clear()
     this.gesture = null
     this.pinch = null
     this.clearLongPress()
+  }
+
+  private setDragStart(point: { clientX: number; clientY: number } | null) {
+    this.dragReleased = false
+    const r = point && this.element?.getBoundingClientRect?.()
+    this.dragStart =
+      point && r && r.width > 0 && r.height > 0
+        ? {
+            x: ((point.clientX - r.left) / r.width) * 2 - 1,
+            y: 1 - ((point.clientY - r.top) / r.height) * 2,
+          }
+        : null
   }
 
   private handlePointerDown = (e: PointerEvent) => {
@@ -181,6 +209,7 @@ export class InputController {
       return
     }
     if (this.drag) return
+    this.setDragStart(e.button === 0 && !e.shiftKey ? e : null)
     this.drag = {
       id: e.pointerId,
       button: e.button,
@@ -235,6 +264,7 @@ export class InputController {
     const d = this.drag
     if (!d || d.id !== e.pointerId) return
     this.release(e.pointerId)
+    this.dragReleased = true
     if (!d.dragging && e.type === 'pointerup') this.onClick?.(e.clientX, e.clientY, d.button, false)
     this.drag = null
   }
@@ -255,6 +285,7 @@ export class InputController {
     this.capture(e.pointerId)
     this.pinch = null
     if (!this.gesture) {
+      this.setDragStart(e)
       this.gesture = { maxCount: 1, moved: false, longPressFired: false, startTime: e.timeStamp }
       const x = e.clientX
       const y = e.clientY
@@ -314,7 +345,12 @@ export class InputController {
     this.release(e.pointerId)
     // Số ngón đổi: lấy mốc pinch mới (ngón còn lại tiếp tục xoay từ vị trí của nó, không giật).
     this.pinch = null
-    if (this.touches.size > 0) return
+    if (this.touches.size > 0) {
+      const [rest] = this.touches.values()
+      if (this.touches.size === 1) this.setDragStart({ clientX: rest.lastX, clientY: rest.lastY })
+      return
+    }
+    this.dragReleased = true
     const g = this.gesture
     this.gesture = null
     this.clearLongPress()

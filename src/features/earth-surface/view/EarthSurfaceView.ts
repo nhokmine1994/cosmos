@@ -132,6 +132,8 @@ export class EarthSurfaceView {
   private readonly wantDem = new Map<string, number>()
   private drawn: readonly TileNode[] = []
   private imagesShown = 0
+  /** 1 = camera ở sát / trong khí quyển, 0 = ngoài không gian. */
+  private inside = 0
 
   constructor(gl: WebGLRenderer, lowMemory = false) {
     this.gl = gl
@@ -255,7 +257,10 @@ export class EarthSurfaceView {
     this.evict(now)
   }
 
-  render() {
+  /** `air`: mức hiện của bầu trời riêng trong cảnh này (0 = nhường cho bầu trời nhìn từ mặt đất). */
+  render(air = 1) {
+    this.sky.material.uniforms.uOpacity.value = this.inside * air
+    if (air <= 0) this.sky.visible = false
     this.gl.clearDepth()
     this.gl.render(this.scene, this.camera)
   }
@@ -358,7 +363,7 @@ export class EarthSurfaceView {
     ;(sky.uSunDir.value as Vector3).copy(sun)
     sky.uRadius.value = distance
     sky.uScaleHeight.value = (10 + 45 * smoothstep(60, 1_500, altitude)) / EARTH_KM
-    sky.uOpacity.value = inside
+    this.inside = inside
     this.rim.visible = input.atmosphere && inside < 1
     this.rim.scale.setScalar(EARTH_KM * RIM_SCALE)
     this.rim.position.copy(input.position).negate()

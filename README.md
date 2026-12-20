@@ -43,7 +43,7 @@ npm run format       # Prettier
 
 **Vị trí của tôi:** nút ống ngắm trên toolbar → giải thích → trình duyệt hỏi quyền → bay tới và đánh dấu. Toạ độ chỉ ở trong tab, không lưu, không gửi.
 
-**Ngắm trời từ mặt đất:** nút **Ngắm trời** trên thanh mặt đất (đứng đúng điểm đang zoom), hoặc nút trăng sao trên toolbar (vị trí của tôi nếu đã cho phép → điểm đang zoom → Hà Nội). Kéo để nhìn quanh và ngửa tới đỉnh đầu, lăn / chụm để phóng to, **Tới đêm** / **Tới ngày** để nhảy thời gian, **Thoát** hoặc **ESC** để về chỗ cũ. Sao, dải Ngân Hà, Mặt Trăng (đúng pha), Mặt Trời và hành tinh đúng vị trí theo ngày giờ trên thanh thời gian. Chi tiết: [docs/sky-view-summary.md](docs/sky-view-summary.md). Tạo lại dữ liệu: `node scripts/fetch-bright-stars.mjs`, `node scripts/fetch-milky-way.mjs`.
+**Ngắm trời từ mặt đất:** zoom xuống gần mặt đất rồi ngửa lên qua đường chân trời (kéo chuột phải lên, vuốt hai ngón lên, kéo bầu trời xuống, hoặc giữ **Q**). Cúi xuống là về mặt đất ở đúng điểm đó; **ESC** về góc nhìn trước khi ngửa lên. Kéo để nhìn quanh và ngửa tới đỉnh đầu, lăn / chụm để phóng to, **Tới đêm** / **Tới ngày** để nhảy thời gian. Sao, dải Ngân Hà, Mặt Trăng (đúng pha), Mặt Trời và hành tinh đúng vị trí theo ngày giờ trên thanh thời gian. Chi tiết: [docs/sky-view-summary.md](docs/sky-view-summary.md). Tạo lại dữ liệu: `node scripts/fetch-bright-stars.mjs`, `node scripts/fetch-milky-way.mjs`.
 
 **Cảm ứng (điện thoại / tablet):** 1 ngón kéo xoay · 2 ngón chụm/mở zoom, kéo cùng chiều pan · chạm chọn · chạm đúp Focus · nhấn giữ mở menu · chạm 3 ngón ẩn/hiện giao diện (khi ẩn có nút "Hiện giao diện"). Điện thoại dọc: toolbar ở đáy, bảng thành bottom sheet; ngang: toolbar bên trái.
 

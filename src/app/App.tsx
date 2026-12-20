@@ -35,8 +35,8 @@ export default function App() {
   const showStars = useAppStore((s) => s.settings.layers.stars)
   const showNebulae = useAppStore((s) => s.settings.layers.nebulae)
   const effects = useAppStore((s) => s.settings.effects)
-  // Ngắm trời từ mặt đất có sao và dải Ngân Hà đo thật; mô hình thiên hà chỉ là minh hoạ.
-  const sky = useSkyStore((s) => s.active)
+  // Nhìn từ mặt đất có sao và dải Ngân Hà đo thật che hẳn phía sau: khỏi vẽ mô hình thiên hà.
+  const sky = useSkyStore((s) => s.covered)
   // Số sao theo mức chất lượng (mức thấp nhất vẫn ≥ 200k).
   const galaxy = useMemo(
     () => ({ ...DEFAULT_GALAXY, starCount: STAR_COUNT_BY_QUALITY[quality] }),

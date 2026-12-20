@@ -40,19 +40,3 @@ export function displayRadius(
   const k = clamp01((separationDeg - 3) / 5)
   return trueRad + (Math.max(trueRad, minPx * radPerPx) - trueRad) * k
 }
-
-/**
- * Màu mặt đất từ ảnh Trái Đất tại điểm đứng (sRGB 0–1): nâng độ sáng vì ảnh chụp từ vũ trụ rất tối.
- * Biển thì phẳng, không có đồi.
- */
-export function groundLook(rgb: readonly [number, number, number] | null): {
-  tint: [number, number, number]
-  ocean: boolean
-} {
-  if (!rgb) return { tint: [0.3, 0.33, 0.22], ocean: false }
-  const [r, g, b] = rgb
-  if (b > 0.06 && b > r * 1.5 && b > g * 1.15) return { tint: [0.1, 0.22, 0.32], ocean: true }
-  const luminance = 0.3 * r + 0.59 * g + 0.11 * b
-  const k = Math.min(4, 0.34 / Math.max(luminance, 0.02))
-  return { tint: [clamp01(r * k), clamp01(g * k), clamp01(b * k)], ocean: false }
-}

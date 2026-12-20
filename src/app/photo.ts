@@ -4,7 +4,6 @@ import { IMAGERY_CREDIT } from '@/features/earth-surface'
 import { composePhoto, photoFileName, savePhoto, toPng } from '@/features/photo'
 import { t } from '@/i18n'
 import { usePhotoStore } from '@/stores/usePhotoStore'
-import { isSkyActive } from '@/stores/useSkyStore'
 import { useSurfaceStore } from '@/stores/useSurfaceStore'
 import { useUiStore } from '@/stores/useUiStore'
 
@@ -19,11 +18,9 @@ export async function takePhoto() {
   try {
     playShutterSound()
     const name = photoFileName()
-    // Hộp cát phủ lên cảnh 3D, ngắm trời thì không vẽ ảnh vệ tinh, nên không có ảnh vệ tinh trong hình.
+    // Hộp cát phủ lên cảnh 3D nên không có ảnh vệ tinh trong hình.
     const satellite =
-      useSurfaceStore.getState().showsImagery &&
-      !isSkyActive() &&
-      useUiStore.getState().openPanel !== 'sandbox'
+      useSurfaceStore.getState().showsImagery && useUiStore.getState().openPanel !== 'sandbox'
     const photo = source((canvas) => composePhoto(canvas, satellite ? IMAGERY_CREDIT : null))
     usePhotoStore.getState().fire()
     const file = new File([await toPng(photo)], name, { type: 'image/png' })

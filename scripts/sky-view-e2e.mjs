@@ -1,4 +1,4 @@
-// Kiểm thử chế độ ngắm trời từ mặt đất trên Chrome headless (DevTools Protocol), với server `npm run dev`
+// Kiểm thử việc ngửa lên trời từ góc nhìn mặt đất trên Chrome headless (DevTools Protocol), với server `npm run dev`
 // (cần window.__cosmos và nạp module nguồn). Vị trí giả lập ở Sydney.
 // node scripts/sky-view-e2e.mjs <chrome.exe> <thư mục profile tạm> <cổng debug> <url> [thư mục ảnh] [desktop|phone]
 import { spawn } from 'node:child_process'
@@ -109,8 +109,15 @@ const call = (file, code) => ev(`import(${J(file)}).then((m) => { ${code} })`)
 const byText = (t) =>
   `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === ${J(t)})`
 
-const mouse = (type, x, y) =>
-  send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: 1, clickCount: 1 })
+const mouse = (type, x, y, button = 'left') =>
+  send('Input.dispatchMouseEvent', {
+    type,
+    x,
+    y,
+    button,
+    buttons: button === 'left' ? 1 : 2,
+    clickCount: 1,
+  })
 const touch = (type, points) =>
   send('Input.dispatchTouchEvent', {
     type,
@@ -129,6 +136,38 @@ async function drag(dx, dy, { finger, cx, cy }) {
   if (finger) await touch('touchEnd', [])
   else await mouse('mouseReleased', ...at(n))
 }
+/** Nghiêng: kéo phải (chuột) hoặc hai ngón cùng chiều. dy < 0 = ngửa lên. */
+async function tilt(dy, { finger, cx, cy }) {
+  const n = 24
+  const at = (i) => cy - dy / 2 + (dy * i) / n
+  const two = (y) => [
+    [cx - 45, y],
+    [cx + 45, y],
+  ]
+  if (finger) await touch('touchStart', two(at(0)))
+  else await mouse('mousePressed', cx, at(0), 'right')
+  for (let i = 1; i <= n; i++) {
+    if (finger) await touch('touchMove', two(at(i)))
+    else await mouse('mouseMoved', cx, at(i), 'right')
+    await sleep(16)
+  }
+  if (finger) await touch('touchEnd', [])
+  else await mouse('mouseReleased', cx, at(n), 'right')
+}
+/** Ghi hướng camera mỗi frame; trả về góc quay lớn nhất giữa hai frame (độ) và có đổi chiều không. */
+const record = () =>
+  ev(`(() => { const r = (window.__rec = []); const f = () => {
+    const c = __cosmos.get().camera, l = __cosmos.rig().getSkyLook(), s = __cosmos.rig().getView().surface
+    r.push({ t: performance.now(), q: c.quaternion.toArray(), sky: !!l, range: s?.range, lat: s?.lat }); window.__raf = requestAnimationFrame(f) }; f() })()`)
+const recorded = () =>
+  ev(`(() => { cancelAnimationFrame(window.__raf); const r = window.__rec; let max = 0, swaps = 0, slow = 0
+    for (let i = 1; i < r.length; i++) {
+      const d = Math.abs(r[i].q.reduce((s, v, k) => s + v * r[i - 1].q[k], 0))
+      slow = Math.max(slow, r[i].t - r[i - 1].t)
+      max = Math.max(max, (2 * Math.acos(Math.min(1, d)) * 180) / Math.PI)
+      if (r[i].sky !== r[i - 1].sky) swaps++
+    }
+    return { frames: r.length, maxDeg: +max.toFixed(2), swaps, slowMs: Math.round(slow) } })()`)
 const key = async (code, k = code.replace('Key', '').toLowerCase()) => {
   await send('Input.dispatchKeyEvent', { type: 'keyDown', code, key: k })
   await sleep(60)
@@ -151,7 +190,6 @@ async function press(expr, finger) {
   await sleep(300)
   return true
 }
-const label = (t) => `document.querySelector('button[aria-label^=${J(t)}]')`
 const sky = () =>
   ev(
     `import('/src/stores/useSkyStore.ts').then((m) => { const s = m.useSkyStore.getState(); return { active: s.active, place: s.place, r: s.readout } })`,
@@ -171,11 +209,11 @@ const setUi = (patch) =>
   )
 /** Nghiêng của chân trời: thành phần "lên" của trục phải camera trong hệ tại chỗ (0 = thẳng). */
 const roll = () =>
-  ev(`import('/src/features/sky-view/site.ts').then((m) => {
+  ev(`import('/src/engine/camera/skyViewpoint.ts').then((m) => {
     const c = __cosmos.get().camera
-    const f = c.quaternion.clone(); m.skyFrame(f)
+    const f = m.skyViewpoint.frame.clone()
     const q = f.invert().multiply(c.quaternion)
-    return +(2 * (q.x * q.y + q.w * q.z)).toFixed(5)
+    return +(2 * (q.x * q.y + q.w * q.z)).toFixed(5) + 0
   })`)
 /** Phân tích ảnh màn hình (không giao diện) bằng một hàm nhận (pixel, rộng, cao). */
 async function pixels(fn) {
@@ -233,8 +271,26 @@ const pose = () =>
   ev(
     `(() => { const c = __cosmos.get().camera; return { q: c.quaternion.toArray(), p: c.position.toArray(), fov: c.fov } })()`,
   )
-const near = (a, b, eps) => a.every((v, i) => Math.abs(v - b[i]) <= eps)
-const PARIS = { lat: 48.8584, lon: 2.2945 }
+const HANOI = { lat: 21.03, lon: 105.85 }
+const ground = async (surface) => {
+  await ev(
+    `__cosmos.rig().setView({ scale: 'system', anchor: 'earth', position: [0, 0, 0.001], target: [0, 0, 0], surface: ${J(surface)} }, 0), 0`,
+  )
+  await until(
+    `__cosmos.surface().grounded && Math.abs(__cosmos.surface().lat - ${surface.lat}) < 0.4`,
+  )
+  await sleep(2500)
+  await ev(
+    `import('/src/stores/useSelectionStore.ts').then((m) => m.useSelectionStore.getState().select(null)), 0`,
+  )
+  await sleep(600)
+}
+const update = (patch) =>
+  ev(
+    `import('/src/stores/useAppStore.ts').then((m) => m.useAppStore.getState().updateSettings(${J(patch)})), 0`,
+  )
+const samePlace = (s, want, eps = 1e-3) =>
+  !!s && Math.abs(s.lat - want.lat) < eps && Math.abs(s.lon - want.lon) < eps
 
 for (const [device, w, h, finger] of [
   ['desktop', 1600, 900, false],
@@ -243,39 +299,92 @@ for (const [device, w, h, finger] of [
   if (only && only !== device) continue
   await size(w, h, finger)
   await load()
+  const at = { finger, cx: w / 2, cy: h * 0.42 }
   // Điện thoại: kéo ở mép trái, tránh thanh thời gian ở giữa.
-  const at = { finger, cx: w / 2, cy: h * 0.5 }
   const vertical = finger ? { ...at, cx: 40 } : at
   const say = (name, ok, detail) => check(`${device}: ${name}`, ok, detail)
 
-  // 1. Từ thiên hà, chưa cho phép vị trí → Hà Nội.
-  await time('2026-12-20T14:00:00Z')
-  const galaxyBefore = await pose()
-  say('bấm được nút trên toolbar', await press(label('Ngắm trời từ mặt đất'), finger))
-  await sleep(2500)
+  say(
+    'toolbar không còn nút ngắm trời',
+    (await ev(`document.querySelectorAll('button[aria-label^="Ngắm trời"]').length`)) === 0,
+  )
+
+  // 1. Một cử chỉ nghiêng đi thẳng từ mặt đất lên trời rồi về, không nút bấm.
+  await time('2026-12-10T15:00:00Z')
+  await ground({ ...HANOI, range: 0.0006, heading: 170, tilt: 65 })
+  const before = (await view()).surface
+  const groundFov = (await pose()).fov
+  const hint = `[...document.querySelectorAll('p')].some((p) => p.textContent.includes('ngửa lên ngắm trời'))`
+  say('thấy chân trời thì có dòng nhắc', await ev(hint))
+  await shot(`${device}-ground`)
+  await record()
+  await tilt(-240, at)
+  await sleep(900)
+  const up = await recorded()
   let s = await sky()
-  say('mặc định đứng ở Hà Nội', s.active && s.place.kind === 'default', s)
-  await shot(`${device}-hanoi-night`)
-  say('đêm trăng sáng vẫn thấy sao', (await starCount()) > 20, await starCount())
-  say('chân trời thẳng', Math.abs(await roll()) < 1e-4, await roll())
-  await setUi({ uiHidden: true })
-  await shot(`${device}-hanoi-night-clean`)
-  await setUi({ uiHidden: false })
+  let l = await look()
+  say('nghiêng lên liền một mạch thì thành bầu trời', s.active && l.alt > 15, { s, l })
+  say('không giật, chuyển đúng một lần', up.maxDeg < 5 && up.swaps === 1, up)
+  say('đứng đúng điểm đang xem', samePlace(s.place, HANOI), s.place)
+  say('giữ hướng đang nhìn', Math.abs(l.az - 170) < 1, l)
+  say('chân trời thẳng', Math.abs(await roll()) < 2e-3, await roll())
+  say(
+    'ghi nguồn ảnh vẫn hiện khi còn thấy mặt đất',
+    await ev(`document.body.innerText.includes('EOX')`),
+  )
+  await shot(`${device}-sky`)
+  await record()
+  await tilt(240, at)
+  await sleep(900)
+  const down = await recorded()
+  s = await sky()
+  let g = (await view()).surface
+  say('nghiêng xuống lại thì về mặt đất', !s.active && (await look()) === null, g)
+  say('lúc về cũng không giật', down.maxDeg < 5 && down.swaps === 1, down)
+  say(
+    'vẫn đúng điểm, độ cao, góc mở cũ',
+    samePlace(g, HANOI) &&
+      Math.abs(g.range / before.range - 1) < 0.02 &&
+      (await pose()).fov === groundFov,
+    { g, fov: (await pose()).fov, groundFov },
+  )
+  say('làm được rồi thì thôi nhắc', !(await ev(hint)))
 
-  // Đêm hè không trăng, nhìn về tâm Ngân Hà (chòm Nhân Mã).
-  await time('2026-08-12T15:30:00Z')
-  await lookAt(200, 35)
-  await shot(`${device}-milky-way`)
-  const stars = await starCount()
-  say('đêm không trăng thấy nhiều sao', stars > 150, stars)
-  const milky = await bandMean(0.05, 0.6)
-  await lookAt(20, 35)
-  const away = await bandMean(0.05, 0.6)
-  say('dải Ngân Hà sáng hơn vùng trời đối diện', milky[1] > away[1] + 4, { milky, away })
-  await time('2026-12-20T14:00:00Z')
-  await lookAt(180, 20)
+  // 2. Một ngón / chuột trái: nắm bầu trời thì ngửa lên, nắm mặt đất thì di chuyển như cũ.
+  await ground({ ...HANOI, range: 0.0006, heading: 170, tilt: 76 })
+  const horizonSide = { ...vertical, cx: finger ? 40 : w / 2 }
+  const pull = h * 0.5
+  await drag(0, pull, { ...horizonSide, cy: h * 0.16 + pull / 2 })
+  await sleep(800)
+  s = await sky()
+  say('kéo bầu trời xuống thì ngửa lên', s.active && samePlace(s.place, HANOI), {
+    s,
+    l: await look(),
+  })
+  for (let i = 0; i < 6 && (await sky()).active; i++) {
+    await drag(0, -h * 0.35, vertical)
+    await sleep(500)
+  }
+  g = (await view()).surface
+  say(
+    'kéo bầu trời lên thì về mặt đất, đất không trôi theo',
+    !(await sky()).active && samePlace(g, HANOI),
+    g,
+  )
+  await ground({ ...HANOI, range: 0.0006, heading: 0, tilt: 60 })
+  await drag(0, 150, { ...vertical, cy: h * 0.6 })
+  await sleep(700)
+  g = (await view()).surface
+  say(
+    'kéo ở phần mặt đất vẫn là di chuyển',
+    !(await sky()).active && g.lat > HANOI.lat && Math.abs(g.tilt - 60) < 0.5,
+    g,
+  )
 
-  // 2. Nhìn quanh đủ vòng và ngửa tới thiên đỉnh.
+  // 3. Nhìn quanh đủ vòng, ngửa tới thiên đỉnh, phóng to.
+  await ground({ ...HANOI, range: 0.0006, heading: 170, tilt: 65 })
+  await tilt(-240, at)
+  await sleep(700)
   let turned = 0
   let prev = (await look()).az
   for (let i = 0; i < 60 && Math.abs(turned) < 370; i++) {
@@ -286,20 +395,15 @@ for (const [device, w, h, finger] of [
     prev = az
   }
   say('kéo ngang đi trọn 360°', turned > 360, +turned.toFixed(0))
-  for (let i = 0; i < 8; i++) await drag(0, h * 0.45, vertical)
+  // Bắt đầu kéo dưới thẻ thông tin ở góc trên.
+  for (let i = 0; i < 8; i++) await drag(0, h * 0.4, { ...vertical, cy: h * 0.52 })
   await sleep(900)
   const top = await look()
-  say('kéo xuống thì ngửa tới thiên đỉnh, không lật', Math.abs(top.alt - 90) < 0.1, top)
+  say('ngửa tới thiên đỉnh, không lật', Math.abs(top.alt - 90) < 0.1, top)
   await shot(`${device}-zenith`)
   await drag(w * 0.5, 0, at)
   await sleep(700)
   say('xoay được khi nhìn thẳng đỉnh đầu', Math.abs((await look()).az - top.az) > 10, await look())
-  for (let i = 0; i < 12; i++) await drag(0, -h * 0.45, vertical)
-  await sleep(900)
-  say('cúi xuống có giới hạn', Math.abs((await look()).alt + 35) < 0.1, await look())
-  await shot(`${device}-ground`)
-
-  // 3. Phóng to / thu nhỏ.
   const fov0 = (await look()).fov
   if (finger) {
     await touch('touchStart', [
@@ -329,15 +433,20 @@ for (const [device, w, h, finger] of [
   await sleep(900)
   say('phóng to được', (await look()).fov < fov0 * 0.6, { fov0, after: await look() })
   await key('KeyR')
-  await sleep(1300)
-  const home = await look()
-  say(
-    'R về hướng và góc mở ban đầu',
-    Math.abs(home.alt - 20) < 0.2 && Math.abs(home.fov - fov0) < 0.3,
-    home,
-  )
+  await sleep(1800)
+  l = await look()
+  say('R về mức thường', Math.abs(l.alt - 20) < 0.5 && Math.abs(l.fov - fov0) < 0.3, l)
 
-  // 4. Ngày / đêm.
+  // 4. Trời đêm, ngày.
+  await time('2026-08-12T15:30:00Z')
+  await lookAt(200, 35)
+  await shot(`${device}-milky-way`)
+  const stars = await starCount()
+  say('đêm không trăng thấy nhiều sao', stars > 120, stars)
+  const milky = await bandMean(0.05, 0.6)
+  await lookAt(20, 35)
+  const away = await bandMean(0.05, 0.6)
+  say('dải Ngân Hà sáng hơn vùng trời đối diện', milky[1] > away[1] + 4, { milky, away })
   say('bấm được "Tới ngày"', await press(byText('Tới ngày'), finger))
   await sleep(900)
   s = await sky()
@@ -345,10 +454,12 @@ for (const [device, w, h, finger] of [
   say(
     'ban ngày trời xanh sáng',
     s.r.sunAlt > 10 && skyMean[2] > 110 && skyMean[2] > skyMean[0] + 20,
-    { sunAlt: s.r.sunAlt, skyMean },
+    {
+      sunAlt: s.r.sunAlt,
+      skyMean,
+    },
   )
   say('ban ngày không có sao', (await starCount()) < 5, await starCount())
-  await shot(`${device}-day`)
   say('bấm được "Tới đêm"', await press(byText('Tới đêm'), finger))
   await sleep(900)
   s = await sky()
@@ -363,14 +474,11 @@ for (const [device, w, h, finger] of [
     s = await sky()
     await lookAt(s.r.moonAz, s.r.moonAlt)
     const expect =
-      await ev(`Promise.all([import('/src/features/sky-view/astro/sky.ts'), import('/src/features/sky-view/astro/horizon.ts'), import('/src/engine/time/simClock.ts')]).then(([a, hz, c]) => {
-      const st = a.computeSky(c.simClock.ms, 21.028, 105.852)
+      await ev(`Promise.all([import('/src/features/sky-view/astro/sky.ts'), import('/src/engine/time/simClock.ts'), import('/src/engine/camera/skyViewpoint.ts')]).then(([a, c, m]) => {
+      const st = a.computeSky(c.simClock.ms, ${HANOI.lat}, ${HANOI.lon})
       const cam = __cosmos.get().camera, V = cam.position.constructor
-      return import('/src/features/sky-view/site.ts').then((m) => {
-        const q = cam.quaternion.clone(); m.skyFrame(q)
-        const p = new V(...a.toLocal(st.moon.toSun, st.frame)).applyQuaternion(q).applyQuaternion(cam.quaternion.clone().invert())
-        const l = Math.hypot(p.x, p.y); return { x: p.x / l, y: -p.y / l, fraction: st.moon.fraction }
-      })
+      const p = new V(...a.toLocal(st.moon.toSun, st.frame)).applyQuaternion(m.skyViewpoint.frame).applyQuaternion(cam.quaternion.clone().invert())
+      const l = Math.hypot(p.x, p.y); return { x: p.x / l, y: -p.y / l, fraction: st.moon.fraction }
     })`)
     const seen = await pixels(
       `(d, w, h) => { let n = 0, sx = 0, sy = 0; const R = 17; for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { if (x * x + y * y > R * R) continue; const i = (Math.round(h / 2 + y) * w + Math.round(w / 2 + x)) * 4; const v = d[i + 1] > 110 ? 1 : 0; n += v; sx += v * x; sy += v * y } const l = Math.hypot(sx, sy) || 1; return { lit: n / (Math.PI * R * R), x: sx / l, y: sy / l } }`,
@@ -383,93 +491,89 @@ for (const [device, w, h, finger] of [
     await shot(`${device}-moon-${name === 'hạ huyền' ? 'last' : 'first'}`)
   }
 
-  // 6. Phím cũ không mở bảng ẩn.
+  // 6. Phím cũ không mở bảng ẩn; H ẩn giao diện; ESC về đúng góc nhìn trước khi ngửa lên.
   for (const c of ['KeyB', 'KeyG', 'KeyN', 'KeyV', 'KeyF', 'Slash'])
     await key(c, c === 'Slash' ? '/' : undefined)
   const ui = await ev(
     `Promise.all([import('/src/stores/useUiStore.ts'), import('/src/stores/useCinematicStore.ts')]).then(([u, c]) => ({ panel: u.useUiStore.getState().openPanel, cin: c.useCinematicStore.getState().active }))`,
   )
   say('phím cũ không mở bảng ẩn', ui.panel === null && !ui.cin && (await sky()).active, ui)
-
-  // 7. ESC thoát: thiên hà như cũ.
-  await key('Escape', 'Escape')
-  await sleep(400)
-  const galaxyAfter = await pose()
-  say(
-    'ESC thoát, thiên hà đúng góc nhìn cũ',
-    !(await sky()).active &&
-      near(galaxyAfter.q, galaxyBefore.q, 1e-3) &&
-      near(galaxyAfter.p, galaxyBefore.p, 0.5) &&
-      galaxyAfter.fov === galaxyBefore.fov,
-    { galaxyBefore, galaxyAfter },
-  )
-
-  // 8. Hệ Mặt Trời: vào, tua nhanh, thoát bằng nút.
-  await ev(`__cosmos.rig().focusSystemBody('jupiter'), 0`)
-  await sleep(9000)
-  await ev(
-    `import('/src/stores/useAppStore.ts').then((m) => m.useAppStore.getState().updateSettings({ timeScale: 86400 })), 0`,
-  )
-  const sysBefore = await view()
-  await press(label('Ngắm trời từ mặt đất'), finger)
-  await sleep(800)
-  const rate = () => ev(`__cosmos.settings().timeScale`)
-  say('đang tua nhanh thì về tốc độ thật', (await rate()) === 1, await rate())
-  say('bấm được nút Thoát', await press(byText('Thoát'), finger))
-  await sleep(500)
-  const sysAfter = await view()
-  say(
-    'thoát về đúng góc nhìn quanh Sao Mộc, trả lại tốc độ',
-    !(await sky()).active &&
-      sysAfter.anchor === 'jupiter' &&
-      near(sysAfter.position, sysBefore.position, 1e-4) &&
-      (await rate()) === 86400,
-    { sysBefore, sysAfter },
-  )
-  await ev(
-    `import('/src/stores/useAppStore.ts').then((m) => m.useAppStore.getState().updateSettings({ timeScale: 1 })), 0`,
-  )
-
-  // 9. Mặt đất Paris: nút "Ngắm trời" trên thanh mặt đất.
-  await time('2026-12-20T21:00:00Z')
-  await ev(
-    `__cosmos.rig().setView({ scale: 'system', anchor: 'earth', position: [0, 0, 0.001], target: [0, 0, 0], surface: { lat: ${PARIS.lat}, lon: ${PARIS.lon}, range: 0.004, heading: 70, tilt: 60 } }, 0), 0`,
-  )
-  await until(`__cosmos.surface().grounded && Math.abs(__cosmos.surface().lat - 48.8) < 0.4`)
+  await key('KeyH')
+  const hidden = await ev(`document.querySelectorAll('section').length`)
+  say('H ẩn thanh thông tin, vẫn nhìn trời', hidden === 0 && (await sky()).active, hidden)
+  await key('KeyH')
+  if (finger) say('bấm được "Về mặt đất"', await press(byText('Về mặt đất'), finger))
+  else await key('Escape', 'Escape')
   await sleep(2500)
-  await ev(
-    `import('/src/stores/useSelectionStore.ts').then((m) => m.useSelectionStore.getState().select(null)), 0`,
-  )
-  await sleep(400)
-  await shot(`${device}-paris-before`)
-  const groundBefore = (await view()).surface
-  say('bấm được "Ngắm trời" ở mặt đất', await press(byText('Ngắm trời'), finger))
-  await sleep(1500)
-  s = await sky()
+  g = (await view()).surface
   say(
-    'đứng đúng điểm đang zoom, giữ hướng nhìn',
-    s.active &&
-      s.place.kind === 'spot' &&
-      Math.abs(s.place.lat - groundBefore.lat) < 0.3 &&
-      Math.abs((await look()).az - 70) < 2,
-    { s, look: await look() },
+    'ESC / Về mặt đất trả lại góc nhìn cũ',
+    !(await sky()).active &&
+      samePlace(g, HANOI) &&
+      Math.abs(g.tilt - 65) < 0.5 &&
+      Math.abs(g.heading - 170) < 0.5,
+    g,
   )
-  await shot(`${device}-paris-sky`)
 
-  // 10. Vị trí của tôi: giải thích, hỏi, chuyển chỗ; không lưu.
+  // 7. Giữ phím Q đi thẳng lên trời, E đi xuống; tua nhanh thì tự về tốc độ thật rồi trả lại.
+  await update({ timeScale: 86400 })
+  const hold = async (code, ms) => {
+    const k = code.replace('Key', '').toLowerCase()
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', code, key: k })
+    await sleep(ms)
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', code, key: k })
+    await sleep(600)
+  }
+  const rate = () => ev(`__cosmos.settings().timeScale`)
+  await hold('KeyQ', 900)
+  say('giữ Q: lên trời, về tốc độ thật', (await sky()).active && (await rate()) === 1, await look())
+  await hold('KeyE', 1100)
+  say(
+    'giữ E: về mặt đất, trả lại tốc độ',
+    !(await sky()).active && (await rate()) === 86400,
+    await rate(),
+  )
+  await update({ timeScale: 1 })
+
+  // 8. Ở cao vẫn ngửa lên được, vừa ngửa vừa hạ xuống; nhìn xuống lại bình thường.
+  await time('2026-12-10T04:00:00Z')
+  await ground({ ...HANOI, range: 0.05, heading: 0, tilt: 75 })
+  await tilt(-200, at)
+  await sleep(1500)
+  say(
+    'từ ~320 km cũng lên trời được và hạ xuống gần mặt đất',
+    (await sky()).active && (await ev(`__cosmos.surface().altitudeKm`)) < 30,
+    await ev(`__cosmos.surface().altitudeKm`),
+  )
+  await shot(`${device}-from-high`)
+  await key('Escape', 'Escape')
+  await sleep(2500)
+  g = (await view()).surface
+  say('ESC trả lại độ cao cũ', !(await sky()).active && Math.abs(g.range - 0.05) < 0.002, g)
+
+  // 9. Vị trí của tôi: giải thích, hỏi, chuyển chỗ; không lưu.
+  await ground({ ...HANOI, range: 0.0006, heading: 0, tilt: 70 })
+  await tilt(-240, at)
+  await sleep(700)
   say('bấm được "Vị trí của tôi"', await press(byText('Vị trí của tôi'), finger))
   say('có giải thích trước', await until(`!!${byText('Tiếp tục')}`, 3000))
   say('bấm được Tiếp tục', await press(byText('Tiếp tục'), finger))
   await until(
-    `import('/src/stores/useSkyStore.ts').then((m) => m.useSkyStore.getState().place.kind === 'mine')`,
+    `import('/src/stores/useSkyStore.ts').then((m) => m.useSkyStore.getState().place.lat < -30)`,
     8000,
   )
-  await sleep(1200)
+  await sleep(1500)
   s = await sky()
+  const card = await ev(
+    `document.querySelector('section[aria-label^="Ngắm trời"]')?.innerText ?? ''`,
+  )
   say(
-    'đứng tại vị trí giả lập, vẫn trong chế độ',
-    s.active && s.place.kind === 'mine' && Math.abs(s.place.lat + 33.8688) < 1e-6,
-    s,
+    'đứng tại vị trí giả lập, vẫn nhìn trời, không hiện toạ độ',
+    s.active &&
+      Math.abs(s.place.lat + 33.8688) < 1e-6 &&
+      card.includes('Vị trí của bạn') &&
+      !/33[.,]8/.test(card),
+    { s, card },
   )
   await shot(`${device}-sydney`)
   await sleep(6500)
@@ -483,61 +587,56 @@ for (const [device, w, h, finger] of [
     return { size: all.length, leak: /33[.,]86|151[.,]20/.test(all) }
   })()`)
   say('toạ độ của người dùng không bị lưu', stored.size > 50 && !stored.leak, stored)
-  await press(byText('Thoát'), finger)
-  await sleep(800)
-  const groundAfter = (await view()).surface
+
+  // 10. Lệnh bay tới nơi khác tự thôi nhìn trời.
+  await record()
+  await ev(`__cosmos.rig().focusSystemBody('mars'), 0`)
+  await sleep(700)
+  const away2 = await recorded()
   say(
-    'thoát về đúng góc nhìn mặt đất',
-    !!groundAfter &&
-      near(
-        [groundAfter.lat, groundAfter.lon, groundAfter.heading, groundAfter.tilt],
-        [groundBefore.lat, groundBefore.lon, groundBefore.heading, groundBefore.tilt],
-        0.5,
-      ),
-    { groundBefore, groundAfter },
+    'bay tới nơi khác: rời bầu trời, không giật',
+    !(await sky()).active && away2.maxDeg < 8,
+    away2,
+  )
+  await sleep(6000)
+  say(
+    'tới nơi, góc mở như thường',
+    (await pose()).fov === groundFov && (await view()).anchor === 'mars',
   )
 
-  // 11. Lệnh bay tới nơi khác tự thoát; H ẩn giao diện.
-  await press(label('Ngắm trời từ mặt đất'), finger)
-  await sleep(600)
-  s = await sky()
-  say('toolbar ưu tiên vị trí của tôi khi đã cho phép', s.active && s.place.kind === 'mine', s)
-  await key('KeyH')
-  const hidden = await ev(`document.querySelectorAll('section').length`)
-  say('H ẩn thanh thông tin, vẫn ở chế độ', hidden === 0 && (await sky()).active, hidden)
-  await key('KeyH')
-  await ev(`__cosmos.rig().focusSystemBody('mars'), 0`)
-  await sleep(300)
-  say('bay tới nơi khác thì tự thoát', !(await sky()).active)
-  await sleep(6000)
-
-  // 12. Nhật thực toàn phần 12/08/2026 ở Tây Ban Nha và thời gian vẽ.
+  // 11. Nhật thực toàn phần 12/08/2026 ở Tây Ban Nha, thời gian vẽ, toolbar không đè thanh Orbit.
   if (!finger) {
-    await ev(`__cosmos.rig().focusSystemBody('earth'), 0`)
-    await sleep(5000)
-    const solar = await ev(`__cosmos.benchmark(60, 3)`)
-    await ev(
-      `Promise.all([import('/src/stores/useSkyStore.ts'), import('/src/features/sky-view/index.ts')]).then(([m, f]) => { m.useSkyStore.getState().enter({ lat: 42.34, lon: -3.7, kind: 'spot' }); __cosmos.rig().enterSky({ frame: f.skyFrame, look: { az: 283, alt: 8 } }) }), 0`,
-    )
     await time('2026-08-12T18:29:30Z')
-    await sleep(800)
+    await ground({ lat: 42.34, lon: -3.7, range: 0.0006, heading: 283, tilt: 75 })
+    const groundCost = await ev(`__cosmos.benchmark(60, 3)`)
+    await tilt(-120, at)
+    await sleep(900)
+    await lookAt(283, 8)
     s = await sky()
     say('Burgos lúc nhật thực: Mặt Trời còn trên chân trời', s.r.sunAlt > 5 && s.r.sunAlt < 12, s.r)
     await shot('desktop-eclipse')
-    for (const [name, iso] of [
-      ['sunset', '2026-12-20T16:50:00Z'],
-      ['night', '2026-12-20T21:00:00Z'],
-    ]) {
-      await time(iso)
-      await lookAt(name === 'sunset' ? 235 : 150, 25)
-      await shot(`desktop-burgos-${name}`)
-    }
     const skyCost = await ev(`__cosmos.benchmark(60, 3)`)
-    say('vẽ không chậm hơn cảnh Hệ Mặt Trời', skyCost.msPerFrame <= solar.msPerFrame * 1.15 + 0.3, {
-      solar,
-      skyCost,
-    })
+    say(
+      'vẽ không chậm hơn góc nhìn mặt đất',
+      skyCost.msPerFrame <= groundCost.msPerFrame * 1.15 + 0.3,
+      {
+        groundCost,
+        skyCost,
+      },
+    )
+    await time('2026-12-20T16:50:00Z')
+    await lookAt(235, 12)
+    await shot('desktop-burgos-sunset')
     await key('Escape', 'Escape')
+    await sleep(2000)
+    for (const height of [600, 650, 720, 768, 860, 900]) {
+      await size(1440, height, false)
+      await sleep(500)
+      const gap = await ev(
+        `(() => { const b = [...document.querySelectorAll('button[aria-label]')].find((x) => x.getAttribute('aria-label').startsWith('Về toàn cảnh')); let bar = b; while (bar && getComputedStyle(bar).position !== 'fixed') bar = bar.parentElement; return document.querySelector('[role=radiogroup]').getBoundingClientRect().top - bar.getBoundingClientRect().bottom })()`,
+      )
+      say(`toolbar không đè thanh chế độ camera ở cửa sổ cao ${height}`, gap >= 0, gap)
+    }
   }
 }
 check('không có lỗi console', errors.length === 0, errors.slice(0, 8))

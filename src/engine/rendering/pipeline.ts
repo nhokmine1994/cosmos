@@ -65,3 +65,26 @@ export function registerScenePass(pass: ScenePass): () => void {
 export function pipelineScenePasses(): ReadonlySet<ScenePass> {
   return scenePasses
 }
+
+/**
+ * Bầu trời nhìn từ mặt đất: cảnh hệ sao vẽ nó sau mọi thiên thể ở xa và trước mặt đất ở gần, nên núi
+ * thật che đúng phần trời phía sau.
+ */
+export interface SkyBackdrop {
+  /** 0 = không vẽ, 1 = che hẳn cảnh không gian phía sau. */
+  fade: () => number
+  render: (state: RootState) => void
+}
+
+let backdrop: SkyBackdrop | null = null
+
+export function registerSkyBackdrop(b: SkyBackdrop): () => void {
+  backdrop = b
+  return () => {
+    if (backdrop === b) backdrop = null
+  }
+}
+
+export function skyBackdrop(): SkyBackdrop | null {
+  return backdrop
+}

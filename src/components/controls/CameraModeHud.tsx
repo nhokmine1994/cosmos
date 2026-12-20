@@ -55,8 +55,8 @@ function helpText(mode: InteractiveMode, k: (id: string) => string): string {
 function groundHelp(coarse: boolean, k: (id: string) => string): string {
   return coarse
     ? t(
-        '1 ngón: kéo mặt đất · Chụm: zoom · 2 ngón kéo: nghiêng / xoay',
-        'One finger: move the ground · Pinch: zoom · Two-finger drag: tilt / turn',
+        '1 ngón: kéo mặt đất · Chụm: zoom · 2 ngón kéo: nghiêng / xoay, vuốt lên nữa: ngắm trời',
+        'One finger: move the ground · Pinch: zoom · Two-finger drag: tilt / turn, keep swiping up: the sky',
       )
     : t(
         `Kéo trái: di chuyển · Kéo phải: nghiêng / xoay · Lăn: zoom · ${k('left')}/${k('right')} ${k('down')}/${k('up')} · ${k('recenter')}: hướng Bắc`,

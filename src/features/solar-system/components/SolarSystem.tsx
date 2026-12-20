@@ -86,7 +86,7 @@ export function SolarSystem() {
 
   useEffect(() => {
     const offScene = registerScenePass({
-      active: () => view.isVisible() && !isSkyActive(),
+      active: () => view.isVisible(),
       render: (state) => {
         const sel = useSelectionStore.getState()
         const ui = useUiStore.getState()
@@ -96,7 +96,7 @@ export function SolarSystem() {
         const reduced = useRenderQuality.getState().step.detail === 'reduced'
         view.render(state, {
           orbits: layers.orbits && !ui.uiHidden,
-          labels: layers.labels && !ui.uiHidden && ui.phase === 'explore',
+          labels: layers.labels && !ui.uiHidden && ui.phase === 'explore' && !isSkyActive(),
           starGlow: effects.starGlow,
           atmosphereGlow: effects.atmosphereGlow,
           // Ảnh chụp giữ chấm hành tinh và quỹ đạo, bỏ vòng chọn / rê chuột.

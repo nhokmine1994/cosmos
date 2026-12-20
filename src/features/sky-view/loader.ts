@@ -39,32 +39,3 @@ export async function loadMoonTexture(): Promise<Texture> {
   t.needsUpdate = true
   return t
 }
-
-/** Cạnh vùng ảnh lấy màu trung bình (px). */
-const SAMPLE_PX = 3
-let earth: Promise<HTMLImageElement> | null = null
-
-/** Màu Trái Đất (sRGB 0–1) tại một điểm, đọc từ ảnh có sẵn trong app; null khi không tải được. */
-export async function groundColorAt(
-  lat: number,
-  lon: number,
-): Promise<[number, number, number] | null> {
-  try {
-    const img = await (earth ??= loadImage(resolveTextureUrl('earth')!))
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = 1
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return null
-    const { naturalWidth: w, naturalHeight: h } = img
-    const clamp = (v: number, max: number) =>
-      Math.min(max - SAMPLE_PX, Math.max(0, v - SAMPLE_PX / 2))
-    const x = clamp(((((lon + 180) % 360) + 360) % 360) * (w / 360), w)
-    const y = clamp((90 - lat) * (h / 180), h)
-    ctx.drawImage(img, x, y, SAMPLE_PX, SAMPLE_PX, 0, 0, 1, 1)
-    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
-    return [r / 255, g / 255, b / 255]
-  } catch {
-    earth = null
-    return null
-  }
-}

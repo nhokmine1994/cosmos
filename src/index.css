@@ -77,7 +77,24 @@ canvas {
   animation: cosmos-glow 4s ease-in-out infinite;
 }
 
+/* Vòng lan ra quanh nút đang được giới thiệu. */
+@keyframes cosmos-ping {
+  from {
+    opacity: 0.9;
+    transform: none;
+  }
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+.cosmos-ping {
+  animation: cosmos-ping 1.8s ease-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .cosmos-ping,
   .cosmos-rise,
   .cosmos-glow {
     animation: none;

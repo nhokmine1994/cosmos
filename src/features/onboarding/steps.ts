@@ -7,6 +7,12 @@ export interface ControlHint {
   action: string
 }
 
+/** Nút kiến thức nhanh đang ở góc nào, bấm bằng gì. */
+export interface FactsButtonPlace {
+  corner: 'top' | 'bottom'
+  coarse: boolean
+}
+
 /** Tên phím đang gán cho một hành động (xem features/keybindings). */
 type KeyName = (actionId: string) => string
 
@@ -21,6 +27,8 @@ export interface OnboardingStep {
   /** Chuột và bàn phím. */
   mouse: (key: KeyName) => ControlHint[]
   touch: () => ControlHint[]
+  /** Chỉ vào nút kiến thức nhanh (nút được làm nổi trong chặng này). */
+  factsButton?: (at: FactsButtonPlace) => string
 }
 
 /**
@@ -131,6 +139,13 @@ export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
         action: t('vào lại Hệ Mặt Trời', 'return to the Solar System'),
       },
     ],
+    factsButton: ({ corner, coarse }) => {
+      const top = corner === 'top'
+      return t(
+        `nút ở góc phải ${top ? 'trên' : 'dưới'}: ${coarse ? 'chạm' : 'bấm'} để xem kiến thức nhanh về nơi đang xem`,
+        `button at the ${top ? 'top' : 'bottom'} right: ${coarse ? 'tap' : 'click'} it for quick facts about the place you are viewing`,
+      )
+    },
   },
   {
     id: 'earth',

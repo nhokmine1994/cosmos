@@ -12,6 +12,13 @@ Nhánh `onboarding` (từ `dev` `8f0c2e5`), gộp vào `dev`. Kế hoạch, mặ
 
 Bổ sung sau khi zoom Trái Đất lên `dev`: chặng Trái Đất có thêm dòng "Lăn vào Trái Đất: zoom xuống tận mặt đất" (cảm ứng: "Mở 2 ngón"). Video hướng dẫn tiếng Anh: lời thoại và cách quay lại ở [`video-script.md`](video-script.md); file video không nằm trong repo.
 
+Bổ sung 20/12/2026 (nhánh `facts-intro`), giới thiệu nút kiến thức nhanh `?`:
+
+- Chặng Hệ Mặt Trời có thêm dòng chỉ vào nút `?`, đúng góc theo cách cầm máy; nút hiện thật với vòng sáng, bấm thử được. Bảng mở thì thẻ nhường chỗ, đóng bảng thì về đúng chặng đó.
+- Điện thoại ngang: thẻ chuyển sang cạnh trái ở mọi chặng để không che nút ở góc phải dưới. Cửa sổ hẹp: thẻ thu bề ngang để chừa chỗ cho nút.
+- Người đã xem (hoặc bỏ qua trước chặng đó) thấy một gợi ý ngắn cạnh nút, một lần, tự ẩn sau 9 giây, không chặn chạm. Gợi ý chờ tới khi không còn câu hỏi khôi phục, thông báo, bảng hay Inspector. Cờ `cosmos-facts-hint`; luật ở `src/hooks/useFactsHint.ts`.
+- Bài E2E dùng hồ sơ mới mà không muốn thấy gợi ý thì đặt `localStorage['cosmos-facts-hint'] = '1'`.
+
 Sửa kèm: bảng Cài đặt trên máy tính cao hơn màn hình 1080p mà không cuộn được (có từ khi thêm bảng phím tắt), nay cuộn được; nút "BỎ QUA" lúc camera bay vào nay có tiếng Anh.
 
 ## Cấu trúc

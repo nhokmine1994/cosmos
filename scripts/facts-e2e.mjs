@@ -108,7 +108,7 @@ async function open() {
   navigating = false
   await until(`document.readyState === 'complete' && !!window.__cosmos`)
   await ev(
-    `localStorage.setItem('cosmos-onboarding', '1'); localStorage.setItem('cosmos-touch-help', '1')`,
+    `localStorage.setItem('cosmos-onboarding', '1'); localStorage.setItem('cosmos-touch-help', '1'); localStorage.setItem('cosmos-facts-hint', '1')`,
   )
   await sleep(1200)
   await click('CONTINUE WINDOWED')

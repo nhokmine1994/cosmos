@@ -55,9 +55,9 @@ npm run format       # Prettier
 
 **Mở app:** màn hình chào → ENTER COSMOS (Fullscreen; trình duyệt từ chối thì chạy cửa sổ + thông báo) hoặc CONTINUE WINDOWED → camera bay vào (BỎ QUA, hoặc kéo/lăn/bấm phím để cầm lái ngay). Không bao giờ tự bật Fullscreen nếu người dùng chưa bấm.
 
-**Kiến thức nhanh:** nút tròn có dấu `?` ở góc màn hình, biểu tượng đổi theo nơi đang xem (thiên hà, lõi, Hệ Mặt Trời, từng hành tinh, mặt đất, hệ xa, Creation Studio). Bấm để mở danh sách câu hỏi ngắn, chọn câu nào xem câu đó; không bao giờ tự mở. Nội dung Việt/Anh kèm nguồn ở `src/data/facts.json`; luật chọn nơi ở `src/features/facts/place.ts`.
+**Kiến thức nhanh:** nút tròn có dấu `?` ở góc màn hình, biểu tượng đổi theo nơi đang xem (thiên hà, lõi, Hệ Mặt Trời, từng hành tinh, mặt đất, hệ xa, Creation Studio). Bấm để mở danh sách câu hỏi ngắn, chọn câu nào xem câu đó; không bao giờ tự mở. Ai đã xem giới thiệu trước đó thấy một gợi ý ngắn cạnh nút, đúng một lần (cờ `cosmos-facts-hint` trong localStorage). Nội dung Việt/Anh kèm nguồn ở `src/data/facts.json`; luật chọn nơi ở `src/features/facts/place.ts`.
 
-**Giới thiệu lần đầu:** lần đầu trên mỗi thiết bị, thẻ giới thiệu dẫn qua 6 chặng (Milky Way → Hệ Mặt Trời → Sao Thổ) kèm cách điều khiển; Bỏ qua hoặc ESC bất cứ lúc nào. Xem lại: Cài đặt hoặc bảng Giới thiệu → **Xem lại giới thiệu**. Cờ `cosmos-onboarding` trong localStorage; nội dung ở `src/features/onboarding/steps.ts`.
+**Giới thiệu lần đầu:** lần đầu trên mỗi thiết bị, thẻ giới thiệu dẫn qua 6 chặng (Milky Way → Hệ Mặt Trời → Sao Thổ) kèm cách điều khiển, chặng Hệ Mặt Trời chỉ thêm nút `?` (kiến thức nhanh); Bỏ qua hoặc ESC bất cứ lúc nào. Xem lại: Cài đặt hoặc bảng Giới thiệu → **Xem lại giới thiệu**. Cờ `cosmos-onboarding` trong localStorage; nội dung ở `src/features/onboarding/steps.ts`.
 
 ## Cấu trúc
 

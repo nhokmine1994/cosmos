@@ -51,6 +51,25 @@ describe('onboarding steps', () => {
   })
 })
 
+describe('? button line', () => {
+  afterEach(() => setLang('vi'))
+
+  it('is on the Solar System stop only', () => {
+    expect(ONBOARDING_STEPS.filter((s) => s.factsButton).map((s) => s.id)).toEqual(['solar-system'])
+  })
+
+  it('names the corner and the gesture in both languages', () => {
+    const line = ONBOARDING_STEPS.find((s) => s.factsButton)!.factsButton!
+    expect(line({ corner: 'bottom', coarse: false })).toMatch(
+      /góc phải dưới: bấm .*kiến thức nhanh/,
+    )
+    expect(line({ corner: 'top', coarse: true })).toMatch(/góc phải trên: chạm/)
+    setLang('en')
+    expect(line({ corner: 'bottom', coarse: false })).toMatch(/bottom right: click .*quick facts/)
+    expect(line({ corner: 'top', coarse: true })).toMatch(/top right: tap/)
+  })
+})
+
 describe('onboarding flow', () => {
   const storage = new Map<string, string>()
   const here: CameraView = {

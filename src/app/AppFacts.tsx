@@ -12,6 +12,7 @@ import {
   topicsFor,
   type Place,
 } from '@/features/facts'
+import { useFactsHint } from '@/hooks/useFactsHint'
 import { t } from '@/i18n'
 import { useUiStore } from '@/stores/useUiStore'
 import { objectName } from './objectInfo'
@@ -64,11 +65,15 @@ function placeName(place: Place): string {
   }
 }
 
-/** Kiến thức nhanh: nút ở góc theo nơi đang xem; chỉ mở khi người dùng bấm. */
-export function AppFacts() {
+/**
+ * Kiến thức nhanh: nút ở góc theo nơi đang xem; chỉ mở khi người dùng bấm.
+ * `spotlight`: làm nổi nút khi phần giới thiệu đang chỉ vào nó.
+ */
+export function AppFacts({ spotlight = false }: { spotlight?: boolean }) {
   const open = useUiStore((s) => s.factsOpen)
   const setOpen = useUiStore((s) => s.setFactsOpen)
   const place = usePlace()
+  const hint = useFactsHint(spotlight)
   const button = useRef<HTMLButtonElement>(null)
   const wasOpen = useRef(open)
 
@@ -86,6 +91,8 @@ export function AppFacts() {
         place={place}
         placeName={placeName(place)}
         open={open}
+        spotlight={spotlight || hint}
+        hint={hint}
         onToggle={() => setOpen(!open)}
       />
       {open && (

@@ -153,7 +153,7 @@ const fits = () =>
     return {
       ok: !clipped && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight
         // Vật thể ở giữa màn hình không bị thẻ che.
-        && (r.top > innerHeight / 2 + 20 || r.left > innerWidth / 2 + 20)
+        && (r.top > innerHeight / 2 + 20 || r.right < innerWidth / 2 - 20)
         && bs.every((b) => b.height >= 44 && b.height < 50 && b.bottom <= innerHeight && b.right <= innerWidth)
         && document.documentElement.scrollWidth <= innerWidth && scroll.scrollWidth <= scroll.clientWidth,
       card: [r.left, r.top, r.right, r.bottom].map(Math.round),
@@ -162,6 +162,62 @@ const fits = () =>
   })()`)
 
 const len = (p) => Math.hypot(...p)
+const FACTS = `document.querySelector('button[aria-label^="Kiến thức nhanh:"], button[aria-label^="Quick facts:"]')`
+const PANEL = `document.querySelector('section[aria-label="Kiến thức nhanh"], section[aria-label="Quick facts"]')`
+const HINT = `[...document.querySelectorAll('[role=status] > span')].find((e) => /Kiến thức nhanh:|Quick facts:/.test(e.textContent))`
+/** Nút ? trong phần giới thiệu: chỉ có ở chặng Hệ Mặt Trời, nổi, đúng góc, không bị thẻ che. */
+async function checkFactsStop(name, i) {
+  const s = await ev(`(() => {
+    const b = ${FACTS}, c = ${CARD}, line = [...c.querySelectorAll('dd')].at(-1)
+    const told = /kiến thức nhanh|quick facts/.test(line.textContent)
+    if (!b) return { button: false, told }
+    const r = b.getBoundingClientRect(), k = c.getBoundingClientRect(), l = line.getBoundingClientRect()
+    const scroll = c.querySelector('[aria-live]').getBoundingClientRect()
+    return {
+      button: true, told, text: line.textContent, label: b.getAttribute('aria-label'),
+      spotlight: !!b.parentElement.querySelector('[data-spotlight]'),
+      corner: r.top < innerHeight / 2 ? 'top' : 'bottom',
+      right: r.left > innerWidth / 2 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight,
+      portrait: document.documentElement.dataset.layout === 'portrait',
+      clear: r.right + 8 <= k.left || r.left - 8 >= k.right || r.bottom + 8 <= k.top || r.top - 8 >= k.bottom,
+      tappable: b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)),
+      lineVisible: l.bottom <= scroll.bottom + 1 && l.top >= scroll.top,
+    }
+  })()`)
+  if (i !== 3) {
+    if (s.button || s.told) check(`${name}: no ? button at stop ${i + 1}`, false, s)
+    return
+  }
+  const corner = s.portrait ? /góc phải trên|top right/ : /góc phải dưới|bottom right/
+  check(
+    `${name}: ? button highlighted, line points to the right corner`,
+    s.button &&
+      s.told &&
+      s.spotlight &&
+      s.right &&
+      s.clear &&
+      s.tappable &&
+      s.lineVisible &&
+      (s.corner === 'top') === s.portrait &&
+      corner.test(s.text) &&
+      /Hệ Mặt Trời|Solar System/.test(s.label),
+    s,
+  )
+}
+/** Bấm thử nút ? giữa phần giới thiệu: bảng thay thẻ, đóng thì thẻ về đúng chặng. */
+async function tryFacts(name) {
+  const at = await title()
+  await ev(`${FACTS}.click()`)
+  await sleep(300)
+  const open = (await ev(`!!${PANEL}`)) && !(await title())
+  await shot(`${name}-facts-open`)
+  await key('Escape', 'Escape', 27)
+  await sleep(300)
+  check(
+    `${name}: ? opens facts, ESC returns to the same stop`,
+    open && !(await ev(`!!${PANEL}`)) && (await title()) === at,
+  )
+}
 const NAMES = ['milky-way', 'core', 'sun', 'solar-system', 'earth', 'saturn']
 const ANCHORS = [null, null, null, 'sun', 'earth', 'saturn']
 
@@ -192,6 +248,8 @@ try {
     ])
     const f = await fits()
     check(`stop ${i + 1} fits 1920x1080`, f.ok && f.hidden <= 0, f.card)
+    await checkFactsStop('desktop', i)
+    if (i === 3) await tryFacts('desktop')
     await shot(`desktop-${i + 1}-${NAMES[i]}`)
   }
   check('no session saved during the tour', (await session()) === null)
@@ -309,6 +367,7 @@ try {
     [320, 568],
     [568, 320],
     [768, 1024],
+    [640, 800],
   ]) {
     await size(w, h, true)
     await goto()
@@ -321,11 +380,13 @@ try {
       const ok = await arrive(i)
       const f = await fits()
       check(`${w}x${h} stop ${i + 1} reached, card fits`, ok && f.ok, f)
+      await checkFactsStop(`${w}x${h}`, i)
+      if (i === 3) await tryFacts(`${w}x${h}`)
       await shot(`${w}x${h}-${i + 1}`)
     }
     check(`${w}x${h}: touch hints`, /ngón|finger/i.test(await text()))
     if (w === 375 || w === 812) {
-      const [x, y] = w === 375 ? [120, 200] : [150, 180]
+      const [x, y] = w === 375 ? [120, 200] : [520, 180]
       const a = await view()
       await touch('touchStart', [[x, y]])
       for (let i = 1; i <= 10; i++) await touch('touchMove', [[x + i * 10, y]])
@@ -362,6 +423,52 @@ try {
       `${w}x${h}: finishing shows the interface`,
       !(await title()) && (await ev(`!!document.querySelector('nav')`)),
     )
+    await sleep(1500)
+    check(`${w}x${h}: no extra hint after the tour`, !(await ev(`!!${HINT}`)))
+  }
+
+  // ---- Đã xem giới thiệu từ trước khi có nút ?: gợi ý ngắn một lần, không bật lại cả tour ----
+  for (const [w, h, mobile] of [
+    [1920, 1080, false],
+    [375, 812, true],
+    [812, 375, true],
+  ]) {
+    const name = `returning ${w}x${h}`
+    await size(w, h, mobile)
+    await goto()
+    await ev(
+      `localStorage.removeItem('cosmos-facts-hint'); localStorage.setItem('cosmos-touch-help', '1')`,
+    )
+    await open()
+    await until(`!!document.querySelector('nav')`)
+    const asked = await until(
+      `!![...document.querySelectorAll('button')].find((b) => /^(Khôi phục|Restore)$/.test(b.textContent.trim()))`,
+      3000,
+    )
+    if (asked) {
+      await sleep(500)
+      check(`${name}: hint waits for the restore prompt`, !(await ev(`!!${HINT}`)))
+      if (!(await click('Bắt đầu mới'))) await click('Start fresh')
+    }
+    const shown = await until(`!!${HINT}`, 4000)
+    await sleep(1200)
+    const h1 = await ev(
+      `(() => { const e = ${HINT}; if (!e) return null; const r = e.getBoundingClientRect(); return { in: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, through: !e.contains(document.elementFromPoint(r.left + 20, r.top + 10)), box: [r.left, r.top, r.right, r.bottom].map(Math.round), text: e.textContent } })()`,
+    )
+    check(
+      `${name}: short hint, no tour, does not block touches`,
+      shown && !(await title()) && h1?.in && h1.through,
+      h1,
+    )
+    await shot(`returning-${w}`)
+    check(`${name}: hint goes away by itself`, await until(`!${HINT}`, 11000))
+    await open()
+    await until(`!!document.querySelector('nav')`)
+    await ev(
+      `import('/src/features/persistence/index.ts').then((m) => m.useSessionStore.getState().dismiss())`,
+    )
+    await sleep(2500)
+    check(`${name}: hint shown only once`, !(await ev(`!!${HINT}`)) && !(await title()))
   }
 } catch (e) {
   check('script ran to the end', false, String(e))

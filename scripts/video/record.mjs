@@ -643,7 +643,9 @@ try {
   }
   /** Vào thẳng: bỏ qua màn hình chào và phần giới thiệu. */
   const enter = async () => {
-    await ev(`localStorage.setItem('cosmos-onboarding', '1')`)
+    await ev(
+      `localStorage.setItem('cosmos-onboarding', '1'); localStorage.setItem('cosmos-facts-hint', '1')`,
+    )
     await click(OWN, 0.1)
     await click('CONTINUE WINDOWED', 0.1)
     await wait(8)

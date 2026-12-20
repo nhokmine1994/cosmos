@@ -33,6 +33,7 @@ import { AppCreationStudio } from './AppCreationStudio'
 import { AppEarthSurface } from './AppEarthSurface'
 import { AppEffectsPanel } from './AppEffectsPanel'
 import { AppFacts } from './AppFacts'
+import { AppGuideVideo } from './AppGuideVideo'
 import { AppInspector } from './AppInspector'
 import { AppLayersPanel } from './AppLayersPanel'
 import { AppLibraryPanel } from './AppLibraryPanel'
@@ -83,6 +84,8 @@ export function UiLayer() {
   const notify = useUiStore((s) => s.notify)
   // Điện thoại: bảng và Inspector cùng chỗ → khi mở bảng thì tạm ẩn Inspector / thanh thời gian.
   const factsOpen = useUiStore((s) => s.factsOpen)
+  const guideVideoOpen = useUiStore((s) => s.guideVideoOpen)
+  const setGuideVideoOpen = useUiStore((s) => s.setGuideVideoOpen)
   const sheetOpen = layout !== 'desktop' && (openPanel !== null || factsOpen)
   useUiShortcuts()
   useObjectShortcuts()
@@ -155,7 +158,11 @@ export function UiLayer() {
           {openPanel === 'library' && <AppLibraryPanel />}
           {openPanel === 'create' && <AppCreationStudio />}
           {openPanel === 'about' && (
-            <AboutPanel onClose={closePanel} onReplayTour={replayOnboarding} />
+            <AboutPanel
+              onClose={closePanel}
+              onReplayTour={replayOnboarding}
+              onPlayGuide={() => setGuideVideoOpen(true)}
+            />
           )}
           {openPanel === 'sandbox' && <AppSandbox />}
           {openPanel === 'exoplanets' && <AppExoplanetsPanel />}
@@ -179,6 +186,7 @@ export function UiLayer() {
         <IntroSkipButton onSkip={() => getCameraRig()?.skipFlight()} />
       )}
       {!uiHidden && <ToastStack />}
+      {guideVideoOpen && <AppGuideVideo />}
       {confirm && (
         <ConfirmDialog
           {...confirm}

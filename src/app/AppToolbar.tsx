@@ -7,6 +7,7 @@ import {
   ExploreIcon,
   ExitFullscreenIcon,
   ExoplanetsIcon,
+  GuideVideoIcon,
   HideUiIcon,
   InfoIcon,
   LayersIcon,
@@ -34,6 +35,8 @@ export function AppToolbar() {
   const hideUi = useUiStore((s) => s.setUiHidden)
   const openPanel = useUiStore((s) => s.openPanel)
   const togglePanel = useUiStore((s) => s.togglePanel)
+  const guideVideoOpen = useUiStore((s) => s.guideVideoOpen)
+  const setGuideVideoOpen = useUiStore((s) => s.setGuideVideoOpen)
   const cinematic = useCinematicStore((s) => s.active)
   const toggleCinematic = useCinematicStore((s) => s.toggle)
   const fullscreen = useFullscreenState()
@@ -116,6 +119,12 @@ export function AppToolbar() {
         label={t('Cài đặt', 'Settings')}
         pressed={openPanel === 'settings'}
         onClick={() => togglePanel('settings')}
+      />
+      <ToolbarButton
+        icon={<GuideVideoIcon />}
+        label={t('Video hướng dẫn', 'Guide video')}
+        pressed={guideVideoOpen}
+        onClick={() => setGuideVideoOpen(true)}
       />
       <ToolbarButton
         icon={<InfoIcon />}

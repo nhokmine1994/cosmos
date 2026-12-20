@@ -43,6 +43,8 @@ npm run format       # Prettier
 
 **Vị trí của tôi:** nút ống ngắm trên toolbar → giải thích → trình duyệt hỏi quyền → bay tới và đánh dấu. Toạ độ chỉ ở trong tab, không lưu, không gửi.
 
+**Ngắm trời từ mặt đất:** nút **Ngắm trời** trên thanh mặt đất (đứng đúng điểm đang zoom), hoặc nút trăng sao trên toolbar (vị trí của tôi nếu đã cho phép → điểm đang zoom → Hà Nội). Kéo để nhìn quanh và ngửa tới đỉnh đầu, lăn / chụm để phóng to, **Tới đêm** / **Tới ngày** để nhảy thời gian, **Thoát** hoặc **ESC** để về chỗ cũ. Sao, dải Ngân Hà, Mặt Trăng (đúng pha), Mặt Trời và hành tinh đúng vị trí theo ngày giờ trên thanh thời gian. Chi tiết: [docs/sky-view-summary.md](docs/sky-view-summary.md). Tạo lại dữ liệu: `node scripts/fetch-bright-stars.mjs`, `node scripts/fetch-milky-way.mjs`.
+
 **Cảm ứng (điện thoại / tablet):** 1 ngón kéo xoay · 2 ngón chụm/mở zoom, kéo cùng chiều pan · chạm chọn · chạm đúp Focus · nhấn giữ mở menu · chạm 3 ngón ẩn/hiện giao diện (khi ẩn có nút "Hiện giao diện"). Điện thoại dọc: toolbar ở đáy, bảng thành bottom sheet; ngang: toolbar bên trái.
 
 **Ngôn ngữ:** Tiếng Việt / English trong Cài đặt hoặc góc trên màn hình chào; đổi ngay toàn bộ giao diện, dữ liệu, tìm kiếm (tìm được bằng cả tên Việt và Anh).
@@ -158,6 +160,7 @@ Ghi lại trong lúc làm, chưa làm:
 - Bật/tắt từng nhóm hiệu ứng (spec §6.3): Bloom, Nebula, Dust…
 - Cinematic Mode: hành trình camera tự động nhiều điểm, dùng lại `CameraFlight`.
 - Mặt đất: ảnh EOxCloudless mới hơn nếu chấp nhận giấy phép phi thương mại; tìm địa danh; nhãn thành phố; bóng núi đổ.
+- Ngắm trời: đường nối và tên chòm sao, nguyệt thực (Mặt Trăng đỏ), chân trời theo địa hình thật, chạm vào sao / hành tinh để xem thông tin, xoay điện thoại để nhìn theo.
 - Tooltip xem nhanh khi rê chuột lên marker (tên + loại), trước khi click.
 - Danh mục lớn hơn (Hipparcos sáng nhất, Messier) nạp lười theo vùng; tìm kiếm khi đó chuyển sang Web Worker.
 - Tìm theo chòm sao ("Orion" → các sao của chòm), lọc kết quả theo loại.

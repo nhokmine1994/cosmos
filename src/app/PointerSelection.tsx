@@ -4,6 +4,7 @@ import { registerPointerHandlers } from '@/engine/camera'
 import { pickAt } from '@/engine/picking'
 import { selectObject } from '@/features/objects'
 import { useSelectionStore } from '@/stores/useSelectionStore'
+import { isSkyActive } from '@/stores/useSkyStore'
 import { useUiStore } from '@/stores/useUiStore'
 import { focusAny } from './navigation'
 
@@ -34,7 +35,7 @@ export function PointerSelection() {
         if (fingers >= 3 && ui.phase === 'explore') ui.toggleUiHidden()
       },
       onClick: (x, y, button, touch) => {
-        if (useUiStore.getState().phase !== 'explore') return
+        if (useUiStore.getState().phase !== 'explore' || isSkyActive()) return
         const id = pickAt(x, y, touch ? TOUCH_PICK_RADIUS : 0)
         const sel = useSelectionStore.getState()
         if (button === 2) {
@@ -63,7 +64,7 @@ export function PointerSelection() {
 
   useFrame(() => {
     const ui = useUiStore.getState()
-    const active = ui.phase === 'explore' && !ui.uiHidden
+    const active = ui.phase === 'explore' && !ui.uiHidden && !isSkyActive()
     const p = active ? pointer.current : null
     const hovered = p ? pickAt(p.x, p.y) : null
     const sel = useSelectionStore.getState()

@@ -6,6 +6,7 @@ import { MarkerField, type MarkerObject } from '@/features/objects'
 import { useAppStore } from '@/stores/useAppStore'
 import { displayedCreations, useCreationStore } from '@/stores/useCreationStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
+import { isSkyActive } from '@/stores/useSkyStore'
 import { useUiStore } from '@/stores/useUiStore'
 import type { CreatedStar } from '@/types/creation'
 import { createdStarLabels } from '../labels'
@@ -76,7 +77,7 @@ export function CreatedStarMarkers() {
     const app = useAppStore.getState()
     const sel = useSelectionStore.getState()
     field.update(state, delta, {
-      active: ui.phase === 'explore' && !ui.uiHidden,
+      active: ui.phase === 'explore' && !ui.uiHidden && !isSkyActive(),
       hiddenId: app.viewMode === 'solar-system' ? app.systemHost : null,
       layers: app.settings.layers,
       selectedId: sel.selectedId,

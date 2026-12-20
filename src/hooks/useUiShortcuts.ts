@@ -2,10 +2,12 @@ import { useEffect } from 'react'
 import { isAction } from '@/features/keybindings'
 import { endOnboarding } from '@/app/onboarding'
 import { takePhoto } from '@/app/photo'
+import { closeSky } from '@/app/sky'
 import { useCinematicStore } from '@/stores/useCinematicStore'
 import { useCreationStore } from '@/stores/useCreationStore'
 import { useOnboardingStore } from '@/stores/useOnboardingStore'
 import { useSelectionStore } from '@/stores/useSelectionStore'
+import { isSkyActive } from '@/stores/useSkyStore'
 import { useUiStore } from '@/stores/useUiStore'
 
 function isTyping(e: KeyboardEvent): boolean {
@@ -14,7 +16,7 @@ function isTyping(e: KeyboardEvent): boolean {
 }
 
 /**
- * ESC đóng lớp trên cùng: hộp xác nhận → menu chuột phải → kiến thức nhanh → form Creation Studio (về danh sách)
+ * ESC đóng lớp trên cùng: hộp xác nhận → chế độ ngắm trời → menu chuột phải → kiến thức nhanh → form Creation Studio (về danh sách)
  * → bảng đang mở → phần giới thiệu → bỏ chọn đối tượng.
  */
 function closeTopmost() {
@@ -24,6 +26,7 @@ function closeTopmost() {
   const creation = useCreationStore.getState()
   if (cin.active) cin.stop()
   else if (ui.confirm) ui.closeConfirm()
+  else if (isSkyActive()) closeSky()
   else if (sel.contextMenu) sel.closeContextMenu()
   else if (ui.factsOpen) ui.setFactsOpen(false)
   else if (ui.openPanel === 'create' && creation.draft) creation.setDraft(null)
@@ -48,6 +51,7 @@ export function useUiShortcuts() {
         isAction(e, 'cinematic') &&
         ui.phase === 'explore' &&
         !useOnboardingStore.getState().active &&
+        !isSkyActive() &&
         (!ui.uiHidden || useCinematicStore.getState().active)
       ) {
         useCinematicStore.getState().toggle()

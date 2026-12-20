@@ -192,6 +192,15 @@ export const LocateIcon = () => (
   </Icon>
 )
 
+/** Ngắm trời từ mặt đất: đường chân trời, trăng và sao. */
+export const SkyIcon = () => (
+  <Icon>
+    <path d="M2.5 19.5h19M5 19.5a7 4.5 0 0 1 14 0" />
+    <path d="M14.5 4.2a4 4 0 1 0 3.3 6 3.4 3.4 0 0 1-3.3-6z" />
+    <path d="M6.5 5.2v3M5 6.7h3M9 11.5h.01" />
+  </Icon>
+)
+
 export const SandboxIcon = () => (
   <Icon>
     <circle cx="12" cy="12" r="2.2" />

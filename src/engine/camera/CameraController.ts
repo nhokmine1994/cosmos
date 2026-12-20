@@ -3,6 +3,7 @@ import type { RootState } from '@react-three/fiber'
 import { Matrix4, PerspectiveCamera, Quaternion, Vector3, type Camera } from 'three'
 import { useAppStore } from '@/stores/useAppStore'
 import { useCinematicStore } from '@/stores/useCinematicStore'
+import { useSkyStore } from '@/stores/useSkyStore'
 import { useSurfaceStore } from '@/stores/useSurfaceStore'
 import { useUiStore } from '@/stores/useUiStore'
 import type { CameraMode } from '@/types/app'
@@ -14,7 +15,9 @@ import { FreeCameraModel, type ViewInfo } from './FreeCameraModel'
 import { InputController, type FrameInput } from './InputController'
 import { OrbitCameraModel, SIDE_PHI, TOP_PHI, type OrbitLimits } from './OrbitCameraModel'
 import { emitPointerClick, emitPointerHover, emitPointerMultiTap } from './pointerBus'
-import type { CameraRigApi, CameraView } from './rigApi'
+import { fovForAspect } from './fov'
+import type { CameraRigApi, CameraView, SkySite } from './rigApi'
+import { SkyCameraModel } from './SkyCameraModel'
 import {
   SURFACE_ENTER,
   SURFACE_EXIT,
@@ -210,6 +213,14 @@ export class CameraController {
   private cinematicStopIndex = -1
   /** Thời gian đã trôi tại chặng Cinematic hiện tại (giây). */
   private cinematicDwell = 0
+  /** Đang đứng trên mặt đất ngắm trời: chỗ đứng và những gì cần trả lại khi thoát. */
+  private sky: {
+    site: SkySite
+    view: CameraView
+    position: Vector3
+    quaternion: Quaternion
+  } | null = null
+  private readonly skyCam = new SkyCameraModel()
 
   constructor(camera: Camera, bounds: GalaxyBounds, maxDistance: number, origin: Vector3) {
     this.camera = camera
@@ -231,6 +242,7 @@ export class CameraController {
   api(): CameraRigApi {
     return {
       setPose: (position, target = [0, 0, 0]) => {
+        this.exitSky()
         if (this.scaleMode === 'system') this.exitSystem()
         this.flight = null
         this.cinematicStopIndex = -1
@@ -241,6 +253,7 @@ export class CameraController {
         this.activeMode = null
       },
       flyTo: (pose, seconds) => {
+        this.exitSky()
         if (this.scaleMode === 'system') {
           // Ra khỏi hệ trước (bay ra xa sao chủ), rồi bay tiếp trong thiên hà.
           this.pendingGalaxy = { pose, seconds }
@@ -258,12 +271,22 @@ export class CameraController {
       },
       getPose: () => this.galaxyPose(),
       focusSystemBody: (id, distanceAu) => {
+        this.exitSky()
         const host = getSystemDirectory()?.hostOf(id) ?? 'sun'
         this.goToHost(host, () => this.startBodyFlight(id, distanceAu))
       },
       scale: () => this.scaleMode,
-      getView: () => this.getView(),
-      setView: (view, seconds = 0) => this.setView(view, seconds),
+      getView: () => this.sky?.view ?? this.getView(),
+      setView: (view, seconds = 0) => {
+        this.exitSky()
+        this.setView(view, seconds)
+      },
+      enterSky: (site) => this.enterSky(site),
+      exitSky: () => this.exitSky(),
+      lookAtSky: (look) => {
+        if (this.sky) this.skyCam.lookAt(look)
+      },
+      getSkyLook: () => (this.sky ? { ...this.skyCam.look, fov: this.skyCam.fov } : null),
       setSurfaceTilt: (tilt) => {
         if (this.grounded) this.surface.setTilt(tilt)
       },
@@ -459,6 +482,11 @@ export class CameraController {
       responsiveness: store.settings.reducedMotion ? REDUCED_MOTION_RESPONSIVENESS : 1,
     }
 
+    if (this.sky) {
+      this.updateSky(frame, dt, view, state.size)
+      return
+    }
+
     this.stepCinematic(frame, dt, store.settings.reducedMotion)
 
     if (this.scaleMode === 'system') {
@@ -505,6 +533,52 @@ export class CameraController {
     model.update(frame, dt, view)
     model.applyTo(camera)
     this.checkEnterSystem()
+  }
+
+  /**
+   * Đứng trên mặt đất nhìn trời. Mọi trạng thái khác (thang đo, quỹ đạo, mặt đất, chuyến bay) để
+   * nguyên, chỉ ngừng cập nhật. Bầu trời chỉ phụ thuộc hướng nhìn; camera đặt tạm tại Mặt Trời.
+   */
+  private enterSky(site: SkySite) {
+    const { camera } = this
+    if (!this.sky) {
+      this.sky = {
+        site,
+        view: this.getView(),
+        position: camera.position.clone(),
+        quaternion: camera.quaternion.clone(),
+      }
+    } else this.sky.site = site
+    const aspect = camera instanceof PerspectiveCamera ? camera.aspect : 1
+    this.skyCam.start(site.look, fovForAspect(aspect))
+  }
+
+  private exitSky() {
+    const sky = this.sky
+    if (!sky) return
+    this.sky = null
+    this.camera.position.copy(sky.position)
+    this.camera.quaternion.copy(sky.quaternion)
+    if (this.camera instanceof PerspectiveCamera) {
+      this.setFov(this.camera, fovForAspect(this.camera.aspect))
+    }
+    useSkyStore.getState().leave()
+  }
+
+  private setFov(camera: PerspectiveCamera, fov: number) {
+    if (camera.fov === fov) return
+    camera.fov = fov
+    camera.updateProjectionMatrix()
+  }
+
+  private updateSky(frame: FrameInput, dt: number, view: ViewInfo, size: RootState['size']) {
+    const { camera, skyCam } = this
+    skyCam.setBaseFov(fovForAspect(size.width / Math.max(1, size.height)))
+    skyCam.update(frame, dt, view)
+    this.sky!.site.frame(_frame)
+    if (!this.hostPosition('sun', camera.position)) camera.position.copy(this.sunOrigin)
+    camera.quaternion.copy(_frame).multiply(skyCam.quaternion)
+    if (camera instanceof PerspectiveCamera) this.setFov(camera, skyCam.fov)
   }
 
   /** Huỷ chuyến bay / chuyển thang đang dở khi thoát Cinematic Mode, giữ camera tại chỗ. */
@@ -572,6 +646,7 @@ export class CameraController {
 
   /** Camera đang tự bay (thêm cả đoạn hạ xuống mặt đất). */
   get flying(): boolean {
+    if (this.sky) return false
     return this.inTransit || (this.grounded && this.surface.flying)
   }
 

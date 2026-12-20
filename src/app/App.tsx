@@ -12,7 +12,9 @@ import { SolarSystem } from '@/features/solar-system'
 import { CreatedStarGlows } from '@/features/creation'
 import { ExoStarGlows } from '@/features/exoplanets'
 import { NearbyStars } from '@/features/nearby-stars'
+import { SkyScene } from '@/features/sky-view'
 import { useAppStore } from '@/stores/useAppStore'
+import { useSkyStore } from '@/stores/useSkyStore'
 import { SceneOverlays } from './SceneOverlays'
 import { UiLayer } from './UiLayer'
 import { useUiStore } from '@/stores/useUiStore'
@@ -33,6 +35,8 @@ export default function App() {
   const showStars = useAppStore((s) => s.settings.layers.stars)
   const showNebulae = useAppStore((s) => s.settings.layers.nebulae)
   const effects = useAppStore((s) => s.settings.effects)
+  // Ngắm trời từ mặt đất có sao và dải Ngân Hà đo thật; mô hình thiên hà chỉ là minh hoạ.
+  const sky = useSkyStore((s) => s.active)
   // Số sao theo mức chất lượng (mức thấp nhất vẫn ≥ 200k).
   const galaxy = useMemo(
     () => ({ ...DEFAULT_GALAXY, starCount: STAR_COUNT_BY_QUALITY[quality] }),
@@ -62,17 +66,20 @@ export default function App() {
       <SceneCanvas paused={covered}>
         <SimClockDriver />
         <SolarSystem />
-        <Galaxy
-          config={galaxy}
-          showStars={showStars}
-          showNebulae={showNebulae}
-          showStarGlow={effects.starGlow}
-          showCosmicDust={effects.cosmicDust}
-          lowResScale={step.lowResScale}
-        />
-        <CreatedStarGlows />
-        <NearbyStars />
-        <ExoStarGlows />
+        <SkyScene />
+        <group visible={!sky}>
+          <Galaxy
+            config={galaxy}
+            showStars={showStars}
+            showNebulae={showNebulae}
+            showStarGlow={effects.starGlow}
+            showCosmicDust={effects.cosmicDust}
+            lowResScale={step.lowResScale}
+          />
+          <CreatedStarGlows />
+          <NearbyStars />
+          <ExoStarGlows />
+        </group>
         <SceneOverlays />
         <CameraRig
           bounds={GALAXY_BOUNDS}

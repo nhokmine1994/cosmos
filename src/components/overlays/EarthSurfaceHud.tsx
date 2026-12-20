@@ -9,6 +9,8 @@ interface EarthSurfaceHudProps {
   tilted: boolean
   onToggleTilt: () => void
   onNorth: () => void
+  /** Đứng xuống đất tại điểm này, ngửa lên nhìn trời. */
+  onSky: () => void
   /** Góc xoay của la bàn (độ). */
   heading: number
 }
@@ -52,6 +54,14 @@ export function EarthSurfaceHud(p: EarthSurfaceHudProps) {
           <path d="M12 22l4-10H8z" fill="currentColor" opacity="0.6" />
         </svg>
         {t('Bắc', 'N')}
+      </button>
+      <button
+        type="button"
+        onClick={p.onSky}
+        title={t('Đứng tại đây và ngửa lên nhìn trời', 'Stand here and look up at the sky')}
+        className={`${BUTTON} bg-white/10`}
+      >
+        {t('Ngắm trời', 'Look up')}
       </button>
     </section>
   )

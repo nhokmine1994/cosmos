@@ -66,7 +66,7 @@ function flyTo(fix: GeoFix) {
   )
 }
 
-async function locate() {
+async function locate(onFix: (fix: GeoFix) => void = flyTo) {
   const store = useLocationStore.getState()
   if (store.locating) return
   const { notify, dismissToastKey } = useUiStore.getState()
@@ -80,7 +80,7 @@ async function locate() {
   }
   dismissToastKey(TOAST_KEY)
   useLocationStore.getState().setLocation(result.fix)
-  flyTo(result.fix)
+  onFix(result.fix)
 }
 
 /**
@@ -92,14 +92,27 @@ export function requestMyLocation() {
     void locate()
     return
   }
-  useUiStore.getState().askConfirm({
+  requestLocationFor({
     title: t('Bay tới vị trí của bạn?', 'Fly to your location?'),
     message: t(
       'Trình duyệt sẽ hỏi quyền dùng vị trí. COSMOS chỉ dùng để bay tới và đánh dấu trên Trái Đất: toạ độ nằm trong tab này, không được lưu và không gửi đi; tải lại trang là quên. Lưu ý: ảnh bản đồ quanh đó tải từ máy chủ của EOX và AWS, nên họ biết khu vực bạn đang xem.',
       'Your browser will ask for permission. COSMOS only uses your location to fly there and mark it on Earth: the coordinates stay in this tab, are never saved or sent, and are forgotten on reload. Note: map tiles around it are loaded from EOX and AWS servers, so they can tell which area you are viewing.',
     ),
+    onFix: flyTo,
+  })
+}
+
+/** Giải thích rồi mới hỏi vị trí; có vị trí thì gọi `onFix`. */
+export function requestLocationFor(request: {
+  title: string
+  message: string
+  onFix: (fix: GeoFix) => void
+}) {
+  useUiStore.getState().askConfirm({
+    title: request.title,
+    message: request.message,
     confirmLabel: t('Tiếp tục', 'Continue'),
     tone: 'neutral',
-    onConfirm: () => void locate(),
+    onConfirm: () => void locate(request.onFix),
   })
 }

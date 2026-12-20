@@ -1,5 +1,7 @@
 # Lời thoại video hướng dẫn COSMOS (tiếng Anh)
 
+Bản tiếng Việt: [`video-script.vi.md`](video-script.vi.md).
+
 Video 1080p60, khoảng 2 đến 3 phút. Giọng đọc: Microsoft Mark (en-US, có sẵn trong Windows). Phụ đề dùng đúng các câu dưới đây.
 
 `scripts/video/` đọc file này để tạo giọng đọc và phụ đề: mỗi `## tên-đoạn` là một đoạn, mỗi dòng bắt đầu bằng `>` là một câu. Sửa câu chữ ở đây rồi chạy lại. Đổi tên hoặc số câu thì phải sửa cả `scripts/video/record.mjs`.

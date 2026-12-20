@@ -1,11 +1,12 @@
 // Ghép hình + giọng đọc + phụ đề thành MP4.
-// node scripts/video/build.mjs <thư mục làm việc> <thư mục xuất> <ffmpeg.exe>
+// node scripts/video/build.mjs <thư mục làm việc> <thư mục xuất> <ffmpeg.exe> [--lang=vi]
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { readScript } from './script.mjs'
+import { readArgs, readScript } from './script.mjs'
 
-const [, , dir, out, ffmpeg] = process.argv
+const { lang, args } = readArgs()
+const [dir, out, ffmpeg] = args
 const FPS = 60
 const voice = JSON.parse(readFileSync(join(dir, 'voice.json'), 'utf8'))
 const clips = JSON.parse(readFileSync(join(dir, 'clips.json'), 'utf8'))
@@ -14,7 +15,7 @@ const TOP = new Set(['splash', 'tour'])
 
 const lines = []
 let total = 0
-const order = readScript().map((s) => s.id)
+const order = readScript(lang).map((s) => s.id)
 for (const id of order) {
   const clip = clips[id]
   for (const { line, frame } of clip.marks) {
@@ -44,7 +45,7 @@ const wrap = (text, nl) => {
   return text.slice(0, at) + nl + text.slice(at + 1)
 }
 writeFileSync(
-  join(out, 'cosmos-guide-en.srt'),
+  join(out, `cosmos-guide-${lang}.srt`),
   lines
     .map(
       (l, i) =>
@@ -84,7 +85,7 @@ for (const l of lines) {
 }
 writeFileSync(join(dir, 'voice.pcm'), track)
 
-const target = join(out, 'cosmos-guide-en.mp4')
+const target = join(out, `cosmos-guide-${lang}.mp4`)
 execFileSync(
   ffmpeg,
   [
@@ -95,6 +96,7 @@ execFileSync(
     ...['-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p'],
     ...['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'],
     ...['-c:a', 'aac', '-b:a', '160k', '-ac', '2', '-movflags', '+faststart'],
+    ...['-metadata:s:a:0', `language=${lang === 'vi' ? 'vie' : 'eng'}`],
     ...['-metadata', 'title=COSMOS guide', target],
   ],
   { cwd: dir, stdio: 'inherit' },

@@ -103,6 +103,12 @@
   }
   nativeRaf(loop)
 
+  const CREDITS =
+    window.__videoLang === 'vi'
+      ? `Ảnh vệ tinh: EOxCloudless 2024 by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0<br>
+          Địa hình: Mapzen Terrain Tiles · Quỹ đạo: NASA/JPL · Hệ hành tinh xa: NASA Exoplanet Archive · Lời đọc: giọng máy`
+      : `Satellite imagery: EOxCloudless 2024 by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0<br>
+          Terrain: Mapzen Terrain Tiles · Orbits: NASA/JPL · Narration: synthetic voice`
   let layer = null
   const ui = () => {
     if (layer?.root.isConnected) return layer
@@ -113,8 +119,7 @@
         <div style="font-size:76px;font-weight:200;letter-spacing:.42em;text-indent:.42em">COSMOS</div>
         <div style="margin-top:26px;font-size:27px;font-weight:300;color:#ffffffb3">Explore the galaxy beyond your imagination.</div>
         <div style="position:absolute;bottom:56px;font-size:17px;line-height:1.7;color:#ffffff99">
-          Satellite imagery: EOxCloudless 2024 by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0<br>
-          Terrain: Mapzen Terrain Tiles · Orbits: NASA/JPL · Narration: synthetic voice</div>
+          ${CREDITS}</div>
       </div>
       <div data-key style="position:absolute;right:48px;bottom:150px;opacity:0;font:600 30px ui-sans-serif,system-ui;color:#fff;background:#000c;border:2px solid #fff8;border-radius:12px;padding:10px 22px"></div>
       <div data-ring style="position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;border:3px solid #7dd3fc;opacity:0"></div>

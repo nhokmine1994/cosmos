@@ -31,6 +31,7 @@ import { AppContextMenu } from './AppContextMenu'
 import { AppCreationStudio } from './AppCreationStudio'
 import { AppEarthSurface } from './AppEarthSurface'
 import { AppEffectsPanel } from './AppEffectsPanel'
+import { AppFacts } from './AppFacts'
 import { AppInspector } from './AppInspector'
 import { AppLayersPanel } from './AppLayersPanel'
 import { AppLibraryPanel } from './AppLibraryPanel'
@@ -79,7 +80,8 @@ export function UiLayer() {
   const setUiHidden = useUiStore((s) => s.setUiHidden)
   const notify = useUiStore((s) => s.notify)
   // Điện thoại: bảng và Inspector cùng chỗ → khi mở bảng thì tạm ẩn Inspector / thanh thời gian.
-  const sheetOpen = layout !== 'desktop' && openPanel !== null
+  const factsOpen = useUiStore((s) => s.factsOpen)
+  const sheetOpen = layout !== 'desktop' && (openPanel !== null || factsOpen)
   useUiShortcuts()
   useObjectShortcuts()
   useCreationShortcuts()
@@ -153,10 +155,12 @@ export function UiLayer() {
           {openPanel === 'sandbox' && <AppSandbox />}
           {openPanel === 'exoplanets' && <AppExoplanetsPanel />}
           <AppRestorePrompt />
-          {!sheetOpen && <AppInspector />}
+          {/* Bảng kiến thức nằm cùng góc với Inspector. */}
+          {!sheetOpen && !factsOpen && <AppInspector />}
           <AppContextMenu />
           {inSystem && !sheetOpen && <AppTimeline />}
           <CameraModeHud />
+          {openPanel !== 'sandbox' && <AppFacts />}
         </>
       )}
       {exploring && cinematic && <CinematicOverlay />}

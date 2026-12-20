@@ -13,7 +13,7 @@ function isTyping(e: KeyboardEvent): boolean {
 }
 
 /**
- * ESC đóng lớp trên cùng: hộp xác nhận → menu chuột phải → form Creation Studio (về danh sách)
+ * ESC đóng lớp trên cùng: hộp xác nhận → menu chuột phải → kiến thức nhanh → form Creation Studio (về danh sách)
  * → bảng đang mở → phần giới thiệu → bỏ chọn đối tượng.
  */
 function closeTopmost() {
@@ -24,6 +24,7 @@ function closeTopmost() {
   if (cin.active) cin.stop()
   else if (ui.confirm) ui.closeConfirm()
   else if (sel.contextMenu) sel.closeContextMenu()
+  else if (ui.factsOpen) ui.setFactsOpen(false)
   else if (ui.openPanel === 'create' && creation.draft) creation.setDraft(null)
   else if (ui.openPanel) ui.closePanel()
   else if (useOnboardingStore.getState().active) endOnboarding()

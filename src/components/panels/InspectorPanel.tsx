@@ -44,12 +44,12 @@ const CLASS_STYLE: Record<DataClass, string> = {
 const BUTTON =
   'flex items-center gap-1.5 rounded-lg border border-white/15 px-2.5 py-1.5 text-xs text-white/80 transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:outline-none'
 
-/** Inspector bên phải: thông tin đối tượng đang chọn. Chỉ hiển thị. */
+/** Inspector bên phải (chừa góc dưới cho nút kiến thức nhanh): đối tượng đang chọn. Chỉ hiển thị. */
 export function InspectorPanel(p: InspectorPanelProps) {
   return (
     <section
       aria-label={`${t('Thông tin', 'Details')}: ${p.name}`}
-      className="cosmos-rise phone-p:top-[3.25rem] phone-p:right-2 phone-p:left-2 phone-p:max-h-[42vh] phone-p:w-auto phone-p:max-w-none phone-l:top-2 phone-l:right-[max(0.5rem,env(safe-area-inset-right))] phone-l:max-h-[calc(100dvh-1rem)] phone-l:w-[min(20rem,40vw)] fixed top-4 right-4 z-30 flex max-h-[calc(100vh-2rem)] w-[22rem] max-w-[calc(100vw-2rem)] flex-col rounded-2xl border border-white/10 bg-black/70 text-sm text-white/85 shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
+      className="cosmos-rise phone-p:top-[3.25rem] phone-p:right-2 phone-p:left-2 phone-p:max-h-[42vh] phone-p:w-auto phone-p:max-w-none phone-l:top-2 phone-l:right-[max(0.5rem,env(safe-area-inset-right))] phone-l:max-h-[calc(100dvh-4.5rem)] phone-l:w-[min(20rem,40vw)] fixed top-4 right-4 z-30 flex max-h-[calc(100dvh-5.5rem)] w-[22rem] max-w-[calc(100vw-2rem)] flex-col rounded-2xl border border-white/10 bg-black/70 text-sm text-white/85 shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
     >
       <header className="flex items-start gap-2 p-4 pb-3">
         <button

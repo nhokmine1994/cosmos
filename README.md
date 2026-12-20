@@ -55,6 +55,8 @@ npm run format       # Prettier
 
 **Mở app:** màn hình chào → ENTER COSMOS (Fullscreen; trình duyệt từ chối thì chạy cửa sổ + thông báo) hoặc CONTINUE WINDOWED → camera bay vào (BỎ QUA, hoặc kéo/lăn/bấm phím để cầm lái ngay). Không bao giờ tự bật Fullscreen nếu người dùng chưa bấm.
 
+**Kiến thức nhanh:** nút tròn có dấu `?` ở góc màn hình, biểu tượng đổi theo nơi đang xem (thiên hà, lõi, Hệ Mặt Trời, từng hành tinh, mặt đất, hệ xa, Creation Studio). Bấm để mở danh sách câu hỏi ngắn, chọn câu nào xem câu đó; không bao giờ tự mở. Nội dung Việt/Anh kèm nguồn ở `src/data/facts.json`; luật chọn nơi ở `src/features/facts/place.ts`.
+
 **Giới thiệu lần đầu:** lần đầu trên mỗi thiết bị, thẻ giới thiệu dẫn qua 6 chặng (Milky Way → Hệ Mặt Trời → Sao Thổ) kèm cách điều khiển; Bỏ qua hoặc ESC bất cứ lúc nào. Xem lại: Cài đặt hoặc bảng Giới thiệu → **Xem lại giới thiệu**. Cờ `cosmos-onboarding` trong localStorage; nội dung ở `src/features/onboarding/steps.ts`.
 
 ## Cấu trúc
@@ -78,6 +80,7 @@ src/
     solar-system/  ephemeris/ (Kepler, hệ toạ độ) · model/ (vị trí theo thời gian, thang kích thước, thông tin) ·
                textures/ (thủ tục, Web Worker) · view/ (cảnh AU, floating origin) · components/
     exoplanets/    15 hệ hành tinh có thật (chỉ đọc): dữ liệu, kiểu dáng minh hoạ, thông tin, marker
+    facts/         Kiến thức nhanh: nơi đang xem → danh sách chủ đề (nội dung ở src/data/facts.json)
     persistence/   snapshot.ts (kiểu + kiểm tra file, thuần) · session (chụp/áp dụng phiên, tự lưu) · exportFile (xuất/nhập)
     creation/  model/ (giới hạn, vật lý, sinh hệ, lịch sử Undo, đọc dữ liệu — thuần) · actions · info · directory (hệ sao cho camera) ·
                view/ + components/ (sao tự tạo ở thang thiên hà)
@@ -92,6 +95,7 @@ tests/         Unit test (Vitest); fixtures/ (file xuất mẫu)
 scripts/       persistence-e2e.mjs: thử lưu/khôi phục/nhập trên Chrome, Edge headless;
                earth-zoom-e2e.mjs: zoom mặt đất, mất mạng, cảm ứng, định vị (cần dev server);
                exoplanets-e2e.mjs: vào 15 hệ hành tinh xa, tìm kiếm, khôi phục, điện thoại (cần dev server);
+               facts-e2e.mjs: kiến thức nhanh ở mọi nơi, 8 cỡ màn hình, cảm ứng (cần dev server);
                onboarding-e2e.mjs: thử phần giới thiệu lần đầu (máy tính + điện thoại giả lập)
 docs/          Spec 1.1, đối chiếu spec, tóm tắt từng phase
 ```

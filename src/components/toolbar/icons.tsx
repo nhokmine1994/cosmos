@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 /** Bộ icon nét mảnh 24×24 nội tuyến (không tải font/icon ngoài). */
-function Icon({ children }: { children: ReactNode }) {
+export function Icon({ children }: { children: ReactNode }) {
   return (
     <svg
       viewBox="0 0 24 24"

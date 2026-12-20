@@ -53,6 +53,8 @@ interface UiState {
   /** Toolbar thu gọn thành tab nhỏ (lưu). */
   toolbarCollapsed: boolean
   openPanel: PanelId | null
+  /** Bảng kiến thức nhanh: mở được cùng lúc với bảng khác (vd. Creation Studio). Không lưu. */
+  factsOpen: boolean
   confirm: ConfirmRequest | null
 
   setPhase: (phase: ScreenPhase) => void
@@ -66,6 +68,7 @@ interface UiState {
   setToolbarCollapsed: (collapsed: boolean) => void
   togglePanel: (panel: PanelId) => void
   closePanel: () => void
+  setFactsOpen: (open: boolean) => void
   askConfirm: (request: ConfirmRequest) => void
   closeConfirm: () => void
 }
@@ -80,6 +83,7 @@ export const useUiStore = create<UiState>()(
       toasts: [],
       toolbarCollapsed: false,
       openPanel: null,
+      factsOpen: false,
       confirm: null,
 
       setPhase: (phase) => set({ phase }),
@@ -95,8 +99,11 @@ export const useUiStore = create<UiState>()(
         })),
       dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
       setToolbarCollapsed: (toolbarCollapsed) => set({ toolbarCollapsed }),
-      togglePanel: (panel) => set((s) => ({ openPanel: s.openPanel === panel ? null : panel })),
+      // Mở bảng khác thì bảng kiến thức nhường chỗ (điện thoại chỉ đủ chỗ cho một bảng).
+      togglePanel: (panel) =>
+        set((s) => ({ openPanel: s.openPanel === panel ? null : panel, factsOpen: false })),
       closePanel: () => set({ openPanel: null }),
+      setFactsOpen: (factsOpen) => set({ factsOpen }),
       askConfirm: (confirm) => set({ confirm }),
       closeConfirm: () => set({ confirm: null }),
       dismissToastKey: (key) => set((s) => ({ toasts: s.toasts.filter((t) => t.key !== key) })),

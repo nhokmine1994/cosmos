@@ -52,6 +52,7 @@ export function goToOnboardingStep(index: number) {
 
 function start() {
   useUiStore.getState().closePanel()
+  useUiStore.getState().setFactsOpen(false)
   useOnboardingStore.getState().set({ active: true })
   goToOnboardingStep(0)
 }

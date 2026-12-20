@@ -85,3 +85,8 @@ Nguồn duy nhất app gọi ra ngoài lúc chạy. Chỉ tải khi camera cách
   - HR 8799: bán trục lớn và chu kỳ lấy từ Zurlo et al. 2016, vì số trong bảng gộp đến từ nhiều bài báo và làm quỹ đạo cắt nhau.
   - Kepler-186, Kepler-90: bán trục lớn tính lại từ chu kỳ và khối lượng sao, vì số trong bảng gộp trái định luật Kepler tới 30 %.
 - **Không phải dữ liệu**: màu, mây, bề mặt, hướng mặt phẳng quỹ đạo và hướng cận điểm là minh hoạ. Riêng tông xanh của HD 189733 b theo phép đo của kính Hubble.
+
+## Kiến thức nhanh
+
+- **Nguồn số liệu**: NASA, ESA, ESO, NOAA và Copernicus; tên và địa chỉ từng trang nằm trong `sources` của `src/data/facts.json`, hiện dưới mỗi câu trả lời trong app. Đối chiếu ngày 20/12/2026.
+- Lời văn do COSMOS viết, không chép từ trang nguồn. Định nghĩa hành tinh của IAU (2006) dẫn qua trang _Dwarf Planets_ của NASA.

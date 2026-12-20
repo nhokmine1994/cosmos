@@ -1,0 +1,1380 @@
+{
+  "version": 1,
+  "note": "Kiến thức nhanh: câu hỏi ngắn theo nơi đang xem. Mọi số liệu đối chiếu với trang nguồn trong `sources` vào ngày `checked`. Số hay thay đổi (vệ tinh, ngoại hành tinh) ghi thời điểm ngay trong câu trả lời.",
+  "checked": "2026-12-20",
+  "sources": {
+    "nasa-galaxies": {
+      "name": "NASA — Galaxies",
+      "url": "https://science.nasa.gov/universe/galaxies/"
+    },
+    "nasa-milkyway": {
+      "name": "NASA Imagine the Universe — The Milky Way",
+      "url": "https://imagine.gsfc.nasa.gov/science/objects/milkyway1.html"
+    },
+    "esa-galaxy": {
+      "name": "ESA Gaia — Guide to our galaxy",
+      "url": "https://www.esa.int/articles/about-us/directorates/science/gaia/guide-to-our-galaxy"
+    },
+    "nasa-andromeda": {
+      "name": "NASA / ESA Hubble — Milky Way and Andromeda",
+      "url": "https://science.nasa.gov/missions/hubble/apocalypse-when-hubble-casts-doubt-on-certainty-of-galactic-collision/"
+    },
+    "nasa-blackholes": {
+      "name": "NASA — Black Holes",
+      "url": "https://science.nasa.gov/universe/black-holes/"
+    },
+    "eso-eht": {
+      "name": "ESO — First image of Sagittarius A*",
+      "url": "https://www.eso.org/public/news/eso2208-eht-mw/"
+    },
+    "eso-s2": {
+      "name": "ESO — Star S2 near Sagittarius A*",
+      "url": "https://www.eso.org/public/news/eso1825/"
+    },
+    "eso-centre": {
+      "name": "ESO — Stars around the galactic centre",
+      "url": "https://www.eso.org/public/news/eso0846/"
+    },
+    "nasa-stars": { "name": "NASA — Stars", "url": "https://science.nasa.gov/universe/stars/" },
+    "esa-starcolour": {
+      "name": "ESA — Stellar Radiation & Stellar Types",
+      "url": "https://sci.esa.int/web/education/-/35774-stellar-radiation-stellar-types"
+    },
+    "nasa-solarsystem": {
+      "name": "NASA — Solar System: Facts",
+      "url": "https://science.nasa.gov/solar-system/solar-system-facts/"
+    },
+    "nasa-dwarf": {
+      "name": "NASA — Dwarf Planets (IAU 2006 definition)",
+      "url": "https://science.nasa.gov/dwarf-planets/"
+    },
+    "nasa-sun": { "name": "NASA — Sun: Facts", "url": "https://science.nasa.gov/sun/facts/" },
+    "nasa-mercury": {
+      "name": "NASA — Mercury: Facts",
+      "url": "https://science.nasa.gov/mercury/facts/"
+    },
+    "nasa-venus": {
+      "name": "NASA — Venus: Facts",
+      "url": "https://science.nasa.gov/venus/venus-facts/"
+    },
+    "nasa-earth": { "name": "NASA — Earth: Facts", "url": "https://science.nasa.gov/earth/facts/" },
+    "nasa-moon": { "name": "NASA — Moon: Facts", "url": "https://science.nasa.gov/moon/facts/" },
+    "nssdc-moon": {
+      "name": "NASA NSSDC — Moon Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html"
+    },
+    "nasa-mars": { "name": "NASA — Mars: Facts", "url": "https://science.nasa.gov/mars/facts/" },
+    "nasa-olympus": {
+      "name": "NASA Photojournal — Olympus Mons",
+      "url": "https://science.nasa.gov/photojournal/pj-olympus-mons-lava-flows-2/"
+    },
+    "nasa-jupiter": {
+      "name": "NASA — Jupiter: Facts",
+      "url": "https://science.nasa.gov/jupiter/jupiter-facts/"
+    },
+    "nasa-juno": {
+      "name": "NASA Juno — Great Red Spot",
+      "url": "https://science.nasa.gov/missions/juno/nasas-juno-probes-the-depths-of-jupiters-great-red-spot/"
+    },
+    "nasa-saturn": {
+      "name": "NASA — Saturn: Facts",
+      "url": "https://science.nasa.gov/saturn/facts/"
+    },
+    "nasa-saturnmoons": {
+      "name": "NASA — Saturn Moons",
+      "url": "https://science.nasa.gov/saturn/moons/"
+    },
+    "nasa-titan": { "name": "NASA — Titan", "url": "https://science.nasa.gov/saturn/moons/titan/" },
+    "nasa-uranus": {
+      "name": "NASA — Uranus: Facts",
+      "url": "https://science.nasa.gov/uranus/facts/"
+    },
+    "nasa-neptune": {
+      "name": "NASA — Neptune: Facts",
+      "url": "https://science.nasa.gov/neptune/neptune-facts/"
+    },
+    "nssdc-neptune": {
+      "name": "NASA NSSDC — Neptune Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html"
+    },
+    "nasa-atmosphere": {
+      "name": "NASA — Earth's Atmosphere",
+      "url": "https://science.nasa.gov/earth/earth-atmosphere/earths-atmosphere-a-multi-layered-cake/"
+    },
+    "noaa-highest": {
+      "name": "NOAA — Highest point on Earth",
+      "url": "https://oceanservice.noaa.gov/facts/highestpoint.html"
+    },
+    "noaa-depth": {
+      "name": "NOAA — How deep is the ocean?",
+      "url": "https://oceanservice.noaa.gov/facts/oceandepth.html"
+    },
+    "copernicus-s2": {
+      "name": "Copernicus — Sentinel-2 Mission",
+      "url": "https://sentiwiki.copernicus.eu/web/s2-mission"
+    },
+    "nasa-exoplanets": {
+      "name": "NASA — Exoplanets",
+      "url": "https://science.nasa.gov/exoplanets/"
+    },
+    "nasa-exofacts": {
+      "name": "NASA — Exoplanets: Facts",
+      "url": "https://science.nasa.gov/exoplanets/facts/"
+    },
+    "nasa-exofind": {
+      "name": "NASA — How We Find and Characterize",
+      "url": "https://science.nasa.gov/exoplanets/how-we-find-and-characterize/"
+    },
+    "nasa-habitable": {
+      "name": "NASA — The Habitable Zone",
+      "url": "https://science.nasa.gov/exoplanets/habitable-zone/"
+    },
+    "nasa-archive": {
+      "name": "NASA Exoplanet Archive",
+      "url": "https://exoplanetarchive.ipac.caltech.edu/"
+    },
+    "nasa-kepler-laws": {
+      "name": "NASA — Orbits and Kepler's Laws",
+      "url": "https://science.nasa.gov/resource/orbits-and-keplers-laws/"
+    },
+    "eso-proxima": {
+      "name": "ESO — Planet around Proxima Centauri",
+      "url": "https://www.eso.org/public/news/eso1629/"
+    },
+    "eso-barnard": {
+      "name": "ESO — Planet around Barnard's star",
+      "url": "https://www.eso.org/public/news/eso2414/"
+    },
+    "nasa-epseri": {
+      "name": "NASA — Epsilon Eridani b",
+      "url": "https://science.nasa.gov/exoplanet-catalog/epsilon-eridani-b/"
+    },
+    "nasa-trappist": {
+      "name": "NASA — TRAPPIST-1",
+      "url": "https://science.nasa.gov/exoplanets/trappist1/"
+    },
+    "nasa-55cnc": {
+      "name": "NASA Webb — 55 Cancri e",
+      "url": "https://science.nasa.gov/missions/webb/nasas-webb-hints-at-possible-atmosphere-surrounding-rocky-exoplanet/"
+    },
+    "eso-lhs1140": {
+      "name": "ESO — LHS 1140 b",
+      "url": "https://www.eso.org/public/news/eso1712/"
+    },
+    "nasa-hd189733": {
+      "name": "NASA Hubble — HD 189733 b",
+      "url": "https://science.nasa.gov/missions/hubble/nasa-hubble-finds-a-true-blue-planet/"
+    },
+    "nasa-toi700": {
+      "name": "NASA TESS — TOI-700 d",
+      "url": "https://www.nasa.gov/universe/nasa-planet-hunter-finds-its-1st-earth-size-habitable-zone-world/"
+    },
+    "nasa-k218": {
+      "name": "NASA Webb — K2-18 b",
+      "url": "https://science.nasa.gov/missions/webb/webb-discovers-methane-carbon-dioxide-in-atmosphere-of-k2-18-b/"
+    },
+    "nasa-hr8799": {
+      "name": "NASA Webb — HR 8799",
+      "url": "https://science.nasa.gov/missions/webb/nasas-webb-images-young-giant-exoplanets-detects-carbon-dioxide/"
+    },
+    "nasa-kepler452": {
+      "name": "NASA Kepler — Kepler-452b",
+      "url": "https://www.nasa.gov/news-release/nasas-kepler-mission-discovers-bigger-older-cousin-to-earth/"
+    },
+    "nasa-wasp12": {
+      "name": "NASA — WASP-12 b",
+      "url": "https://science.nasa.gov/exoplanet-catalog/wasp-12-b/"
+    },
+    "nasa-kepler90": {
+      "name": "NASA Kepler — Kepler-90",
+      "url": "https://www.nasa.gov/news-release/artificial-intelligence-nasa-data-used-to-discover-eighth-planet-circling-distant-star/"
+    }
+  },
+  "places": {
+    "galaxy": [
+      {
+        "id": "shape",
+        "q": {
+          "vi": "Milky Way có hình gì, rộng bao nhiêu?",
+          "en": "What shape is the Milky Way, and how wide?"
+        },
+        "a": {
+          "vi": "Là thiên hà xoắn ốc có thanh ngang ở giữa. Đĩa sao rộng khoảng 100.000 năm ánh sáng nhưng chỉ dày khoảng 1.000 năm ánh sáng: mỏng như một chiếc đĩa CD.",
+          "en": "It is a spiral galaxy with a bar across its middle. The disc of stars is about 100,000 light-years wide but only about 1,000 light-years thick: as thin as a CD."
+        },
+        "sources": ["esa-galaxy", "nasa-milkyway"]
+      },
+      {
+        "id": "stars",
+        "q": { "vi": "Có bao nhiêu ngôi sao?", "en": "How many stars are there?" },
+        "a": {
+          "vi": "Khoảng 100 tỉ hoặc hơn. Đây là ước tính: ta ở ngay bên trong thiên hà nên rất khó đếm. Vệ tinh Gaia của ESA đã khảo sát gần 2 tỉ sao trong số đó.",
+          "en": "About 100 billion or more. This is an estimate: we sit inside the galaxy, which makes counting very hard. ESA's Gaia satellite has surveyed almost 2 billion of them."
+        },
+        "sources": ["nasa-stars", "nasa-milkyway", "esa-galaxy"]
+      },
+      {
+        "id": "where-are-we",
+        "q": { "vi": "Chúng ta ở đâu trong thiên hà?", "en": "Where are we in the galaxy?" },
+        "a": {
+          "vi": "Cách tâm khoảng 26.000 năm ánh sáng, tức khoảng nửa đường từ tâm ra rìa, trong một nhánh nhỏ tên là Orion (Lạp Hộ).",
+          "en": "About 26,000 light-years from the centre, roughly halfway out to the edge, in a small partial arm called the Orion Spur."
+        },
+        "sources": ["esa-galaxy", "nasa-solarsystem"]
+      },
+      {
+        "id": "galactic-year",
+        "q": {
+          "vi": "Mặt Trời đi một vòng thiên hà mất bao lâu?",
+          "en": "How long does the Sun take to circle the galaxy?"
+        },
+        "a": {
+          "vi": "Khoảng 230 triệu năm, dù đang lao đi khoảng 828.000 km/giờ. Từ khi ra đời 4,6 tỉ năm trước, Mặt Trời mới đi được khoảng 20 vòng.",
+          "en": "About 230 million years, even though it is racing along at about 828,000 km/h. Since it was born 4.6 billion years ago, the Sun has made only about 20 laps."
+        },
+        "sources": ["nasa-solarsystem", "nasa-sun"]
+      },
+      {
+        "id": "photo",
+        "q": {
+          "vi": "Có ảnh chụp toàn bộ Milky Way không?",
+          "en": "Is there a photo of the whole Milky Way?"
+        },
+        "a": {
+          "vi": "Không. Ta ở bên trong nên chỉ chụp được từ trong ra. Hình dạng được suy ra từ vị trí các sao trẻ và đám mây khí. Cảnh thiên hà trong COSMOS cũng là mô phỏng.",
+          "en": "No. We are inside it, so we can only take pictures from within. Its shape is worked out from the positions of young stars and gas clouds. The galaxy you see in COSMOS is a simulation too."
+        },
+        "sources": ["nasa-milkyway"]
+      },
+      {
+        "id": "name",
+        "q": {
+          "vi": "Vì sao gọi là Milky Way (dải Ngân Hà)?",
+          "en": "Why is it called the Milky Way?"
+        },
+        "a": {
+          "vi": "Nhìn từ Trái Đất vào đêm thật tối, thiên hà hiện ra như một dải sáng mờ màu sữa vắt ngang trời. Đó là đĩa sao nhìn từ bên trong.",
+          "en": "From a very dark place on Earth, the galaxy looks like a faint, milky band of light across the sky. That band is the disc of stars seen from the inside."
+        },
+        "sources": ["nasa-galaxies", "nasa-milkyway"]
+      },
+      {
+        "id": "andromeda",
+        "q": {
+          "vi": "Milky Way có va vào thiên hà Andromeda không?",
+          "en": "Will the Milky Way collide with Andromeda?"
+        },
+        "a": {
+          "vi": "Chưa chắc. Trước đây người ta nghĩ gần như chắc chắn, nhưng một nghiên cứu dùng dữ liệu Hubble và Gaia cho thấy khả năng chỉ khoảng 50-50 trong 10 tỉ năm tới.",
+          "en": "Not necessarily. It used to seem almost certain, but a study using Hubble and Gaia data puts the chance at about 50-50 within the next 10 billion years."
+        },
+        "sources": ["nasa-andromeda"]
+      }
+    ],
+    "galactic-center": [
+      {
+        "id": "what",
+        "q": { "vi": "Có gì ở tâm thiên hà?", "en": "What is at the centre of the galaxy?" },
+        "a": {
+          "vi": "Một lỗ đen siêu khối lượng tên là Sagittarius A*, nặng bằng khoảng 4 triệu Mặt Trời. Quanh nó là một nhóm sao bay rất nhanh.",
+          "en": "A supermassive black hole called Sagittarius A*, about 4 million times as massive as the Sun. A group of fast-moving stars orbits it."
+        },
+        "sources": ["nasa-blackholes", "eso-s2"]
+      },
+      {
+        "id": "image",
+        "q": {
+          "vi": "Đã ai chụp được lỗ đen này chưa?",
+          "en": "Has anyone photographed this black hole?"
+        },
+        "a": {
+          "vi": "Rồi. Ảnh đầu tiên công bố năm 2022, nhờ nối 8 đài vô tuyến khắp thế giới. Ta thấy vòng khí sáng quanh một bóng tối. Nhìn từ Trái Đất, nó nhỏ như một chiếc bánh vòng đặt trên Mặt Trăng.",
+          "en": "Yes. The first image came out in 2022, made by linking eight radio observatories around the world. It shows a ring of glowing gas around a dark shadow. From Earth it looks as small as a doughnut on the Moon."
+        },
+        "sources": ["eso-eht"]
+      },
+      {
+        "id": "vacuum",
+        "q": {
+          "vi": "Lỗ đen có hút hết mọi thứ không?",
+          "en": "Does a black hole suck everything in?"
+        },
+        "a": {
+          "vi": "Không. Ở đủ xa, lực hấp dẫn của nó y như của vật khác cùng khối lượng. Nếu thay Mặt Trời bằng lỗ đen nặng bằng nó, các hành tinh vẫn giữ nguyên quỹ đạo, chỉ là sẽ rất lạnh.",
+          "en": "No. From far enough away, its gravity is just like that of any object with the same mass. Swap the Sun for a black hole of equal mass and the planets would keep their orbits. It would just get very cold."
+        },
+        "sources": ["nasa-blackholes"]
+      },
+      {
+        "id": "s2",
+        "q": {
+          "vi": "Làm sao biết ở đó có lỗ đen?",
+          "en": "How do we know a black hole is there?"
+        },
+        "a": {
+          "vi": "Nhờ theo dõi các sao quay quanh một điểm vô hình. Sao S2 đi một vòng mất 16 năm; lúc gần nhất nó lao nhanh hơn 25 triệu km/giờ, gần 3% tốc độ ánh sáng. Khám phá này được giải Nobel 2020.",
+          "en": "By watching stars orbit an invisible point. The star S2 takes 16 years per lap and, at its closest, moves at over 25 million km/h, almost 3% of the speed of light. The discovery won a 2020 Nobel Prize."
+        },
+        "sources": ["eso-s2", "nasa-blackholes"]
+      },
+      {
+        "id": "dust",
+        "q": {
+          "vi": "Vì sao mắt thường không thấy được tâm thiên hà?",
+          "en": "Why can't we see the centre with our eyes?"
+        },
+        "a": {
+          "vi": "Bụi giữa các sao chặn ánh sáng nhìn thấy từ đó. Các nhà thiên văn dùng tia hồng ngoại và sóng vô tuyến, vốn xuyên qua được bụi.",
+          "en": "Dust between the stars blocks visible light coming from there. Astronomers use infrared light and radio waves instead, which can pass through the dust."
+        },
+        "sources": ["eso-centre", "eso-eht"]
+      },
+      {
+        "id": "bulge",
+        "q": {
+          "vi": "Vùng phình sáng ở giữa là gì?",
+          "en": "What is the bright bulge in the middle?"
+        },
+        "a": {
+          "vi": "Là nơi tập trung khoảng 10 tỉ ngôi sao, phần lớn già và có màu đỏ. Nó dài như hạt đậu phộng và tạo thành thanh ngang của thiên hà.",
+          "en": "It holds about 10 billion stars, most of them old and red. It is stretched into a peanut shape that forms the galaxy's bar."
+        },
+        "sources": ["esa-galaxy"]
+      }
+    ],
+    "deep-sky": [
+      {
+        "id": "color",
+        "q": {
+          "vi": "Vì sao các ngôi sao có màu khác nhau?",
+          "en": "Why do stars have different colours?"
+        },
+        "a": {
+          "vi": "Màu cho biết nhiệt độ. Sao nóng hơn ngả xanh, sao nguội hơn ngả đỏ: ngược với màu trên vòi nước nóng lạnh ở nhà.",
+          "en": "Colour tells you temperature. Hotter stars look bluer and cooler stars look redder: the opposite of the colours on your taps at home."
+        },
+        "sources": ["esa-starcolour"]
+      },
+      {
+        "id": "birth",
+        "q": { "vi": "Ngôi sao sinh ra như thế nào?", "en": "How is a star born?" },
+        "a": {
+          "vi": "Trong một đám mây khí và bụi lạnh, có chỗ đặc lại rồi sụp xuống vì chính sức hút của nó và nóng dần lên. Khi lõi đủ nóng để hydro hợp thành heli, một ngôi sao ra đời.",
+          "en": "Inside a cold cloud of gas and dust, a dense clump collapses under its own gravity and heats up. When its core is hot enough to fuse hydrogen into helium, a star is born."
+        },
+        "sources": ["nasa-stars"]
+      },
+      {
+        "id": "lifetime",
+        "q": { "vi": "Ngôi sao sống được bao lâu?", "en": "How long do stars live?" },
+        "a": {
+          "vi": "Sao càng nặng càng sống ngắn vì đốt nhiên liệu nhanh hơn. Sao rất nặng chỉ sống vài triệu năm, còn sao nhẹ và mờ có thể sáng hàng nghìn tỉ năm.",
+          "en": "The heavier the star, the shorter its life, because it burns its fuel faster. Very massive stars last only a few million years, while small, dim ones can shine for trillions of years."
+        },
+        "sources": ["nasa-stars"]
+      },
+      {
+        "id": "death",
+        "q": { "vi": "Ngôi sao chết thì thành gì?", "en": "What happens when a star dies?" },
+        "a": {
+          "vi": "Sao cỡ Mặt Trời thổi bay lớp vỏ thành tinh vân hành tinh, để lại một sao lùn trắng cỡ Trái Đất. Sao rất nặng nổ thành siêu tân tinh, để lại sao neutron hoặc lỗ đen.",
+          "en": "A Sun-like star puffs off its outer layers as a planetary nebula and leaves a white dwarf about the size of Earth. A very massive star explodes as a supernova and leaves a neutron star or a black hole."
+        },
+        "sources": ["nasa-stars"]
+      },
+      {
+        "id": "near-black-hole",
+        "q": { "vi": "Lỗ đen gần ta nhất ở đâu?", "en": "Where is the nearest black hole?" },
+        "a": {
+          "vi": "Lỗ đen gần nhất đã biết là Gaia BH1, cách khoảng 1.500 năm ánh sáng.",
+          "en": "The nearest known one is Gaia BH1, about 1,500 light-years away."
+        },
+        "sources": ["nasa-blackholes"]
+      }
+    ],
+    "solar-system": [
+      {
+        "id": "planets",
+        "q": {
+          "vi": "Hệ Mặt Trời có bao nhiêu hành tinh?",
+          "en": "How many planets are in the Solar System?"
+        },
+        "a": {
+          "vi": "Tám. Từ trong ra ngoài: Sao Thuỷ, Sao Kim, Trái Đất, Sao Hoả, Sao Mộc, Sao Thổ, Sao Thiên Vương, Sao Hải Vương. Ngoài ra còn có 5 hành tinh lùn được công nhận.",
+          "en": "Eight. From the inside out: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune. There are also five recognised dwarf planets."
+        },
+        "sources": ["nasa-solarsystem", "nasa-dwarf"]
+      },
+      {
+        "id": "where",
+        "q": {
+          "vi": "Hệ Mặt Trời nằm ở đâu trong Milky Way?",
+          "en": "Where is the Solar System in the Milky Way?"
+        },
+        "a": {
+          "vi": "Trong nhánh nhỏ Orion (Lạp Hộ), nằm giữa hai nhánh Sagittarius (Nhân Mã) và Perseus (Anh Tiên), cách tâm thiên hà khoảng 26.000 năm ánh sáng.",
+          "en": "In the small Orion Spur, between the Sagittarius and Perseus arms, about 26,000 light-years from the centre of the galaxy."
+        },
+        "sources": ["nasa-solarsystem", "esa-galaxy"]
+      },
+      {
+        "id": "pluto",
+        "q": {
+          "vi": "Vì sao Sao Diêm Vương không còn là hành tinh?",
+          "en": "Why is Pluto no longer a planet?"
+        },
+        "a": {
+          "vi": "Năm 2006, Hiệp hội Thiên văn Quốc tế (IAU) định nghĩa hành tinh phải quay quanh Mặt Trời, gần tròn và đã dọn sạch vùng quanh quỹ đạo. Sao Diêm Vương thiếu điều thứ ba nên là hành tinh lùn.",
+          "en": "In 2006 the International Astronomical Union (IAU) decided that a planet must orbit the Sun, be nearly round and have cleared the area around its orbit. Pluto fails the third test, so it is a dwarf planet."
+        },
+        "sources": ["nasa-dwarf"]
+      },
+      {
+        "id": "age",
+        "q": { "vi": "Hệ Mặt Trời bao nhiêu tuổi?", "en": "How old is the Solar System?" },
+        "a": {
+          "vi": "Khoảng 4,6 tỉ năm. Một đám mây khí và bụi khổng lồ sụp lại thành chiếc đĩa quay: phần lớn vật chất dồn vào giữa thành Mặt Trời, nhiều phần còn lại thành các hành tinh.",
+          "en": "About 4.6 billion years. A giant cloud of gas and dust collapsed into a spinning disc: most of it fell to the middle and became the Sun, and much of the rest formed the planets."
+        },
+        "sources": ["nasa-sun"]
+      },
+      {
+        "id": "light-time",
+        "q": {
+          "vi": "Ánh sáng Mặt Trời tới các hành tinh mất bao lâu?",
+          "en": "How long does sunlight take to reach the planets?"
+        },
+        "a": {
+          "vi": "Tới Sao Thuỷ khoảng 3 phút, Trái Đất 8 phút, Sao Mộc 43 phút, Sao Hải Vương khoảng 4 giờ.",
+          "en": "About 3 minutes to Mercury, 8 minutes to Earth, 43 minutes to Jupiter and about 4 hours to Neptune."
+        },
+        "sources": ["nasa-mercury", "nasa-earth", "nasa-jupiter", "nasa-neptune"]
+      },
+      {
+        "id": "edge",
+        "q": { "vi": "Hệ Mặt Trời kết thúc ở đâu?", "en": "Where does the Solar System end?" },
+        "a": {
+          "vi": "Không phải ở Sao Hải Vương. Sau đó còn vành đai Kuiper, rồi đám mây Oort: một lớp vỏ vật thể băng được cho là trải tới khoảng 1,6 năm ánh sáng. Chưa ai quan sát trực tiếp được đám mây này.",
+          "en": "Not at Neptune. Beyond it lie the Kuiper Belt and then the Oort Cloud, a shell of icy bodies thought to reach about 1.6 light-years out. Nobody has observed that cloud directly yet."
+        },
+        "sources": ["nasa-solarsystem"]
+      },
+      {
+        "id": "mass",
+        "q": {
+          "vi": "Mặt Trời chiếm bao nhiêu khối lượng của cả hệ?",
+          "en": "How much of the system's mass is the Sun?"
+        },
+        "a": {
+          "vi": "Khoảng 99,8%. Tất cả hành tinh, vệ tinh, tiểu hành tinh và sao chổi cộng lại chỉ chiếm 0,2% còn lại.",
+          "en": "About 99.8%. All the planets, moons, asteroids and comets together make up the remaining 0.2%."
+        },
+        "sources": ["nasa-sun"]
+      }
+    ],
+    "sun": [
+      {
+        "id": "temperature",
+        "q": { "vi": "Mặt Trời nóng bao nhiêu độ?", "en": "How hot is the Sun?" },
+        "a": {
+          "vi": "Bề mặt khoảng 5.500 °C, còn lõi nóng tới khoảng 15 triệu °C. Lạ là lớp khí quyển ngoài cùng (nhật hoa) lại nóng hơn bề mặt rất nhiều, tới 2 triệu °C; lý do vẫn là một câu đố lớn.",
+          "en": "About 5,500 °C at the surface and about 15 million °C in the core. Strangely, its outer atmosphere, the corona, is far hotter than the surface, up to 2 million °C, and why is still a major puzzle."
+        },
+        "sources": ["nasa-sun"]
+      },
+      {
+        "id": "size",
+        "q": { "vi": "Mặt Trời to cỡ nào?", "en": "How big is the Sun?" },
+        "a": {
+          "vi": "Đường kính khoảng 1,4 triệu km. Phải có khoảng 1,3 triệu Trái Đất mới lấp đầy Mặt Trời, và hơn 330.000 Trái Đất mới nặng bằng nó.",
+          "en": "About 1.4 million km across. It would take about 1.3 million Earths to fill it, and more than 330,000 Earths to match its mass."
+        },
+        "sources": ["nasa-sun"]
+      },
+      {
+        "id": "fuel",
+        "q": { "vi": "Vì sao Mặt Trời sáng?", "en": "What makes the Sun shine?" },
+        "a": {
+          "vi": "Trong lõi, các hạt nhân hydro hợp lại thành heli và toả năng lượng. Đó là phản ứng nhiệt hạch, không phải lửa cháy. Năng lượng này mất khoảng 170.000 năm mới ra khỏi vùng bức xạ bên trong.",
+          "en": "In its core, hydrogen fuses into helium and releases energy. That is nuclear fusion, not burning. The energy takes about 170,000 years just to get through the inner radiative zone."
+        },
+        "sources": ["nasa-sun"]
+      },
+      {
+        "id": "future",
+        "q": { "vi": "Mặt Trời còn sáng bao lâu nữa?", "en": "How much longer will the Sun last?" },
+        "a": {
+          "vi": "Khoảng 5 tỉ năm. Nó sẽ phình thành sao khổng lồ đỏ, nuốt Sao Thuỷ, Sao Kim và có thể cả Trái Đất, rồi cuối cùng thành sao lùn trắng.",
+          "en": "About 5 billion years. It will swell into a red giant, swallow Mercury, Venus and possibly Earth, and finally become a white dwarf."
+        },
+        "sources": ["nasa-sun"]
+      },
+      {
+        "id": "distance",
+        "q": { "vi": "Mặt Trời cách Trái Đất bao xa?", "en": "How far is the Sun from Earth?" },
+        "a": {
+          "vi": "Trung bình khoảng 150 triệu km, gọi là 1 đơn vị thiên văn (AU). Ánh sáng đi quãng đường đó mất khoảng 8 phút, nên ta luôn thấy Mặt Trời của 8 phút trước.",
+          "en": "About 150 million km on average, a distance called one astronomical unit (AU). Light takes about 8 minutes to cover it, so we always see the Sun as it was 8 minutes ago."
+        },
+        "sources": ["nasa-sun", "nasa-earth"]
+      },
+      {
+        "id": "rotation",
+        "q": { "vi": "Mặt Trời có tự quay không?", "en": "Does the Sun rotate?" },
+        "a": {
+          "vi": "Có, nhưng không đều vì nó không phải vật rắn. Vùng xích đạo quay một vòng mất khoảng 25 ngày, còn hai cực mất khoảng 36 ngày.",
+          "en": "Yes, but unevenly, because it is not solid. The equator turns once in about 25 days, while the poles take about 36."
+        },
+        "sources": ["nasa-sun"]
+      },
+      {
+        "id": "sunspots",
+        "q": { "vi": "Vết đen Mặt Trời là gì?", "en": "What are sunspots?" },
+        "a": {
+          "vi": "Là những vùng nguội hơn xung quanh một chút nên trông tối, do từ trường trồi lên bề mặt. Chúng tồn tại vài ngày tới vài tháng và tăng giảm theo chu kỳ khoảng 11 năm.",
+          "en": "They are areas slightly cooler than their surroundings, so they look dark. Magnetic fields poking through the surface cause them. They last days to months and come and go in a cycle of about 11 years."
+        },
+        "sources": ["nasa-sun"]
+      }
+    ],
+    "mercury": [
+      {
+        "id": "temperature",
+        "q": { "vi": "Sao Thuỷ nóng hay lạnh?", "en": "Is Mercury hot or cold?" },
+        "a": {
+          "vi": "Cả hai. Ban ngày lên tới 430 °C, ban đêm xuống tới −180 °C, vì gần như không có khí quyển để giữ nhiệt.",
+          "en": "Both. It reaches 430 °C by day and drops to −180 °C at night, because it has almost no atmosphere to hold the heat."
+        },
+        "sources": ["nasa-mercury"]
+      },
+      {
+        "id": "year",
+        "q": { "vi": "Một năm trên Sao Thuỷ dài bao lâu?", "en": "How long is a year on Mercury?" },
+        "a": {
+          "vi": "Chỉ 88 ngày Trái Đất: ngắn nhất Hệ Mặt Trời. Nó cũng là hành tinh bay nhanh nhất, khoảng 47 km mỗi giây.",
+          "en": "Just 88 Earth days, the shortest in the Solar System. Mercury is also the fastest planet, at about 47 km per second."
+        },
+        "sources": ["nasa-mercury"]
+      },
+      {
+        "id": "day",
+        "q": {
+          "vi": "Một ngày đêm trên Sao Thuỷ dài bao lâu?",
+          "en": "How long is a day on Mercury?"
+        },
+        "a": {
+          "vi": "Một chu kỳ ngày đêm dài 176 ngày Trái Đất, tức bằng hai năm của Sao Thuỷ.",
+          "en": "One full day-night cycle takes 176 Earth days, which is two whole Mercury years."
+        },
+        "sources": ["nasa-mercury"]
+      },
+      {
+        "id": "ice",
+        "q": {
+          "vi": "Gần Mặt Trời thế, Sao Thuỷ có băng không?",
+          "en": "So close to the Sun, can Mercury have ice?"
+        },
+        "a": {
+          "vi": "Có thể có. Đáy một số hố sâu ở hai cực không bao giờ được nắng chiếu tới, nên có thể đủ lạnh để giữ băng nước.",
+          "en": "Possibly. The floors of some deep craters at its poles never see sunlight, and could be cold enough to keep water ice."
+        },
+        "sources": ["nasa-mercury"]
+      },
+      {
+        "id": "size",
+        "q": { "vi": "Sao Thuỷ to cỡ nào?", "en": "How big is Mercury?" },
+        "a": {
+          "vi": "Là hành tinh nhỏ nhất, bán kính khoảng 2.440 km, hơn một phần ba Trái Đất một chút. Lõi kim loại của nó rất lớn, chiếm khoảng 85% bán kính.",
+          "en": "It is the smallest planet, with a radius of about 2,440 km, a little over a third of Earth's. Its metal core is huge, about 85% of the planet's radius."
+        },
+        "sources": ["nasa-mercury"]
+      }
+    ],
+    "venus": [
+      {
+        "id": "hottest",
+        "q": {
+          "vi": "Vì sao Sao Kim nóng nhất, dù không gần Mặt Trời nhất?",
+          "en": "Why is Venus the hottest planet, not Mercury?"
+        },
+        "a": {
+          "vi": "Khí quyển rất dày giữ nhiệt lại như một nhà kính khổng lồ. Bề mặt nóng khoảng 467 °C, đủ làm chảy chì.",
+          "en": "Its very thick atmosphere traps heat like a giant greenhouse. The surface is about 467 °C, hot enough to melt lead."
+        },
+        "sources": ["nasa-venus"]
+      },
+      {
+        "id": "day",
+        "q": {
+          "vi": "Một ngày trên Sao Kim dài hơn một năm?",
+          "en": "Is a day on Venus longer than its year?"
+        },
+        "a": {
+          "vi": "Đúng, nếu tính theo vòng tự quay. Nó tự quay một vòng mất 243 ngày Trái Đất, còn đi quanh Mặt Trời chỉ mất 225 ngày.",
+          "en": "Yes, if a day means one full spin. Venus takes 243 Earth days to spin once, but only 225 to go around the Sun."
+        },
+        "sources": ["nasa-venus"]
+      },
+      {
+        "id": "west",
+        "q": {
+          "vi": "Mặt Trời mọc ở đâu trên Sao Kim?",
+          "en": "Where does the Sun rise on Venus?"
+        },
+        "a": {
+          "vi": "Ở hướng tây. Sao Kim quay ngược chiều với hầu hết các hành tinh, nên Mặt Trời mọc đằng tây và lặn đằng đông.",
+          "en": "In the west. Venus spins the opposite way from most planets, so the Sun rises in the west and sets in the east."
+        },
+        "sources": ["nasa-venus"]
+      },
+      {
+        "id": "pressure",
+        "q": { "vi": "Có thể đứng trên Sao Kim không?", "en": "Could you stand on Venus?" },
+        "a": {
+          "vi": "Không. Ngoài cái nóng, áp suất ở bề mặt gấp khoảng 93 lần ở mực nước biển trên Trái Đất.",
+          "en": "No. Besides the heat, the pressure at the surface is about 93 times what it is at sea level on Earth."
+        },
+        "sources": ["nasa-venus"]
+      },
+      {
+        "id": "bright",
+        "q": {
+          "vi": "Vì sao gọi là sao Hôm, sao Mai?",
+          "en": "Why is it called the morning and evening star?"
+        },
+        "a": {
+          "vi": "Quỹ đạo Sao Kim nằm phía trong Trái Đất nên trên bầu trời nó không bao giờ xa Mặt Trời: lúc thì thấy vào buổi sáng, lúc thì vào buổi tối. Ban đêm, chỉ Mặt Trăng sáng hơn nó.",
+          "en": "Its orbit lies inside Earth's, so it never strays far from the Sun in our sky: sometimes we see it in the morning, sometimes in the evening. At night only the Moon is brighter."
+        },
+        "sources": ["nasa-venus"]
+      }
+    ],
+    "earth": [
+      {
+        "id": "seasons",
+        "q": { "vi": "Vì sao có các mùa?", "en": "Why do we have seasons?" },
+        "a": {
+          "vi": "Vì trục Trái Đất nghiêng 23,4°, không phải vì gần hay xa Mặt Trời. Nửa cầu nào nghiêng về phía Mặt Trời thì nhận nhiều nắng hơn và là mùa hè, nửa kia là mùa đông.",
+          "en": "Because Earth's axis is tilted by 23.4°, not because we get nearer to or farther from the Sun. The half tilted towards the Sun gets more direct light and has summer; the other half has winter."
+        },
+        "sources": ["nasa-earth"]
+      },
+      {
+        "id": "water",
+        "q": {
+          "vi": "Nước che phủ bao nhiêu Trái Đất?",
+          "en": "How much of Earth is covered by water?"
+        },
+        "a": {
+          "vi": "Đại dương phủ khoảng 71% bề mặt và chứa 97% lượng nước. Trái Đất là hành tinh duy nhất trong Hệ Mặt Trời có nước lỏng trên bề mặt.",
+          "en": "The ocean covers about 71% of the surface and holds 97% of the water. Earth is the only planet in the Solar System with liquid water on its surface."
+        },
+        "sources": ["nasa-earth"]
+      },
+      {
+        "id": "air",
+        "q": { "vi": "Không khí gồm những gì?", "en": "What is air made of?" },
+        "a": {
+          "vi": "78% nitơ, 21% oxy, còn khoảng 1% là argon, CO₂ và các khí khác. Lớp khí này cũng đốt cháy phần lớn thiên thạch trước khi chúng chạm đất.",
+          "en": "78% nitrogen, 21% oxygen and about 1% argon, CO₂ and other gases. It also burns up most meteoroids before they reach the ground."
+        },
+        "sources": ["nasa-earth"]
+      },
+      {
+        "id": "core",
+        "q": { "vi": "Bên trong Trái Đất có gì?", "en": "What is inside Earth?" },
+        "a": {
+          "vi": "Lớp vỏ mỏng, dưới là lớp phủ dày khoảng 2.900 km, rồi lõi ngoài bằng sắt và niken lỏng. Trong cùng là lõi rắn, nóng tới 5.400 °C, gần bằng bề mặt Mặt Trời.",
+          "en": "A thin crust, then a mantle about 2,900 km thick, then an outer core of liquid iron and nickel. At the centre is a solid inner core as hot as 5,400 °C, nearly as hot as the Sun's surface."
+        },
+        "sources": ["nasa-earth", "nasa-sun"]
+      },
+      {
+        "id": "leap-year",
+        "q": { "vi": "Vì sao có năm nhuận?", "en": "Why do we have leap years?" },
+        "a": {
+          "vi": "Trái Đất quay quanh Mặt Trời mất khoảng 365,25 ngày. Phần lẻ dồn lại, nên thường cứ bốn năm lại thêm một ngày vào lịch.",
+          "en": "Earth takes about 365.25 days to go around the Sun. The extra quarter-days add up, so normally we add a day to the calendar every four years."
+        },
+        "sources": ["nasa-earth"]
+      },
+      {
+        "id": "aurora",
+        "q": { "vi": "Cực quang từ đâu mà có?", "en": "What causes the aurora?" },
+        "a": {
+          "vi": "Các hạt từ gió Mặt Trời bị từ trường Trái Đất giữ lại, va vào không khí phía trên hai cực từ và làm không khí phát sáng.",
+          "en": "Particles from the solar wind get trapped in Earth's magnetic field, hit the air above the magnetic poles and make it glow."
+        },
+        "sources": ["nasa-earth"]
+      }
+    ],
+    "moon": [
+      {
+        "id": "distance",
+        "q": { "vi": "Mặt Trăng cách ta bao xa?", "en": "How far away is the Moon?" },
+        "a": {
+          "vi": "Trung bình 384.400 km: đủ chỗ xếp khoảng 30 Trái Đất ở giữa.",
+          "en": "384,400 km on average: far enough to fit about 30 Earths in between."
+        },
+        "sources": ["nasa-moon"]
+      },
+      {
+        "id": "same-side",
+        "q": {
+          "vi": "Vì sao ta chỉ thấy một mặt của Mặt Trăng?",
+          "en": "Why do we only see one side of the Moon?"
+        },
+        "a": {
+          "vi": "Vì nó tự quay một vòng đúng bằng thời gian đi quanh Trái Đất: khoảng 27 ngày. Mặt xa không phải lúc nào cũng tối; nó vẫn được nắng chiếu như mặt gần.",
+          "en": "Because it spins once in exactly the time it takes to orbit Earth: about 27 days. The far side is not always dark; it gets sunlight just like the near side."
+        },
+        "sources": ["nasa-moon"]
+      },
+      {
+        "id": "phases",
+        "q": { "vi": "Vì sao trăng tròn rồi lại khuyết?", "en": "Why does the Moon have phases?" },
+        "a": {
+          "vi": "Mặt Trời luôn chiếu sáng một nửa Mặt Trăng. Khi nó đi quanh Trái Đất, ta thấy phần được chiếu sáng nhiều hay ít khác nhau. Một chu kỳ trăng dài khoảng 29 ngày.",
+          "en": "The Sun always lights one half of the Moon. As it circles Earth, we see more or less of that lit half. One full cycle takes about 29 days."
+        },
+        "sources": ["nasa-moon"]
+      },
+      {
+        "id": "origin",
+        "q": { "vi": "Mặt Trăng từ đâu mà có?", "en": "Where did the Moon come from?" },
+        "a": {
+          "vi": "Nhiều khả năng một thiên thể cỡ Sao Hoả đã va vào Trái Đất hàng tỉ năm trước. Mảnh vỡ bắn ra gom lại thành Mặt Trăng.",
+          "en": "Most likely a Mars-sized body hit Earth billions of years ago, and the debris clumped together to form the Moon."
+        },
+        "sources": ["nasa-moon"]
+      },
+      {
+        "id": "drifting",
+        "q": {
+          "vi": "Mặt Trăng có đang rời xa Trái Đất không?",
+          "en": "Is the Moon drifting away from Earth?"
+        },
+        "a": {
+          "vi": "Có, mỗi năm xa thêm khoảng 3,8 cm.",
+          "en": "Yes, by about 3.8 cm every year."
+        },
+        "sources": ["nssdc-moon", "nasa-moon"]
+      }
+    ],
+    "mars": [
+      {
+        "id": "red",
+        "q": { "vi": "Vì sao Sao Hoả màu đỏ?", "en": "Why is Mars red?" },
+        "a": {
+          "vi": "Vì gỉ sắt. Sắt trong đất đá và bụi bị oxy hoá, giống như đinh sắt bị gỉ. Nhìn gần, mặt đất còn có màu nâu, vàng và nâu nhạt.",
+          "en": "Because of rust. Iron in its rocks and dust has oxidised, like a rusty nail. Up close the ground is also brown, gold and tan."
+        },
+        "sources": ["nasa-mars"]
+      },
+      {
+        "id": "olympus",
+        "q": {
+          "vi": "Ngọn núi cao nhất Sao Hoả cao bao nhiêu?",
+          "en": "How tall is the highest mountain on Mars?"
+        },
+        "a": {
+          "vi": "Olympus Mons cao khoảng 26 km so với đồng bằng xung quanh, gấp ba lần Everest. Đây là núi lửa cao nhất Hệ Mặt Trời, nhưng sườn rất thoải, thường chỉ dốc 2–5°.",
+          "en": "Olympus Mons rises about 26 km above the surrounding plains, three times the height of Everest. It is the tallest volcano in the Solar System, yet its slopes are gentle, typically only 2–5°."
+        },
+        "sources": ["nasa-olympus"]
+      },
+      {
+        "id": "water",
+        "q": { "vi": "Sao Hoả có nước không?", "en": "Is there water on Mars?" },
+        "a": {
+          "vi": "Có, chủ yếu là băng ngay dưới mặt đất ở vùng cực. Xưa kia Sao Hoả có sông, hồ và có lẽ cả những trận lụt lớn khoảng 3,5 tỉ năm trước. Nay khí quyển quá loãng để nước lỏng tồn tại lâu.",
+          "en": "Yes, mostly as ice just under the ground near the poles. Long ago Mars had rivers and lakes, and probably huge floods about 3.5 billion years ago. Today its air is too thin for liquid water to last."
+        },
+        "sources": ["nasa-mars"]
+      },
+      {
+        "id": "day-year",
+        "q": {
+          "vi": "Một ngày và một năm trên Sao Hoả dài bao lâu?",
+          "en": "How long are a day and a year on Mars?"
+        },
+        "a": {
+          "vi": "Nó tự quay một vòng mất 24,6 giờ, gần giống Trái Đất. Một năm dài 687 ngày Trái Đất nên mỗi mùa cũng dài hơn.",
+          "en": "Mars spins once in 24.6 hours, much like Earth. A year lasts 687 Earth days, so each season is longer too."
+        },
+        "sources": ["nasa-mars"]
+      },
+      {
+        "id": "canyon",
+        "q": {
+          "vi": "Vết sẹo dài trên Sao Hoả là gì?",
+          "en": "What is the long scar across Mars?"
+        },
+        "a": {
+          "vi": "Là Valles Marineris, hệ thống hẻm vực dài khoảng 3.870 km, chỗ rộng nhất 600 km, sâu tới 9,3 km.",
+          "en": "That is Valles Marineris, a canyon system about 3,870 km long, up to 600 km wide and as much as 9.3 km deep."
+        },
+        "sources": ["nasa-mars"]
+      },
+      {
+        "id": "moons",
+        "q": { "vi": "Sao Hoả có mấy mặt trăng?", "en": "How many moons does Mars have?" },
+        "a": {
+          "vi": "Hai, nhỏ và méo như củ khoai: Phobos và Deimos. Phobos đang tiến dần về Sao Hoả và sẽ va vào hoặc vỡ ra sau khoảng 50 triệu năm nữa.",
+          "en": "Two small, potato-shaped ones: Phobos and Deimos. Phobos is slowly closing in on Mars and will crash or break apart in about 50 million years."
+        },
+        "sources": ["nasa-mars"]
+      }
+    ],
+    "jupiter": [
+      {
+        "id": "size",
+        "q": { "vi": "Sao Mộc to cỡ nào?", "en": "How big is Jupiter?" },
+        "a": {
+          "vi": "Lớn nhất Hệ Mặt Trời: rộng gấp 11 lần Trái Đất, bên trong chứa vừa khoảng 1.000 Trái Đất. Nó nặng hơn gấp đôi mọi hành tinh khác cộng lại.",
+          "en": "The biggest planet in the Solar System: 11 times wider than Earth, with room for about 1,000 Earths inside. It has more than twice the mass of all the other planets combined."
+        },
+        "sources": ["nasa-jupiter"]
+      },
+      {
+        "id": "red-spot",
+        "q": { "vi": "Vết Đỏ Lớn là gì?", "en": "What is the Great Red Spot?" },
+        "a": {
+          "vi": "Một cơn bão khổng lồ đã được theo dõi từ năm 1830. Năm 2017 nó rộng khoảng 16.000 km, gấp 1,3 lần Trái Đất. Nó đang nhỏ dần: năm 1979 nó còn rộng gấp đôi Trái Đất.",
+          "en": "A giant storm that has been monitored since 1830. In 2017 it was about 16,000 km wide, 1.3 times Earth. It is shrinking: in 1979 it was twice as wide as Earth."
+        },
+        "sources": ["nasa-juno"]
+      },
+      {
+        "id": "day",
+        "q": { "vi": "Một ngày trên Sao Mộc dài bao lâu?", "en": "How long is a day on Jupiter?" },
+        "a": {
+          "vi": "Chỉ khoảng 9,9 giờ, ngắn nhất trong các hành tinh. Nhưng một năm của nó dài khoảng 12 năm Trái Đất.",
+          "en": "Only about 9.9 hours, the shortest of any planet. Its year, though, lasts about 12 Earth years."
+        },
+        "sources": ["nasa-jupiter"]
+      },
+      {
+        "id": "moons",
+        "q": { "vi": "Sao Mộc có bao nhiêu mặt trăng?", "en": "How many moons does Jupiter have?" },
+        "a": {
+          "vi": "115 được IAU công nhận (theo NASA, 12/2026). Bốn cái lớn nhất là Io, Europa, Ganymede và Callisto, do Galileo quan sát năm 1610. Ganymede còn lớn hơn cả Sao Thuỷ.",
+          "en": "115 recognised by the IAU (per NASA, December 2026). The four largest are Io, Europa, Ganymede and Callisto, seen by Galileo in 1610. Ganymede is even bigger than Mercury."
+        },
+        "sources": ["nasa-jupiter"]
+      },
+      {
+        "id": "surface",
+        "q": { "vi": "Có thể đáp xuống Sao Mộc không?", "en": "Could you land on Jupiter?" },
+        "a": {
+          "vi": "Không có mặt đất để đáp. Sao Mộc chủ yếu là hydro và heli; càng xuống sâu áp suất và nhiệt độ càng lớn, đủ nghiền nát và làm bốc hơi tàu vũ trụ.",
+          "en": "There is no ground to land on. Jupiter is mostly hydrogen and helium, and deeper down the pressure and heat would crush and vaporise a spacecraft."
+        },
+        "sources": ["nasa-jupiter"]
+      },
+      {
+        "id": "europa",
+        "q": {
+          "vi": "Mặt trăng nào của Sao Mộc có thể có sự sống?",
+          "en": "Which of Jupiter's moons might host life?"
+        },
+        "a": {
+          "vi": "Europa. Có dấu hiệu cho thấy một đại dương rộng lớn nằm dưới lớp vỏ băng. Tàu Europa Clipper của NASA, phóng tháng 10/2024, sẽ tới tìm hiểu.",
+          "en": "Europa. There is evidence of a vast ocean beneath its icy crust. NASA's Europa Clipper, launched in October 2024, will investigate."
+        },
+        "sources": ["nasa-jupiter"]
+      }
+    ],
+    "saturn": [
+      {
+        "id": "rings",
+        "q": { "vi": "Vành đai Sao Thổ làm bằng gì?", "en": "What are Saturn's rings made of?" },
+        "a": {
+          "vi": "Hàng tỉ mảnh băng và đá, từ nhỏ như hạt bụi tới to như ngôi nhà, vài mảnh cỡ ngọn núi. Chúng được cho là mảnh vỡ của sao chổi, tiểu hành tinh hoặc mặt trăng bị Sao Thổ xé nát.",
+          "en": "Billions of chunks of ice and rock, from dust-sized grains to pieces as big as a house, and a few as big as mountains. They are thought to be comets, asteroids or moons torn apart by Saturn's gravity."
+        },
+        "sources": ["nasa-saturn"]
+      },
+      {
+        "id": "thin",
+        "q": { "vi": "Vành đai dày bao nhiêu?", "en": "How thick are the rings?" },
+        "a": {
+          "vi": "Rất mỏng: các vành chính thường chỉ dày khoảng 10 m, dù cả hệ vành trải ra tới 282.000 km từ hành tinh.",
+          "en": "Very thin: the main rings are typically only about 10 m thick, although the ring system stretches up to 282,000 km from the planet."
+        },
+        "sources": ["nasa-saturn"]
+      },
+      {
+        "id": "float",
+        "q": { "vi": "Sao Thổ có nổi được trên nước không?", "en": "Could Saturn float on water?" },
+        "a": {
+          "vi": "Về lý thuyết thì có, nếu có bồn nước đủ lớn. Đây là hành tinh duy nhất trong Hệ Mặt Trời có khối lượng riêng trung bình nhỏ hơn nước.",
+          "en": "In theory, yes, if you had a big enough bathtub. It is the only planet in the Solar System that is less dense than water on average."
+        },
+        "sources": ["nasa-saturn"]
+      },
+      {
+        "id": "moons",
+        "q": { "vi": "Sao Thổ có bao nhiêu mặt trăng?", "en": "How many moons does Saturn have?" },
+        "a": {
+          "vi": "293 đã xác nhận (theo NASA, 8/2026), nhiều nhất trong các hành tinh. Con số này có thể còn tăng khi tìm thêm được các mặt trăng nhỏ.",
+          "en": "293 confirmed (per NASA, August 2026), the most of any planet. The number may still grow as more small moons are found."
+        },
+        "sources": ["nasa-saturnmoons"]
+      },
+      {
+        "id": "titan",
+        "q": { "vi": "Titan có gì đặc biệt?", "en": "What is special about Titan?" },
+        "a": {
+          "vi": "Là mặt trăng duy nhất có khí quyển dày, và là nơi duy nhất ngoài Trái Đất được biết có chất lỏng trên bề mặt: mưa, sông và hồ bằng metan, etan.",
+          "en": "It is the only moon with a thick atmosphere, and the only place besides Earth known to have liquid on its surface: rain, rivers and lakes of methane and ethane."
+        },
+        "sources": ["nasa-titan"]
+      },
+      {
+        "id": "day-year",
+        "q": {
+          "vi": "Một ngày và một năm trên Sao Thổ dài bao lâu?",
+          "en": "How long are a day and a year on Saturn?"
+        },
+        "a": {
+          "vi": "Một ngày khoảng 10,7 giờ, ngắn thứ nhì sau Sao Mộc. Một năm dài khoảng 29,4 năm Trái Đất.",
+          "en": "A day is about 10.7 hours, second shortest after Jupiter. A year lasts about 29.4 Earth years."
+        },
+        "sources": ["nasa-saturn"]
+      }
+    ],
+    "uranus": [
+      {
+        "id": "sideways",
+        "q": {
+          "vi": "Vì sao Sao Thiên Vương nằm nghiêng?",
+          "en": "Why does Uranus spin on its side?"
+        },
+        "a": {
+          "vi": "Trục của nó nghiêng tới 97,77°, nên trông như đang lăn quanh Mặt Trời. Có thể từ lâu nó đã bị một thiên thể cỡ Trái Đất va vào.",
+          "en": "It is tilted by 97.77°, so it seems to roll around the Sun like a ball. An Earth-sized object may have hit it long ago."
+        },
+        "sources": ["nasa-uranus"]
+      },
+      {
+        "id": "seasons",
+        "q": { "vi": "Mùa đông ở đó dài bao lâu?", "en": "How long is winter there?" },
+        "a": {
+          "vi": "Khoảng 21 năm. Một năm của nó dài 84 năm Trái Đất, và gần một phần tư thời gian đó Mặt Trời chiếu thẳng một cực, để nửa kia chìm trong bóng tối.",
+          "en": "About 21 years. One Uranus year lasts 84 Earth years, and for nearly a quarter of it the Sun shines straight over one pole, leaving the other half in the dark."
+        },
+        "sources": ["nasa-uranus"]
+      },
+      {
+        "id": "color",
+        "q": { "vi": "Vì sao Sao Thiên Vương màu xanh?", "en": "Why is Uranus blue-green?" },
+        "a": {
+          "vi": "Khí metan trong khí quyển hấp thụ phần ánh sáng đỏ, nên ánh sáng phản chiếu lại có màu xanh lam lục.",
+          "en": "Methane gas in its atmosphere absorbs the red part of sunlight, so the light reflected back looks blue-green."
+        },
+        "sources": ["nasa-uranus"]
+      },
+      {
+        "id": "discovery",
+        "q": { "vi": "Ai tìm ra Sao Thiên Vương?", "en": "Who discovered Uranus?" },
+        "a": {
+          "vi": "William Herschel, năm 1781. Đây là hành tinh đầu tiên được tìm ra nhờ kính thiên văn. Ban đầu Herschel tưởng đó là sao chổi hoặc một ngôi sao.",
+          "en": "William Herschel, in 1781. It was the first planet found with a telescope. At first Herschel thought it was a comet or a star."
+        },
+        "sources": ["nasa-uranus"]
+      },
+      {
+        "id": "rings",
+        "q": { "vi": "Sao Thiên Vương có vành đai không?", "en": "Does Uranus have rings?" },
+        "a": {
+          "vi": "Có, 13 vành mờ. Các mặt trăng của nó cũng có tên lạ: đặt theo nhân vật của Shakespeare và Alexander Pope.",
+          "en": "Yes, 13 faint ones. Its moons have unusual names too: they come from characters by Shakespeare and Alexander Pope."
+        },
+        "sources": ["nasa-uranus"]
+      }
+    ],
+    "neptune": [
+      {
+        "id": "math",
+        "q": { "vi": "Sao Hải Vương được tìm ra thế nào?", "en": "How was Neptune found?" },
+        "a": {
+          "vi": "Bằng toán học. Sao Thiên Vương đi lệch so với dự tính, nên Le Verrier tính ra vị trí của một hành tinh chưa biết đang kéo nó. Galle tìm thấy Sao Hải Vương năm 1846.",
+          "en": "With maths. Uranus was not moving as expected, so Le Verrier worked out where an unknown planet must be pulling on it. Galle found Neptune in 1846."
+        },
+        "sources": ["nasa-neptune"]
+      },
+      {
+        "id": "wind",
+        "q": {
+          "vi": "Gió trên Sao Hải Vương mạnh cỡ nào?",
+          "en": "How strong is the wind on Neptune?"
+        },
+        "a": {
+          "vi": "Có thể tới khoảng 580 m/s, tức gần 2.100 km/giờ: nhanh hơn tốc độ âm thanh trên Trái Đất.",
+          "en": "Up to about 580 m/s, or nearly 2,100 km/h: faster than the speed of sound on Earth."
+        },
+        "sources": ["nssdc-neptune", "nasa-neptune"]
+      },
+      {
+        "id": "year",
+        "q": {
+          "vi": "Một năm trên Sao Hải Vương dài bao lâu?",
+          "en": "How long is a year on Neptune?"
+        },
+        "a": {
+          "vi": "Khoảng 165 năm Trái Đất. Từ khi được tìm ra năm 1846, tới năm 2011 nó mới đi hết một vòng.",
+          "en": "About 165 Earth years. Found in 1846, it completed its first full lap since then only in 2011."
+        },
+        "sources": ["nasa-neptune"]
+      },
+      {
+        "id": "light",
+        "q": { "vi": "Ở đó có sáng không?", "en": "Is it bright out there?" },
+        "a": {
+          "vi": "Rất mờ. Nó cách Mặt Trời xa gấp 30 lần Trái Đất, nên nắng yếu hơn khoảng 900 lần. Giữa trưa ở đó giống lúc chạng vạng của ta.",
+          "en": "Very dim. It is 30 times farther from the Sun than Earth, so sunlight is about 900 times weaker. Noon there would feel like twilight to us."
+        },
+        "sources": ["nasa-neptune"]
+      },
+      {
+        "id": "triton",
+        "q": { "vi": "Mặt trăng Triton có gì lạ?", "en": "What is odd about its moon Triton?" },
+        "a": {
+          "vi": "Nó bay ngược chiều tự quay của Sao Hải Vương: mặt trăng lớn duy nhất như vậy. Có thể nó từng là một thiên thể riêng rồi bị bắt giữ. Bề mặt lạnh khoảng −235 °C.",
+          "en": "It orbits opposite to Neptune's spin, the only large moon to do so. It may once have been an independent world that Neptune captured. Its surface is about −235 °C."
+        },
+        "sources": ["nasa-neptune"]
+      }
+    ],
+    "earth-ground": [
+      {
+        "id": "highest",
+        "q": { "vi": "Đỉnh núi nào cao nhất?", "en": "Which mountain is the highest?" },
+        "a": {
+          "vi": "Tính từ mực nước biển là Everest, khoảng 8.848 m. Tính từ chân dưới đáy biển tới đỉnh thì là Mauna Kea ở Hawaii, hơn 10.210 m.",
+          "en": "Above sea level it is Everest, at about 8,848 m. Measured from its base on the sea floor to its peak, it is Mauna Kea in Hawaii, at more than 10,210 m."
+        },
+        "sources": ["noaa-highest"]
+      },
+      {
+        "id": "deepest",
+        "q": { "vi": "Đại dương sâu bao nhiêu?", "en": "How deep is the ocean?" },
+        "a": {
+          "vi": "Trung bình khoảng 3.682 m. Nơi sâu nhất là vực Challenger ở rãnh Mariana, khoảng 10.935 m: đặt Everest xuống đó thì đỉnh vẫn chìm sâu hơn 2 km.",
+          "en": "About 3,682 m on average. The deepest point is the Challenger Deep in the Mariana Trench, about 10,935 m: put Everest there and its peak would still be over 2 km under water."
+        },
+        "sources": ["noaa-depth", "noaa-highest"]
+      },
+      {
+        "id": "space",
+        "q": { "vi": "Không gian bắt đầu từ độ cao nào?", "en": "How high up does space begin?" },
+        "a": {
+          "vi": "Không có ranh giới rõ ràng. Mốc hay dùng là đường Kármán ở độ cao 100 km; 99,99997% khí quyển nằm dưới mốc này.",
+          "en": "There is no sharp edge. A common marker is the Kármán line at 100 km; 99.99997% of the atmosphere lies below it."
+        },
+        "sources": ["nasa-atmosphere"]
+      },
+      {
+        "id": "weather",
+        "q": { "vi": "Mây và mưa ở độ cao nào?", "en": "How high are clouds and rain?" },
+        "a": {
+          "vi": "Hầu hết nằm trong tầng đối lưu, lớp thấp nhất, trung bình chỉ cao khoảng 12 km. Lớp này chứa khoảng 99% hơi nước của khí quyển.",
+          "en": "Almost all are in the troposphere, the lowest layer, which reaches only about 12 km up on average. It holds about 99% of the water vapour in the atmosphere."
+        },
+        "sources": ["nasa-atmosphere"]
+      },
+      {
+        "id": "imagery",
+        "q": {
+          "vi": "Ảnh mặt đất này chụp từ đâu?",
+          "en": "Where do these ground images come from?"
+        },
+        "a": {
+          "vi": "Từ các vệ tinh Sentinel-2 của châu Âu, bay ở độ cao khoảng 786 km. Mỗi điểm ảnh rõ nhất ứng với 10 m trên mặt đất, nên thấy được cánh đồng nhưng không thấy người hay xe.",
+          "en": "From Europe's Sentinel-2 satellites, flying about 786 km up. Their sharpest pixels cover 10 m on the ground, so you can see fields but not people or cars."
+        },
+        "sources": ["copernicus-s2"]
+      },
+      {
+        "id": "plates",
+        "q": { "vi": "Mặt đất có đứng yên không?", "en": "Is the ground standing still?" },
+        "a": {
+          "vi": "Không. Lớp ngoài chia thành các mảng khổng lồ luôn trôi chậm. Mảng Bắc Mỹ chẳng hạn, trôi nhanh cỡ tốc độ móng tay mọc. Các mảng cọ vào nhau thì sinh ra động đất.",
+          "en": "No. The outer shell is split into huge plates that are always drifting. The North American plate, for example, moves about as fast as fingernails grow. When plates grind together, earthquakes happen."
+        },
+        "sources": ["nasa-earth"]
+      }
+    ],
+    "exoplanets": [
+      {
+        "id": "what",
+        "q": { "vi": "Ngoại hành tinh là gì?", "en": "What is an exoplanet?" },
+        "a": {
+          "vi": "Là hành tinh nằm ngoài Hệ Mặt Trời, thường quay quanh một ngôi sao khác. Đã có hơn 6.000 ngoại hành tinh được xác nhận (theo NASA, 12/2026).",
+          "en": "A planet outside our Solar System, usually orbiting another star. More than 6,000 have been confirmed (per NASA, December 2026)."
+        },
+        "sources": ["nasa-exoplanets", "nasa-exofacts"]
+      },
+      {
+        "id": "detect",
+        "q": { "vi": "Xa thế làm sao tìm ra chúng?", "en": "How do we find planets so far away?" },
+        "a": {
+          "vi": "Chủ yếu bằng cách nhìn ngôi sao. Khi hành tinh đi ngang qua trước sao, sao mờ đi một chút. Hoặc sức hút của hành tinh làm sao lắc nhẹ, khiến màu ánh sáng của nó đổi qua đổi lại.",
+          "en": "Mostly by watching the star. When a planet passes in front, the star dims slightly. Or the planet's gravity makes the star wobble, which shifts the colour of its light back and forth."
+        },
+        "sources": ["nasa-exofacts"]
+      },
+      {
+        "id": "habitable",
+        "q": { "vi": "Vùng ở được là gì?", "en": "What is the habitable zone?" },
+        "a": {
+          "vi": "Là khoảng cách tới sao mà nước lỏng có thể tồn tại trên bề mặt hành tinh: không quá nóng, không quá lạnh. Nằm trong vùng này chưa có nghĩa là có sự sống.",
+          "en": "The distance from a star where liquid water could exist on a planet's surface: not too hot, not too cold. Being in it does not mean there is life."
+        },
+        "sources": ["nasa-habitable"]
+      },
+      {
+        "id": "names",
+        "q": {
+          "vi": "Vì sao tên hành tinh là b, c, d…?",
+          "en": "Why are the planets named b, c, d…?"
+        },
+        "a": {
+          "vi": "Hành tinh đầu tiên tìm được quanh một sao mang chữ b, rồi tới c, d… theo thứ tự tìm ra, không phải theo khoảng cách.",
+          "en": "The first planet found around a star gets the letter b, then c, d and so on in order of discovery, not distance."
+        },
+        "sources": ["nasa-exofacts"]
+      },
+      {
+        "id": "real-look",
+        "q": {
+          "vi": "Các hành tinh này trông có đúng như vậy không?",
+          "en": "Do these planets really look like this?"
+        },
+        "a": {
+          "vi": "Chưa ai biết. Ngay cả khi chụp được, chúng chỉ là một chấm sáng, không thấy bề mặt. Trong COSMOS, quỹ đạo và kích thước theo số liệu khoa học, còn màu và mây là minh hoạ.",
+          "en": "Nobody knows yet. Even when photographed, they are just dots of light with no visible surface. In COSMOS the orbits and sizes follow scientific data, while colours and clouds are illustrative."
+        },
+        "sources": ["nasa-exofind"]
+      }
+    ],
+    "studio": [
+      {
+        "id": "star-color",
+        "q": {
+          "vi": "Chọn màu sao thế nào cho đúng?",
+          "en": "How do I pick a realistic star colour?"
+        },
+        "a": {
+          "vi": "Màu đi theo nhiệt độ: sao nóng ngả xanh, sao nguội ngả đỏ. Sao lùn đỏ là loại nhiều nhất, chiếm khoảng 75% số sao.",
+          "en": "Colour follows temperature: hot stars look bluish, cool ones reddish. Red dwarfs are the most common kind, about 75% of all stars."
+        },
+        "sources": ["esa-starcolour", "nasa-habitable"]
+      },
+      {
+        "id": "habitable",
+        "q": {
+          "vi": "Đặt hành tinh ở đâu để có nước lỏng?",
+          "en": "Where should a planet go to have liquid water?"
+        },
+        "a": {
+          "vi": "Trong vùng ở được. Sao càng nóng thì vùng này càng rộng. Quanh sao lùn đỏ mờ, vùng này hẹp và nằm rất sát sao.",
+          "en": "In the habitable zone. The hotter the star, the wider that zone is. Around a dim red dwarf it is narrow and very close to the star."
+        },
+        "sources": ["nasa-habitable"]
+      },
+      {
+        "id": "kepler",
+        "q": {
+          "vi": "Vì sao hành tinh ở xa đi một vòng lâu hơn?",
+          "en": "Why do distant planets take longer to orbit?"
+        },
+        "a": {
+          "vi": "Đó là định luật 3 Kepler: quỹ đạo càng lớn thì một vòng càng lâu, và tăng rất nhanh. Sao Thuỷ mất 88 ngày, Trái Đất 365 ngày, Sao Hải Vương khoảng 165 năm.",
+          "en": "That is Kepler's third law: the larger the orbit, the longer one lap takes, and it grows quickly. Mercury takes 88 days, Earth 365 days and Neptune about 165 years."
+        },
+        "sources": ["nasa-kepler-laws", "nasa-neptune"]
+      },
+      {
+        "id": "lifetime",
+        "q": { "vi": "Sao nặng hơn thì sống lâu hơn?", "en": "Do heavier stars live longer?" },
+        "a": {
+          "vi": "Ngược lại. Sao nặng đốt nhiên liệu nhanh hơn nhiều; nặng nhất chỉ sống vài triệu năm. Sao nhẹ có thể sáng hàng nghìn tỉ năm.",
+          "en": "The opposite. Massive stars burn their fuel much faster, and the heaviest last only a few million years. Light ones can shine for trillions."
+        },
+        "sources": ["nasa-stars"]
+      },
+      {
+        "id": "seasons",
+        "q": {
+          "vi": "Điều gì tạo ra các mùa trên một hành tinh?",
+          "en": "What gives a planet seasons?"
+        },
+        "a": {
+          "vi": "Chủ yếu là độ nghiêng của trục. Trái Đất nghiêng 23,4° nên có mùa rõ rệt; Sao Thuỷ và Sao Mộc gần như đứng thẳng nên hầu như không có mùa.",
+          "en": "Mostly the tilt of its axis. Earth is tilted by 23.4° and has clear seasons; Mercury and Jupiter spin almost upright and have hardly any."
+        },
+        "sources": ["nasa-earth", "nasa-mercury", "nasa-jupiter"]
+      }
+    ]
+  },
+  "systems": {
+    "proxima": {
+      "id": "system",
+      "q": {
+        "vi": "Proxima Centauri có gì đặc biệt?",
+        "en": "What is special about Proxima Centauri?"
+      },
+      "a": {
+        "vi": "Là ngôi sao gần Mặt Trời nhất, nhưng mờ tới mức mắt thường không thấy. Hành tinh b đi một vòng chỉ mất 11,2 ngày, và nhiệt độ ở đó có thể cho phép nước lỏng tồn tại.",
+        "en": "It is the closest star to the Sun, yet too faint to see with the naked eye. Its planet b takes just 11.2 days per orbit, and temperatures there could allow liquid water."
+      },
+      "sources": ["eso-proxima"]
+    },
+    "barnard": {
+      "id": "system",
+      "q": { "vi": "Sao Barnard có gì đặc biệt?", "en": "What is special about Barnard's star?" },
+      "a": {
+        "vi": "Là sao đơn gần Mặt Trời nhất. Một năm trên hành tinh b chỉ dài hơn ba ngày Trái Đất một chút, và bề mặt nóng khoảng 125 °C: quá gần sao để có nước lỏng.",
+        "en": "It is the closest single star to the Sun. A year on its planet b lasts just over three Earth days, and at about 125 °C it is too close in for liquid water."
+      },
+      "sources": ["eso-barnard"]
+    },
+    "eps-eri": {
+      "id": "system",
+      "q": {
+        "vi": "Hành tinh của Epsilon Eridani ra sao?",
+        "en": "What is the planet of Epsilon Eridani like?"
+      },
+      "a": {
+        "vi": "Là một hành tinh khí khổng lồ, nặng bằng khoảng 0,66 Sao Mộc. Nó cách sao khoảng 3,5 lần khoảng cách Trái Đất – Mặt Trời và đi một vòng mất 7,3 năm.",
+        "en": "It is a gas giant with about 0.66 times Jupiter's mass. It orbits about 3.5 times as far out as Earth is from the Sun and takes 7.3 years per lap."
+      },
+      "sources": ["nasa-epseri"]
+    },
+    "trappist-1": {
+      "id": "system",
+      "q": { "vi": "Vì sao TRAPPIST-1 nổi tiếng?", "en": "Why is TRAPPIST-1 famous?" },
+      "a": {
+        "vi": "Vì có tới bảy hành tinh đá cỡ Trái Đất, vài hành tinh nằm trong vùng ở được. Cả hệ rất chật: bảy quỹ đạo đều lọt gọn bên trong quỹ đạo Sao Thuỷ.",
+        "en": "It has seven rocky, Earth-sized planets, several of them in the habitable zone. The system is tiny: all seven orbits would easily fit inside Mercury's."
+      },
+      "sources": ["nasa-trappist"]
+    },
+    "55-cnc": {
+      "id": "system",
+      "q": {
+        "vi": "Hành tinh 55 Cancri e nóng cỡ nào?",
+        "en": "How hot is the planet 55 Cancri e?"
+      },
+      "a": {
+        "vi": "Nó sát sao tới mức bề mặt nhiều khả năng là biển dung nham. Một năm ở đó chưa tới 18 giờ. Kính Webb đã thấy dấu hiệu có thể là khí quyển quanh nó.",
+        "en": "It is so close to its star that its surface is likely an ocean of molten rock. A year there lasts under 18 hours. The Webb telescope has seen hints of an atmosphere."
+      },
+      "sources": ["nasa-55cnc", "nasa-archive"]
+    },
+    "lhs-1140": {
+      "id": "system",
+      "q": { "vi": "LHS 1140 b có gì đáng chú ý?", "en": "Why is LHS 1140 b interesting?" },
+      "a": {
+        "vi": "Nó nằm trong vùng ở được của một sao lùn đỏ khá yên tĩnh. Tuy gần sao hơn Trái Đất gần Mặt Trời 10 lần, nó chỉ nhận khoảng một nửa lượng ánh sáng vì sao này rất mờ.",
+        "en": "It lies in the habitable zone of a fairly quiet red dwarf. Although it is ten times closer to its star than Earth is to the Sun, it gets only about half as much light, because the star is so dim."
+      },
+      "sources": ["eso-lhs1140"]
+    },
+    "51-peg": {
+      "id": "system",
+      "q": {
+        "vi": "Vì sao 51 Pegasi b đi vào lịch sử?",
+        "en": "Why did 51 Pegasi b make history?"
+      },
+      "a": {
+        "vi": "Năm 1995, đây là hành tinh đầu tiên được tìm thấy quanh một ngôi sao giống Mặt Trời. Nó là hành tinh khí khổng lồ, bay sát sao tới mức một vòng chỉ mất khoảng bốn ngày.",
+        "en": "In 1995 it became the first planet found around a Sun-like star. It is a gas giant so close to its star that one orbit takes only about four days."
+      },
+      "sources": ["nasa-exofind"]
+    },
+    "hd-189733": {
+      "id": "system",
+      "q": {
+        "vi": "HD 189733 b màu xanh có phải vì có biển?",
+        "en": "Is HD 189733 b blue because of oceans?"
+      },
+      "a": {
+        "vi": "Không. Kính Hubble đo được màu xanh lam đậm, nhưng đó là do khí quyển mù và hạt silicat trong mây. Ở đây nóng hơn 1.000 °C, có thể có mưa thuỷ tinh bay ngang theo gió hơn 7.000 km/giờ.",
+        "en": "No. Hubble measured a deep blue colour, but it comes from a hazy atmosphere with silicate particles in its clouds. It is over 1,000 °C there, and glass may rain sideways in winds of more than 7,000 km/h."
+      },
+      "sources": ["nasa-hd189733"]
+    },
+    "toi-700": {
+      "id": "system",
+      "q": { "vi": "TOI-700 d có gì đặc biệt?", "en": "What is special about TOI-700 d?" },
+      "a": {
+        "vi": "Là hành tinh cỡ Trái Đất đầu tiên mà kính TESS của NASA tìm thấy trong vùng ở được. Nó nhận khoảng 86% năng lượng mà Trái Đất nhận từ Mặt Trời.",
+        "en": "It is the first Earth-sized planet that NASA's TESS telescope found in a habitable zone. It receives about 86% of the energy Earth gets from the Sun."
+      },
+      "sources": ["nasa-toi700"]
+    },
+    "k2-18": {
+      "id": "system",
+      "q": { "vi": "K2-18 b có sự sống không?", "en": "Is there life on K2-18 b?" },
+      "a": {
+        "vi": "Chưa có bằng chứng. Kính Webb tìm thấy metan và CO₂ trong khí quyển, và có giả thuyết rằng bên dưới là đại dương. Giới thiên văn vẫn đang tranh luận về loại hành tinh này.",
+        "en": "There is no proof. The Webb telescope found methane and CO₂ in its atmosphere, and one idea is that an ocean lies beneath. Astronomers are still debating what such planets are like."
+      },
+      "sources": ["nasa-k218"]
+    },
+    "hr-8799": {
+      "id": "system",
+      "q": {
+        "vi": "Có ảnh chụp thật của hệ HR 8799 không?",
+        "en": "Are there real images of HR 8799?"
+      },
+      "a": {
+        "vi": "Có, kính Webb đã chụp trực tiếp các hành tinh của hệ này. Hệ mới khoảng 30 triệu tuổi nên bốn hành tinh khổng lồ vẫn còn nóng và toả nhiều tia hồng ngoại.",
+        "en": "Yes, the Webb telescope has imaged its planets directly. The system is only about 30 million years old, so its four giant planets are still hot and glow in infrared light."
+      },
+      "sources": ["nasa-hr8799"]
+    },
+    "kepler-186": {
+      "id": "system",
+      "q": { "vi": "Hệ Kepler-186 to cỡ nào?", "en": "How big is the Kepler-186 system?" },
+      "a": {
+        "vi": "Nhỏ: cả hệ chỉ cỡ quỹ đạo Sao Thuỷ. Sao chủ nhỏ và nguội hơn Mặt Trời nhiều nên vùng ở được cũng hẹp và gần sao.",
+        "en": "Small: the whole system is about the size of Mercury's orbit. Its star is much smaller and cooler than the Sun, so the habitable zone is narrow and close in."
+      },
+      "sources": ["nasa-kepler452"]
+    },
+    "wasp-12": {
+      "id": "system",
+      "q": { "vi": "Vì sao WASP-12 b sắp bị huỷ?", "en": "Why is WASP-12 b doomed?" },
+      "a": {
+        "vi": "Nó bay sát sao tới mức đang bị xé dần. Một năm ở đây chỉ dài 1,1 ngày Trái Đất.",
+        "en": "It orbits so close to its star that it is being torn apart. A year there lasts only 1.1 Earth days."
+      },
+      "sources": ["nasa-wasp12"]
+    },
+    "kepler-452": {
+      "id": "system",
+      "q": { "vi": "Kepler-452b giống Trái Đất tới đâu?", "en": "How Earth-like is Kepler-452b?" },
+      "a": {
+        "vi": "Nó quay quanh một sao giống Mặt Trời, trong vùng ở được, một năm dài 385 ngày. Nhưng nó rộng hơn Trái Đất khoảng 60%, và chưa ai biết chắc nó có phải hành tinh đá hay không.",
+        "en": "It orbits a Sun-like star in the habitable zone, with a year of 385 days. But it is about 60% wider than Earth, and nobody knows for sure whether it is rocky."
+      },
+      "sources": ["nasa-kepler452"]
+    },
+    "kepler-90": {
+      "id": "system",
+      "q": {
+        "vi": "Kepler-90 giống Hệ Mặt Trời ở điểm nào?",
+        "en": "How is Kepler-90 like the Solar System?"
+      },
+      "a": {
+        "vi": "Cũng có tám hành tinh: hệ đầu tiên được biết có số hành tinh ngang Hệ Mặt Trời. Hành tinh thứ tám, Kepler-90i, được máy học tìm ra trong dữ liệu lưu trữ của kính Kepler.",
+        "en": "It also has eight planets, the first system known to match ours. The eighth, Kepler-90i, was found by machine learning in archived data from the Kepler telescope."
+      },
+      "sources": ["nasa-kepler90"]
+    }
+  }
+}
